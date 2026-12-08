@@ -1,6 +1,6 @@
 # Analyst agent prototype (arp-lab)
 
-Slug: analyst-agent-lab · Status: Draft (2026-12-08) · Plan: https://claude.ai/artifact/LrR2wSHvxQUAFALqfDodfr
+Slug: analyst-agent-lab · Status: Approved (2026-12-08, amended D7 same day) · Plan: https://claude.ai/artifact/LrR2wSHvxQUAFALqfDodfr
 
 A question such as "Baue mir ein Universum für Netzspeicher und bewerte es" becomes one run that returns an
 analyst package: brief, universe with roles and page evidence, rating, checked claims and a house deck.
@@ -19,19 +19,26 @@ This is a prototype in arp-lab (see `LAB.md`); after Steffen's verdict it is por
 - D6: new code lives in `backend/arp/analyst/` (shared kernel, reaches domains only through
   `arp.domains.<x>.public`), its routes in `backend/arp/api/routers/analyst.py`, wiring in `wire()`.
   `python3 .github/scripts/arch_guard.py --strict` stays green.
+- D7 (Steffen 2026-12-08 19:26 Berlin, "in den Agenten-Screen und Agent-Layer zusammenführen"): the analyst is one
+  agent of the unified agent layer, not a separate app. It is an entry `analyst` in `PLATFORM_AGENTS`
+  (`backend/arp/runtime/platform_agents.py`; routes `POST /api/analyst/briefs`, `POST /api/analyst/runs`;
+  outputs `AnalystBrief`, `AnalystPackage`; human gate `approve` = brief confirmation). The agent turn router
+  (`backend/arp/agent/router.py`) gets the route `analyst`, so the question typed in the Agent screen's composer
+  starts a brief. The UI is an Agent-screen thread `#/agent/analyst/<brief_id>` in the rail, not a page
+  `#/analyst`. API paths stay under `/api/analyst/`; the code stays in `backend/arp/analyst/`.
 
 ## Slices (built in parallel; C integrates the others through the interfaces below)
 
 | Slice | Milestone | Builds | Interface it owns |
 |---|---|---|---|
 | A eval | M0 | eval cases, `arp analyst eval`, `scripts/gateway_probe.py` | case format, package format read by the eval |
-| B brief | M1 | `AnalystBrief`, `POST /api/analyst/briefs`, catalog resolution with German synonyms | `AnalystBrief` |
-| C run | M1 | `POST/GET /api/analyst/runs`, step order, time and cost budget, package | `AnalystPackage` |
+| B brief | M1 | `AnalystBrief`, `POST /api/analyst/briefs`, catalog resolution with German synonyms; turn-router route `analyst` (D7) | `AnalystBrief` |
+| C run | M1 | `POST/GET /api/analyst/runs`, step order, time and cost budget, package; register entry `analyst` (D7) | `AnalystPackage` |
 | D rating | M2 | Rating Builder 2 scorecard from a brief, theme exposure as metric | `rate(brief, universe) -> RatingResult` |
 | E check | M2 | claim checker | `check(claims) -> list[ClaimVerdict]` |
 | F deck | M2 | Present source kind `analyst_run`, sources slide | report id in the package |
 | G index | M5 (early) | full-text index of the latest annual report for MSCI World companies (data job) | documents in the index |
-| H page | M1 | lab page `#/analyst`: question, progress, package | none |
+| H thread | M1 | Agent-screen thread `#/agent/analyst/<brief_id>`: brief, progress, package (D7) | none |
 
 Interfaces (pydantic, in `backend/arp/analyst/models.py`, written by slice B first and only extended later):
 
@@ -69,8 +76,11 @@ Stand-in LLM in every unit row (the repo's stand-in mechanism); "Netzspeicher" f
 | AC-14 | 3 claims: number found in the quoted chunk; number not in the chunk; no evidence | `check(claims)` | verdicts `supported`, `unsupported`, `no_evidence` in that order | unit |
 | AC-15 | a package with one `unsupported` claim | the deck step runs | the claim's text is in `open_points`, and not in any slide text of the report | unit |
 | AC-16 | a complete package | `POST /api/agent/presentations` with `source` {`kind`:"analyst_run", `id`: run_id} | the report's last slide is titled "Quellen" and lists each cited `doc_id` with its page | unit |
-| AC-17 | the lab stack with the demo pack and the Netzspeicher case | a person types the question on `#/analyst`, confirms the brief and waits | the page shows each step with its seconds, then the universe table, bands, open points and a link to the deck | evaluator |
+| AC-17 | the lab stack with the demo pack and the Netzspeicher case | a person types the question in the composer on `#/agent`, opens the brief from the turn card, confirms it and waits | the thread `#/agent/analyst/<brief_id>` shows each step with its seconds, then the universe table, bands, open points and a link to `#/agent/presentation/<report_id>`; the thread is listed in the Agent rail | evaluator |
 | AC-18 | slice G finished | `arp documents coverage --universe msci_world` (or the existing filings-coverage command) | at least 1,000 of the MSCI World companies have their latest annual report in the full-text index | evaluator |
+| AC-22 | the app wired | `GET` the agent register (`backend/arp/api/routers/agents.py`, `list_agents`) | it lists an agent with id `analyst`, human gate `approve`, routes `POST /api/analyst/briefs` and `POST /api/analyst/runs`; `tests/test_agent_register.py` passes | unit |
+| AC-23 | a stand-in router model that answers route `analyst` | `POST /api/agent/turns` with "Baue mir ein Universum für Netzspeicher und bewerte es" | the turn has route `analyst` and a `brief_id` of a stored, unconfirmed brief; the turn card links to `#/agent/analyst/<brief_id>` | unit |
+| AC-24 | the frontend build | open `#/analyst` | no separate analyst page exists; the router's other routes (`read`, `code`, `documents`, `plan`, `edit`) behave as before | unit |
 | AC-19 | the 8 dev cases, real or stand-in model, warm path | `arp analyst eval --gate` with thresholds recall 0.90, role_acc 0.80, evidence_cov 1.00, spearman 0.6, seconds 600 (p90), cost 5.00 | exit 0 | golden |
 
 Must not change: existing `/api/agent/presentations` sources (`ask`, `exploration`, `plan`) work as before (AC-20, unit);
