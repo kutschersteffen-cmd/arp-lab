@@ -132,6 +132,7 @@ writing under `.data/m3/run-<n>/`:
 - **B1**: the M2 pass (`m2.db`, run once even when the protocol is M2's) and `tune.flag` with
   `r3.0-s1-n1.00-burst`.
 - **crossings**: from the M2b pass (an M2 protocol runs it for the crossings only).
+
 Phrases flagged in the tuning runs are not excluded: the test replay is a fresh run. Only `10k_item1`
 documents are replayed: before the first counted run, `edgar10k.py drop-8k` deletes the 13,311 `8k_ex99`
 rows of M1's 2015 Q1 pilot (all dated 2015, so the pre-2015 hash is untouched; last line `8k_ex99: <n>
