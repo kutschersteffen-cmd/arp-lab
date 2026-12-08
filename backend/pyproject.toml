@@ -24,7 +24,7 @@ dependencies = [
     "httpx>=0.27,<1.0",
     "beautifulsoup4>=4.12,<5.0",
     "lxml>=5.2,<6.2.1",  # 6.2.1 ships no wheels (sdist only), so it needs libxml2/libxslt headers to build
-    "pypdf>=6.19.0,<7.0",
+    "pypdf>=7.2.0,<8.0",
     "cryptography>=42.0,<51.0",
     "trafilatura==2.3.1",
     "python-multipart>=0.0.9,<1.0",
