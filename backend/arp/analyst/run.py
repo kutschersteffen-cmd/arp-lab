@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 from arp.analyst.models import AnalystPackage, TraceStep
 from arp.platform.cost_tracker import estimate_cost_usd
-from arp.platform.llm.base import LLMClient, LLMUsage
+from arp.platform.llm.base import LLMClient
 
 STEP_NAMES = ("theme_resolve", "universe", "fill_gaps", "rating", "check", "deck")
 
@@ -47,12 +47,8 @@ class MeteredLLM:
             raise StopRun("cost_budget")
         result, usage = await self._inner.complete_structured(**kwargs)
         self._meter.calls += 1
-        self._meter.cost_usd += _cost(usage)
+        self._meter.cost_usd += estimate_cost_usd(usage.model, usage)
         return result, usage
-
-
-def _cost(usage: LLMUsage) -> float:
-    return estimate_cost_usd(usage.model, usage)
 
 
 async def run_package(

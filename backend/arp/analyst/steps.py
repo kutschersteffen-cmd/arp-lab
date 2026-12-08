@@ -6,6 +6,7 @@ the document index). `rating`, `check` and `deck` call the ports slices D, E and
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 from collections.abc import Mapping
@@ -76,7 +77,8 @@ def universe_step(run_store: RunStore) -> Step:
         if not runs:
             raise StopRun("cold_theme", "Kein Themenlauf für die Taxonomie vorhanden")
         newest = max(runs, key=lambda r: r.created_at)
-        package.universe = members_from_matches(load_theme_run_matches(run_store, newest.run_id) or [], package.brief.exclude)
+        matches = await asyncio.to_thread(load_theme_run_matches, run_store, newest.run_id)
+        package.universe = members_from_matches(matches or [], package.brief.exclude)
 
     return universe
 
@@ -90,7 +92,8 @@ def fill_gaps_step(settings: Settings) -> Step:
         query = " ".join([package.brief.theme.name or package.brief.question, *package.brief.include])
         for member in (m for m in package.universe if not m.evidence):
             try:
-                found = find_evidence(EvidenceRequest(company_id=member.company_id, query=query, k=1), settings).passages
+                request = EvidenceRequest(company_id=member.company_id, query=query, k=1)
+                found = (await asyncio.to_thread(find_evidence, request, settings)).passages  # off the loop: the time budget can cut in
             except Exception:  # a company without an index must not end the run; it becomes an open point
                 log.warning("no evidence search for %s", member.company_id, exc_info=True)
                 found = []
