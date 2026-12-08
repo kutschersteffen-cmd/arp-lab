@@ -6,7 +6,7 @@
 
 How each metric is read:
 
-- `recall`: core companies found in `universe`, matched by name without legal suffixes. `excluded_hits`: universe members on the case's `exclude` list.
+- `recall`: reachable core companies found in `universe`. Names match as written in `data/holdings/MSCI_World.xlsx` (case and legal suffixes ignored), not by ledger UUID: run output carries the name. A core company that is not in that workbook (`--universe`) is `unreachable`: reported in its own column and left out of recall. `excluded_hits`: universe members on the case's `exclude` list.
 - `role_acc`: of the universe members the case grades, the share with the right role. `core` must be `pure_play` or `significant`, `edge` must be `minor`; others are not graded.
 - `evidence_cov`: share of claim numbers whose claim has verdict `supported`; 0.00 when no claim has numbers.
 - `spearman`: the case's `top10` order against `rating.bands` for the top-10 companies that were rated (band = number, higher is better, or a letter grade A+ ... F); 0.00 below 3 rated.

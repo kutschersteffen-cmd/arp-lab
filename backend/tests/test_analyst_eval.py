@@ -7,6 +7,7 @@ import importlib.util
 import json
 from pathlib import Path
 
+import openpyxl
 import pytest
 from typer.testing import CliRunner
 
@@ -30,12 +31,27 @@ def _package(case: dict, *, found: int = 18, hits: int = 2, **extra) -> dict:
             "rating": {"bands": {}, "drivers": {}}, "trace": {"seconds": 120, "cost_usd": 1.5}} | extra
 
 
+def _workbook(tmp_path: Path, names: list[str]) -> str:
+    """A holdings workbook shaped like data/holdings/MSCI_World.xlsx: a disclaimer, then a header row with Name."""
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append([None, "disclaimer"])
+    ws.append([None, "Name", "ISIN"])
+    for i, name in enumerate(names):
+        ws.append([i + 1, name, f"ISIN{i}"])
+    path = tmp_path / "holdings.xlsx"
+    wb.save(path)
+    return str(path)
+
+
 def _run(tmp_path: Path, case: dict, package: dict, *args: str):
     cases = tmp_path / "cases.jsonl"
     cases.write_text(json.dumps(case) + "\n")
     (tmp_path / "pk").mkdir(exist_ok=True)
     (tmp_path / "pk" / f"{case['id']}.json").write_text(json.dumps(package))
-    return runner.invoke(analyst_app, ["--cases", str(cases), "--packages", str(tmp_path / "pk"), *args])
+    names = case["core"] + case["edge"] + case["exclude"]
+    universe = ["--universe", _workbook(tmp_path, names)] if "--universe" not in args else []
+    return runner.invoke(analyst_app, ["--cases", str(cases), "--packages", str(tmp_path / "pk"), *universe, *args])
 
 
 def test_ac2_recall_and_excluded_hits(tmp_path):
@@ -45,6 +61,14 @@ def test_ac2_recall_and_excluded_hits(tmp_path):
     row = next(line for line in result.output.splitlines() if line.startswith("t1"))
     assert "recall 0.90" in row
     assert "excluded_hits 2" in row
+
+
+def test_core_companies_outside_the_base_universe_are_unreachable_not_misses(tmp_path):
+    case = _case()
+    ledger = case["core"][:18] + case["edge"] + case["exclude"]  # Core 18 and Core 19 are not in the workbook
+    result = _run(tmp_path, case, _package(case), "--universe", _workbook(tmp_path, ledger))
+    row = next(line for line in result.output.splitlines() if line.startswith("t1"))
+    assert "recall 1.00" in row and "unreachable 2" in row
 
 
 def test_ac3_gate_fails_below_threshold(tmp_path):
@@ -76,7 +100,7 @@ def test_gate_fails_for_a_case_without_package(tmp_path):
     (tmp_path / "pk").mkdir()
     (tmp_path / "pk" / "t1.json").write_text(json.dumps(_package(case)))
     result = runner.invoke(analyst_app, ["--cases", str(cases), "--packages", str(tmp_path / "pk"),
-                                 "--gate", "--thresholds", _limits(tmp_path, {})])
+                                 "--universe", _workbook(tmp_path, case["core"]), "--gate", "--thresholds", _limits(tmp_path, {})])
     assert result.exit_code == 1
     assert "GATE FAIL t2: no package" in result.output
 

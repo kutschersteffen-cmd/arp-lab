@@ -1,7 +1,7 @@
 """Scores analyst packages against eval cases (spec analyst-agent-lab, AC-2..4 and AC-19).
 
 Reads the case file and one package JSON per case as plain dicts, so it needs nothing from the run code.
-A package is matched to a case by file name: `<packages>/<case id>.json`. Companies match by normalised name.
+A package is matched to a case by file name: `<packages>/<case id>.json`. Companies match by normalised name; core companies outside the base universe are `unreachable`, not misses.
 """
 
 from __future__ import annotations
@@ -12,6 +12,8 @@ import re
 from pathlib import Path
 from statistics import mean
 
+import openpyxl
+
 # Rating bands come as numbers (higher is better) or as letter grades, best first.
 LETTER_BANDS = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "E", "F"]
 MAX_METRICS = {"seconds", "cost_usd", "excluded_hits"}  # a gate fails when these go above the threshold
@@ -20,6 +22,15 @@ _LEGAL_SUFFIX = re.compile(r"\b(inc|corp|corporation|plc|ag|se|sa|nv|ltd|limited
 
 def norm(name: str) -> str:
     return " ".join(_LEGAL_SUFFIX.sub(" ", re.sub(r"[^\w ]", " ", name.casefold().replace("&", " and "))).split())
+
+
+def load_universe_names(path: Path) -> set[str]:
+    """Normalised company names of a holdings workbook (data/holdings/MSCI_World.xlsx): the sheet's `Name` column."""
+    sheet = openpyxl.load_workbook(path, read_only=True).worksheets[0]
+    rows = sheet.iter_rows(values_only=True)
+    header = next(r for r in rows if r and "Name" in r)
+    column = header.index("Name")
+    return {norm(r[column]) for r in rows if r[column]}
 
 
 def load_cases(path: Path) -> list[dict]:
@@ -88,15 +99,18 @@ def _spearman(case: dict, package: dict, names: dict[str, str]) -> float:
     return spearman([-i for i, _ in rated], [b for _, b in rated])
 
 
-def score(case: dict, package: dict) -> dict[str, float]:
+def score(case: dict, package: dict, base_universe: set[str] | None = None) -> dict[str, float]:
+    """Recall counts only core companies in `base_universe` (all of them when None); the rest are `unreachable`."""
     members = package.get("universe", [])
     names = {m["company_id"]: norm(m["name"]) for m in members}
     found = set(names.values())
     core = {norm(c) for c in case["core"]}
+    reachable = core if base_universe is None else core & base_universe
     graded = [ok for m in members if (ok := _role_ok(case, norm(m["name"]), m["role"])) is not None]
     trace = package.get("trace", {})
     return {
-        "recall": len(core & found) / len(core),
+        "recall": len(reachable & found) / len(reachable) if reachable else 0.0,
+        "unreachable": len(core - reachable),
         "excluded_hits": len(found & {norm(c) for c in case["exclude"]}),
         "role_acc": sum(graded) / len(graded) if graded else 0.0,
         "evidence_cov": _evidence_cov(package),
@@ -116,6 +130,7 @@ def aggregate(rows: list[dict[str, float]]) -> dict[str, float]:
     out = {k: mean(r[k] for r in rows) for k in ("recall", "role_acc", "evidence_cov", "spearman")}
     out |= {k: _p90([r[k] for r in rows]) for k in ("seconds", "cost_usd")}
     out["excluded_hits"] = sum(r["excluded_hits"] for r in rows)
+    out["unreachable"] = sum(r["unreachable"] for r in rows)
     return out
 
 
@@ -131,6 +146,6 @@ def gate_failures(totals: dict[str, float], thresholds: dict[str, float], missin
 
 
 def format_row(label: str, metrics: dict[str, float]) -> str:
-    ints = {"excluded_hits"}
+    ints = {"excluded_hits", "unreachable"}
     cells = [f"{k} {int(v) if k in ints else format(v, '.2f')}" for k, v in metrics.items()]
     return f"{label:<16}" + "  ".join(cells)
