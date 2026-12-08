@@ -1,0 +1,79 @@
+# Analyst agent prototype (arp-lab)
+
+Slug: analyst-agent-lab · Status: Draft (2026-12-08) · Plan: https://claude.ai/artifact/LrR2wSHvxQUAFALqfDodfr
+
+A question such as "Baue mir ein Universum für Netzspeicher und bewerte es" becomes one run that returns an
+analyst package: brief, universe with roles and page evidence, rating, checked claims and a house deck.
+This is a prototype in arp-lab (see `LAB.md`); after Steffen's verdict it is ported to v2 through the factory.
+
+## Decisions already taken
+
+- D1 (Steffen, card 2026-12-08): the 10-minute promise holds only on the warm path (theme ratified, companies in
+  the ledger, reports indexed). A cold theme returns a preview after the time budget and finishes later.
+- D2 (recommendation, card open): two human gates, brief confirmation (skippable with defaults) and the existing
+  Present storyline review.
+- D3 (recommendation, card open): base universe without a named one = MSCI World companies in the ledger.
+- D4: no new tables in the lab. Briefs and runs are JSON documents in `app_documents` (namespaces
+  `analyst_briefs`, `analyst_runs`) through `arp/db/json_document_repo.py`.
+- D5: all model calls go through the platform LLM client and the cost tracker; tests use stand-ins.
+- D6: new code lives in `backend/arp/analyst/` (shared kernel, reaches domains only through
+  `arp.domains.<x>.public`), its routes in `backend/arp/api/routers/analyst.py`, wiring in `wire()`.
+  `python3 .github/scripts/arch_guard.py --strict` stays green.
+
+## Slices (built in parallel; C integrates the others through the interfaces below)
+
+| Slice | Milestone | Builds | Interface it owns |
+|---|---|---|---|
+| A eval | M0 | eval cases, `arp analyst eval`, `scripts/gateway_probe.py` | case format, package format read by the eval |
+| B brief | M1 | `AnalystBrief`, `POST /api/analyst/briefs`, catalog resolution with German synonyms | `AnalystBrief` |
+| C run | M1 | `POST/GET /api/analyst/runs`, step order, time and cost budget, package | `AnalystPackage` |
+| D rating | M2 | Rating Builder 2 scorecard from a brief, theme exposure as metric | `rate(brief, universe) -> RatingResult` |
+| E check | M2 | claim checker | `check(claims) -> list[ClaimVerdict]` |
+| F deck | M2 | Present source kind `analyst_run`, sources slide | report id in the package |
+| G index | M5 (early) | full-text index of the latest annual report for MSCI World companies (data job) | documents in the index |
+| H page | M1 | lab page `#/analyst`: question, progress, package | none |
+
+Interfaces (pydantic, in `backend/arp/analyst/models.py`, written by slice B first and only extended later):
+
+- `AnalystBrief`: `brief_id`, `question`, `language`, `theme` {`catalog_id`, `name`, `taxonomy_id`|null,
+  `taxonomy_version`|null, `status`: `ratified`|`draft`|`missing`}, `include`[str], `exclude`[str],
+  `base_universe` (default `"msci_world"`), `rating_questions`[str], `confirmed` bool.
+- `UniverseMember`: `company_id` (ledger UUID), `name`, `role` (`pure_play`|`significant`|`minor`),
+  `reason` (one sentence), `evidence` [{`doc_id`, `page`, `quote`}].
+- `Claim`: `claim_id`, `text`, `numbers`[float], `evidence` [{`doc_id`, `page`, `quote`}].
+- `ClaimVerdict`: `claim_id`, `verdict` (`supported`|`unsupported`|`no_evidence`), `reason`.
+- `AnalystPackage`: `run_id`, `brief`, `universe`[UniverseMember], `rating` {`scorecard_id`, `bands` per
+  company_id, `drivers` per company_id}, `claims`[Claim], `verdicts`[ClaimVerdict], `report_id`|null,
+  `open_points`[str], `trace` {`steps`: [{`name`, `status`, `seconds`, `model_calls`, `cost_usd`}],
+  `seconds`, `cost_usd`}, `status` (`complete`|`partial`|`failed`), `partial_reason`|null.
+
+## Acceptance
+
+Stand-in LLM in every unit row (the repo's stand-in mechanism); "Netzspeicher" fixtures are seeded by the test.
+
+| ID | Given | When | Then (observable, exact) | Checked by |
+|----|-------|------|--------------------------|------------|
+| AC-1 | `lab/analyst-agent/eval/cases.jsonl` | the file is read | 8 lines, each with keys `id`, `question`, `catalog_theme`, `core` (15 to 30 companies), `edge`, `exclude` (at least 5), `top10`, `facts` (5, each with `company`, `value`, `unit`, `doc`, `page`) | unit |
+| AC-2 | a package JSON whose universe holds 18 of a case's 20 core companies and 2 companies from its `exclude` list | `arp analyst eval --cases <file> --packages <dir>` | prints a row for the case with `recall 0.90`, `excluded_hits 2`; exit code 0 | unit |
+| AC-3 | same, with `--gate` and a threshold file whose recall minimum is 0.95 | the command runs | prints `GATE FAIL recall 0.90 < 0.95` and exits 1 | unit |
+| AC-4 | packages with claims, verdicts, bands, `trace.seconds` and `trace.cost_usd` | eval runs | each row also prints `role_acc`, `evidence_cov` (share of numbers with a supported verdict), `spearman`, `seconds`, `cost_usd`, rounded to 2 decimals | unit |
+| AC-5 | an LLM client (stand-in in tests) | `python scripts/gateway_probe.py --calls 24 --concurrency 1,4,12` | prints one line per concurrency with `p50_s`, `p90_s`, `errors`, `calls_per_min`; exit 0 | unit |
+| AC-6 | catalog seeded with "Grid-scale battery storage" | `POST /api/analyst/briefs` `{"question":"Baue mir ein Universum für Netzspeicher und bewerte es"}` | 201; `theme.name` = "Grid-scale battery storage"; `language` = "de"; `base_universe` = "msci_world"; `confirmed` false | unit |
+| AC-7 | catalog without any matching theme | `POST /api/analyst/briefs` for "Universum für Quantensensorik" | 201; `theme.status` = "missing"; `theme.catalog_id` null | unit |
+| AC-8 | a brief | `POST /api/analyst/briefs/{id}/confirm` with edited `exclude` | 200; stored brief has the new `exclude` and `confirmed` true | unit |
+| AC-9 | a confirmed brief on the warm path (ratified taxonomy, theme run exists) | `POST /api/analyst/runs` `{"brief_id":…}` then poll `GET /api/analyst/runs/{id}` | final `status` "complete"; `trace.steps` names in order `theme_resolve`, `universe`, `fill_gaps`, `rating`, `check`, `deck`; every step has `seconds` and `cost_usd` | unit |
+| AC-10 | `time_budget_s` 1 and a stand-in that sleeps 2 s per call | a run starts | final `status` "partial"; `partial_reason` "time_budget"; no step started after the budget ran out | unit |
+| AC-11 | `cost_budget_usd` 0.01 and a stand-in that reports 0.02 USD per call | a run starts | `status` "partial"; `partial_reason` "cost_budget" | unit |
+| AC-12 | a brief with `theme.status` "missing" | a run starts | `status` "partial"; `partial_reason` "cold_theme"; `open_points` contains "Thema nicht im Katalog" | unit |
+| AC-13 | a universe of 5 companies with roles and 2 Argus fields | `rate(brief, universe)` | a format-2 scorecard is saved with project_id "ratings" and name starting "Analyst: "; each company gets a band; a company with role `minor` never gets the top band | unit |
+| AC-14 | 3 claims: number found in the quoted chunk; number not in the chunk; no evidence | `check(claims)` | verdicts `supported`, `unsupported`, `no_evidence` in that order | unit |
+| AC-15 | a package with one `unsupported` claim | the deck step runs | the claim's text is in `open_points`, and not in any slide text of the report | unit |
+| AC-16 | a complete package | `POST /api/agent/presentations` with `source` {`kind`:"analyst_run", `id`: run_id} | the report's last slide is titled "Quellen" and lists each cited `doc_id` with its page | unit |
+| AC-17 | the lab stack with the demo pack and the Netzspeicher case | a person types the question on `#/analyst`, confirms the brief and waits | the page shows each step with its seconds, then the universe table, bands, open points and a link to the deck | evaluator |
+| AC-18 | slice G finished | `arp documents coverage --universe msci_world` (or the existing filings-coverage command) | at least 1,000 of the MSCI World companies have their latest annual report in the full-text index | evaluator |
+| AC-19 | the 8 dev cases, real or stand-in model, warm path | `arp analyst eval --gate` with thresholds recall 0.90, role_acc 0.80, evidence_cov 1.00, spearman 0.6, seconds 600 (p90), cost 5.00 | exit 0 | golden |
+
+Must not change: existing `/api/agent/presentations` sources (`ask`, `exploration`, `plan`) work as before (AC-20, unit);
+existing plan steps and their golden set pass (AC-21, unit: `arp agent golden --cases tests/golden/plans/plans.jsonl` exit 0).
+
+Held-out cases (4 themes) are not in this repo; they are run by the plan thread, not by builders.
