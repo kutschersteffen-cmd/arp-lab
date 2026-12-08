@@ -16194,7 +16194,7 @@ export interface components {
              * Source Kind
              * @enum {string}
              */
-            source_kind: "brief" | "ask" | "exploration" | "plan";
+            source_kind: "brief" | "ask" | "exploration" | "plan" | "analyst_run";
             /** Status */
             status: string;
             /** Title */
@@ -16210,7 +16210,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "ask" | "exploration" | "plan";
+            kind: "ask" | "exploration" | "plan" | "analyst_run";
         };
         /** PresentationSources */
         PresentationSources: {
