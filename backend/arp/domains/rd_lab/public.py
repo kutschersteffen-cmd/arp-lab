@@ -6,6 +6,9 @@ from arp.domains.rd_lab.bom import import_boms, list_boms, parse_file, review_li
 from arp.domains.rd_lab.bom_models import Bom, BomLine
 from arp.domains.rd_lab.semantic import RdLabRelationSource, RdLabThemeSource
 from arp.domains.rd_lab.theme_catalog import (
+    MERGED as CATALOG_MERGED,
+)
+from arp.domains.rd_lab.theme_catalog import (
     STATUSES as CATALOG_STATUSES,
 )
 from arp.domains.rd_lab.theme_catalog import (
@@ -26,6 +29,9 @@ from arp.domains.rd_lab.theme_catalog import (
 )
 from arp.domains.rd_lab.theme_catalog import (
     Row as CatalogRow,
+)
+from arp.domains.rd_lab.theme_catalog import (
+    normalise as catalog_normalise,
 )
 from arp.domains.rd_lab.theme_catalog_draft import (
     DRAFT_METHODS as CATALOG_DRAFT_METHODS,
@@ -86,6 +92,7 @@ __all__ = [
     "Bom",
     "BomLine",
     "CATALOG_DRAFT_METHODS",
+    "CATALOG_MERGED",
     "CATALOG_STATUSES",
     "DOMAIN_NAME",
     "CatalogError",
@@ -114,6 +121,7 @@ __all__ = [
     "add_edge",
     "add_entry",
     "add_node",
+    "catalog_normalise",
     "check_graph",
     "create_theme_run",
     "execute_theme_run",

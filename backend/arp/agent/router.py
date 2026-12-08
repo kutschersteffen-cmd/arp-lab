@@ -40,9 +40,9 @@ read: one capability below answers the question; prefer it whenever one does. Se
 company_ids and taxonomy_id when the context holds them).
 code: new analysis that no capability answers; Python code is written and run for it.
 documents: what a company's reports or filings say (needs a company in the context).
-plan: new data must be produced first (extraction, documents, a universe); a plan is drafted for a person to approve.
+plan: new data must be produced first (extraction, documents); a plan is drafted for a person to approve.
 edit: change the open document (only when the context has one).
-
+{analyst}
 standalone_question: the question rewritten so it reads on its own, using the context and the thread's earlier
 questions. reason: one sentence on why this route.
 
@@ -54,22 +54,27 @@ Read capabilities, one per line as `<id>: <summary> <input JSON schema>`:
 class TurnRouting(BaseModel):
     """The model's whole output: which route, for `read` which capability and its arguments."""
 
-    route: Literal["read", "code", "documents", "plan", "edit"]
+    route: Literal["read", "code", "documents", "plan", "edit", "analyst"]
     capability: str | None = None
     args: dict[str, Any] | None = None
     standalone_question: str
     reason: str
 
 
+ANALYST_ROUTE = "analyst: build, screen or rate a universe of companies for a theme.\n"
+
+
 def system_prompt(has_document: bool, skill: Skill | None = None) -> str:
-    """With a skill: only its routes and read capabilities, and its instructions at the end (spec agent-skills D4)."""
+    """With a skill: only its routes and read capabilities, and its instructions at the end (spec agent-skills D4).
+    The `analyst` route (spec analyst-agent-lab D7) is named in the routes line and described in its own line, without a skill or when the skill lists it."""
     if skill is None:
-        routes = "Routes: read, code, documents, plan" + (", edit" if has_document else "")
+        routes = "Routes: read, code, documents, plan, analyst" + (", edit" if has_document else "")
     else:
         routes = "Routes: " + ", ".join(r for r in ROUTE_ORDER if r in skill.routes)
     reads = [f"{c.id}: {c.summary} {json.dumps(c.input_model.model_json_schema())}"
              for c in catalog() if _is_read(c) and (skill is None or c.id in skill.capabilities)]
-    prompt = SYSTEM.format(routes=routes, capabilities="\n".join(reads))
+    offered = skill is None or "analyst" in skill.routes
+    prompt = SYSTEM.format(routes=routes, analyst=ANALYST_ROUTE if offered else "", capabilities="\n".join(reads))
     return prompt if skill is None else prompt + skill.prompt_block()
 
 
