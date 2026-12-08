@@ -62,6 +62,7 @@ test("step statuses are read the way the run slice writes them (done, skipped, e
 
 test("the run slice's partial reasons all read as sentences", () => {
   assert.match(partialReason("not_wired"), /not connected/);
+  assert.match(partialReason("stale"), /without a sign of life/);
   assert.equal(partialReason("error:rating"), 'The step "Rate the companies" failed.');
   assert.equal(partialReason("error:odd"), 'The step "odd" failed.');
   assert.match(partialReason("cold_theme"), /still a draft/);

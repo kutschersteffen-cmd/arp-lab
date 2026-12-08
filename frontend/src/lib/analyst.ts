@@ -54,6 +54,7 @@ const PARTIAL_REASON: Record<string, string> = {
   cost_budget: "The cost budget ran out.",
   cold_theme: "The theme is not ready (not in the catalog, still a draft, or without a theme run), so this is a preview.",
   not_wired: "A step of this lab build is not connected yet.",
+  stale: "The run stopped without a sign of life (more than twice its time budget).",
 };
 /** The reasons the run slice writes: a fixed few, and `error:<step>` for a step that raised. */
 export function partialReason(reason: string | null): string {
