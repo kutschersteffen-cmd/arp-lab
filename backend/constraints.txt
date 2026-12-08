@@ -100,7 +100,7 @@ jsonpointer==3.12
 jsonref==1.1.0
 jsonschema-specifications==2025.9.1
 jsonschema==4.26.0
-justext==3.0.2
+justext==4.0.1
 langchain-core==1.8.5
 langchain-protocol==0.0.22
 langcodes==3.5.1
