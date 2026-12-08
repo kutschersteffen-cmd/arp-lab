@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import re
 from collections.abc import Mapping
 
+from arp.analyst.check import numbers_in
 from arp.analyst.models import (
     AnalystPackage,
     Claim,
@@ -35,7 +35,6 @@ log = logging.getLogger(__name__)
 
 _ROLE = {ExposureEstimate.PURE_PLAY: Role.PURE_PLAY, ExposureEstimate.SIGNIFICANT: Role.SIGNIFICANT, ExposureEstimate.MINOR: Role.MINOR}
 _STRENGTH = {Role.PURE_PLAY: 3, Role.SIGNIFICANT: 2, Role.MINOR: 1}
-_NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
 async def theme_resolve(package: AnalystPackage, llm: LLMClient) -> None:
@@ -112,7 +111,7 @@ async def rating(package: AnalystPackage, llm: LLMClient) -> None:
 
 def claims_from_universe(universe: list[UniverseMember]) -> list[Claim]:
     """One claim per member: why it belongs to the theme, with the numbers in that sentence and the pages it cites."""
-    return [Claim(claim_id=f"claim_{i}", text=f"{m.name}: {m.reason}", numbers=[float(n) for n in _NUMBER.findall(m.reason)],
+    return [Claim(claim_id=f"claim_{i}", text=f"{m.name}: {m.reason}", numbers=list(dict.fromkeys(numbers_in(m.reason))),
                   evidence=m.evidence) for i, m in enumerate(universe, 1)]
 
 
