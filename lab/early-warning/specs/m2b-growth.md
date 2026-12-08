@@ -1,6 +1,6 @@
 # M2b: steady growth instead of a jump, co-filed texts as one company
 
-Status: Draft
+Status: Approved (owner, card 2026-12-08 22:14 UTC)
 Plan: "Themen-Frühwarnung vor dem Markt" (https://claude.ai/artifact/KXxYT9CagXMYzcJ9TbW1kf), milestone M2 round 2, gate G2b.
 Builds on: `specs/m1-corpus-replay.md` (corpus, replay, flag rules), `specs/m2-tuning.md` (terms, metrics,
 `protocol.json` of round 1) and `m0_ground_truth/themes.csv`.
