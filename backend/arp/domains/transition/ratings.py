@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+import uuid
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
@@ -77,6 +78,26 @@ def fields() -> list[dict]:
             .order_by(definition.field_id, definition.released_at.is_not(None), definition.version))}
         entries = [_entry(fid, d, counts[fid]) for fid, d in latest.items() if _usable(d)]
     return sorted(entries, key=lambda e: (e["name"].lower(), e["field_id"]))
+
+
+def values_of(company_ids: list[str], field_ids: list[str]) -> dict[str, dict[str, Any]]:
+    """company id -> {field id: counted Argus value}, for the given companies that have at least one."""
+    ids = [uuid.UUID(c) for c in company_ids]
+    with tx() as s:
+        isins = dict(s.execute(select(m.CompanyIdentifier.company_id, m.CompanyIdentifier.value).where(
+            m.CompanyIdentifier.company_id.in_(ids), m.CompanyIdentifier.scheme == m.IdScheme.ISIN,
+            m.CompanyIdentifier.valid_to.is_(None))).all())
+    argus = argus_companies(field_ids)
+    refs = {str(c): f"isin_{isins[c]}" if c in isins else str(c) for c in ids}
+    return {c: argus[ref]["indicators"] for c, ref in refs.items() if ref in argus}
+
+
+def create_prepared(definition: Definition2, name: str, by: str) -> dict:
+    """Saves a format-2 definition built in code. Its rule fields need not be Argus fields (the analyst agent's
+    theme exposure is none), which `_checked2` would refuse."""
+    _check_weights(definition)
+    _check_sums(definition)
+    return create_scorecard(RATINGS, {"name": name}, by, id_prefix="rt", columns=_columns2(definition))
 
 
 def _specs(definition: ScorecardDefinition) -> list[IndicatorSpec]:

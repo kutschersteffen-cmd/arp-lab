@@ -828,6 +828,17 @@
    },
    "AgentTurn": {
     "properties": {
+     "brief_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brief Id"
+     },
      "capability": {
       "anyOf": [
        {
@@ -922,7 +933,8 @@
        "code",
        "documents",
        "plan",
-       "edit"
+       "edit",
+       "analyst"
       ],
       "title": "Route",
       "type": "string"
@@ -1662,6 +1674,67 @@
      "citation"
     ],
     "title": "AmountOut",
+    "type": "object"
+   },
+   "AnalystBrief": {
+    "properties": {
+     "base_universe": {
+      "default": "global",
+      "title": "Base Universe",
+      "type": "string"
+     },
+     "brief_id": {
+      "title": "Brief Id",
+      "type": "string"
+     },
+     "confirmed": {
+      "default": false,
+      "title": "Confirmed",
+      "type": "boolean"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "exclude": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Exclude",
+      "type": "array"
+     },
+     "include": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Include",
+      "type": "array"
+     },
+     "language": {
+      "title": "Language",
+      "type": "string"
+     },
+     "question": {
+      "title": "Question",
+      "type": "string"
+     },
+     "rating_questions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Rating Questions",
+      "type": "array"
+     },
+     "theme": {
+      "$ref": "#/components/schemas/BriefTheme"
+     }
+    },
+    "required": [
+     "question",
+     "language",
+     "theme"
+    ],
+    "title": "AnalystBrief",
     "type": "object"
    },
    "AnalyticSpec": {
@@ -4521,6 +4594,20 @@
     "title": "BriefFinancialsEvidence",
     "type": "object"
    },
+   "BriefIn": {
+    "properties": {
+     "question": {
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+     }
+    },
+    "required": [
+     "question"
+    ],
+    "title": "BriefIn",
+    "type": "object"
+   },
    "BriefQuoteEvidence": {
     "description": "A `quote` or `counter` item of a context brief's evidence pool.",
     "properties": {
@@ -4642,6 +4729,61 @@
      "text"
     ],
     "title": "BriefStatement",
+    "type": "object"
+   },
+   "BriefTheme": {
+    "description": "The catalog theme a question resolved to. `missing` means no catalog candidate matched.",
+    "properties": {
+     "catalog_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Catalog Id"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "status": {
+      "$ref": "#/components/schemas/ThemeStatus",
+      "default": "missing"
+     },
+     "taxonomy_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Taxonomy Id"
+     },
+     "taxonomy_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Taxonomy Version"
+     }
+    },
+    "title": "BriefTheme",
     "type": "object"
    },
    "BulkAcceptRequest": {
@@ -8230,6 +8372,55 @@
     ],
     "title": "Confidence",
     "type": "string"
+   },
+   "ConfirmIn": {
+    "description": "Only the fields sent change; `confirmed` becomes true either way.",
+    "properties": {
+     "exclude": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exclude"
+     },
+     "include": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Include"
+     },
+     "rating_questions": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rating Questions"
+     }
+    },
+    "title": "ConfirmIn",
+    "type": "object"
    },
    "Confirmed": {
     "properties": {
@@ -31104,6 +31295,15 @@
     "title": "ThemeRun",
     "type": "object"
    },
+   "ThemeStatus": {
+    "enum": [
+     "ratified",
+     "draft",
+     "missing"
+    ],
+    "title": "ThemeStatus",
+    "type": "string"
+   },
    "Threshold": {
     "properties": {
      "citations": {
@@ -36684,6 +36884,165 @@
     "summary": "List Agents",
     "tags": [
      "agents"
+    ]
+   }
+  },
+  "/api/analyst/briefs": {
+   "get": {
+    "description": "Every brief, newest first.",
+    "operationId": "list_briefs_api_analyst_briefs_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AnalystBrief"
+         },
+         "title": "Response List Briefs Api Analyst Briefs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Briefs",
+    "tags": [
+     "analyst"
+    ]
+   },
+   "post": {
+    "operationId": "create_brief_api_analyst_briefs_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BriefIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalystBrief"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Brief",
+    "tags": [
+     "analyst"
+    ]
+   }
+  },
+  "/api/analyst/briefs/{brief_id}": {
+   "get": {
+    "operationId": "get_brief_api_analyst_briefs__brief_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "brief_id",
+      "required": true,
+      "schema": {
+       "title": "Brief Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalystBrief"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Brief",
+    "tags": [
+     "analyst"
+    ]
+   }
+  },
+  "/api/analyst/briefs/{brief_id}/confirm": {
+   "post": {
+    "operationId": "confirm_brief_api_analyst_briefs__brief_id__confirm_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "brief_id",
+      "required": true,
+      "schema": {
+       "title": "Brief Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalystBrief"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Confirm Brief",
+    "tags": [
+     "analyst"
     ]
    }
   },
