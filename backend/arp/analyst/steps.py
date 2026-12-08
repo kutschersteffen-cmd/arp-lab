@@ -1,0 +1,141 @@
+"""The six steps of an analyst run (spec analyst-agent-lab, slice C). Each is `async (package, llm) -> None`.
+
+`theme_resolve`, `universe` and `fill_gaps` read what the lab already holds (catalog theme, the theme run of its taxonomy,
+the document index). `rating`, `check` and `deck` call the ports slices D, E and F register (`ports.py`).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from collections.abc import Mapping
+
+from arp.analyst.check import numbers_in
+from arp.analyst.models import (
+    AnalystPackage,
+    Claim,
+    ClaimVerdict,
+    Evidence,
+    Rating,
+    Role,
+    ThemeStatus,
+    UniverseMember,
+    Verdict,
+)
+from arp.analyst.ports import PORTS, call_port
+from arp.analyst.run import Step, StopRun
+from arp.config import Settings
+from arp.db.runs import RunStore
+from arp.domains.rd_lab.public import load_theme_run_matches
+from arp.platform.llm.base import LLMClient
+from arp.schemas.common import JobStatus
+from arp.schemas.thematic import CompanyMatch, ExposureEstimate, MatchVerdict
+
+log = logging.getLogger(__name__)
+
+_ROLE = {ExposureEstimate.PURE_PLAY: Role.PURE_PLAY, ExposureEstimate.SIGNIFICANT: Role.SIGNIFICANT, ExposureEstimate.MINOR: Role.MINOR}
+_STRENGTH = {Role.PURE_PLAY: 3, Role.SIGNIFICANT: 2, Role.MINOR: 1}
+
+
+async def theme_resolve(package: AnalystPackage, llm: LLMClient) -> None:
+    theme = package.brief.theme
+    if theme.status == ThemeStatus.MISSING:
+        raise StopRun("cold_theme", "Thema nicht im Katalog")
+    if theme.taxonomy_id is None:
+        raise StopRun("cold_theme", "Thema ist noch nicht ratifiziert")
+
+
+def members_from_matches(matches: list[CompanyMatch], exclude: list[str]) -> list[UniverseMember]:
+    """One member per included company, at its strongest role, with the grounded citations that carry a page as evidence."""
+    skip = {e.casefold() for e in exclude}
+    best: dict[str, tuple[Role, CompanyMatch]] = {}
+    evidence: dict[str, list[Evidence]] = {}
+    for m in matches:
+        role = _ROLE.get(m.exposure_estimate)
+        if m.verdict != MatchVerdict.INCLUDE or role is None or {m.name.casefold(), (m.ticker or "").casefold()} & skip:
+            continue
+        if m.company_id not in best or _STRENGTH[role] > _STRENGTH[best[m.company_id][0]]:
+            best[m.company_id] = (role, m)
+        evidence.setdefault(m.company_id, []).extend(
+            Evidence(doc_id=c.doc_id, page=c.page, quote=c.quote) for c in m.citations if c.grounded and c.page is not None)
+    return [UniverseMember(company_id=cid, name=m.name, role=role, reason=m.adjudicator_rationale.split(". ")[0].strip(),
+                           evidence=_unique(evidence[cid])) for cid, (role, m) in best.items()]
+
+
+def _unique(items: list[Evidence]) -> list[Evidence]:
+    return list({(e.doc_id, e.page, e.quote): e for e in items}.values())
+
+
+def universe_step(run_store: RunStore) -> Step:
+    """The members of the newest finished theme run of the brief's taxonomy version."""
+
+    async def universe(package: AnalystPackage, llm: LLMClient) -> None:
+        theme = package.brief.theme
+        runs = [r for r in run_store.list_runs("theme") if r.status == JobStatus.COMPLETED
+                and r.params.get("taxonomy_id") == theme.taxonomy_id and r.params.get("taxonomy_version") == theme.taxonomy_version]
+        if not runs:
+            raise StopRun("cold_theme", "Kein Themenlauf für die Taxonomie vorhanden")
+        newest = max(runs, key=lambda r: r.created_at)
+        matches = await asyncio.to_thread(load_theme_run_matches, run_store, newest.run_id)
+        package.universe = members_from_matches(matches or [], package.brief.exclude)
+
+    return universe
+
+
+def fill_gaps_step(settings: Settings) -> Step:
+    """One page of evidence from the document index for each member that came without any; no model call."""
+
+    async def fill_gaps(package: AnalystPackage, llm: LLMClient) -> None:
+        from arp.retrieval.evidence import EvidenceRequest, find_evidence
+
+        query = " ".join([package.brief.theme.name or package.brief.question, *package.brief.include])
+        for member in (m for m in package.universe if not m.evidence):
+            try:
+                request = EvidenceRequest(company_id=member.company_id, query=query, k=1)
+                found = (await asyncio.to_thread(find_evidence, request, settings)).passages  # off the loop: the time budget can cut in
+            except Exception:  # a company without an index must not end the run; it becomes an open point
+                log.warning("no evidence search for %s", member.company_id, exc_info=True)
+                found = []
+            if found:
+                member.evidence = [Evidence(doc_id=found[0].doc_id, page=found[0].page, quote=found[0].text[:300])]
+            else:
+                package.open_points.append(f"Kein Seitenbeleg für {member.name}")
+
+    return fill_gaps
+
+
+async def rating(package: AnalystPackage, llm: LLMClient) -> None:
+    result = await call_port(PORTS.rate, package.brief, package.universe, llm=llm)
+    package.rating = Rating.model_validate(result, from_attributes=True)
+    package.open_points.extend(result.get("notes", []) if isinstance(result, dict) else getattr(result, "notes", []))  # D's notes
+
+
+def claims_from_universe(universe: list[UniverseMember]) -> list[Claim]:
+    """One claim per member: why it belongs to the theme, with the numbers in that sentence and the pages it cites."""
+    return [Claim(claim_id=f"claim_{i}", text=f"{m.name}: {m.reason}", numbers=list(dict.fromkeys(numbers_in(m.reason))),
+                  evidence=m.evidence) for i, m in enumerate(universe, 1)]
+
+
+async def check(package: AnalystPackage, llm: LLMClient) -> None:
+    package.claims = claims_from_universe(package.universe)
+    verdicts = await call_port(PORTS.check, package.claims, llm=llm)
+    package.verdicts = [ClaimVerdict.model_validate(v, from_attributes=True) for v in verdicts]
+    text = {c.claim_id: c.text for c in package.claims}
+    for v in package.verdicts:
+        if v.verdict == Verdict.UNSUPPORTED:
+            package.open_points.append(f"Nicht belegt: {text[v.claim_id]}")
+        elif v.verdict == Verdict.NO_EVIDENCE:
+            package.open_points.append(f"Ohne Beleg: {text[v.claim_id]}")
+
+
+async def deck(package: AnalystPackage, llm: LLMClient) -> None:
+    package.report_id = await call_port(PORTS.deck, package, llm=llm)
+
+
+def default_steps(run_store: RunStore, settings: Settings) -> Mapping[str, Step]:
+    """Every step whose implementation exists; a port nobody registered yet leaves its step out (the run marks it skipped)."""
+    steps: dict[str, Step] = {"theme_resolve": theme_resolve, "universe": universe_step(run_store), "fill_gaps": fill_gaps_step(settings)}
+    for name, step, port in (("rating", rating, PORTS.rate), ("check", check, PORTS.check), ("deck", deck, PORTS.deck)):
+        if port is not None:
+            steps[name] = step
+    return steps

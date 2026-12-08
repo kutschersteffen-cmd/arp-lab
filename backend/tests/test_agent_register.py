@@ -24,12 +24,12 @@ HOME = {"AskRouting": "arp.ask", "TurnRouting": "arp.agent.router", "PythonExplo
         "MiniApp": "arp.agent.explorations", "QuantTurnAction": "arp.agent.quant_loop",
         "PlanSteps": "arp.orchestration.plan_planner", "GatherPlan": "arp.agent.presentation.gather",
         "Storyline": "arp.schemas.reporting", "DeskSubQuestions": "arp.research_desk.check",
-        "DeskAnswer": "arp.research_desk.check"}
+        "DeskAnswer": "arp.research_desk.check", "AnalystBrief": "arp.analyst.models", "AnalystPackage": "arp.analyst.models"}
 CODE = {"ask_arp": ["arp/api/routers/ask.py"], "turn_router": ["arp/api/routers/agent.py"],
         "explore": ["arp/agent/explorations.py"], "quant_loop": ["arp/agent/quant_loop.py"],
         "plan_drafter": ["arp/orchestration/plan_planner.py"],
         "present": ["arp/agent/presentation/gather.py", "arp/reporting/storyline.py"],
-        "research_desk": ["arp/research_desk/turn.py"]}
+        "research_desk": ["arp/research_desk/turn.py"], "analyst": ["arp/api/routers/analyst_runs.py"]}
 
 
 def _spec(id: str) -> reg.AgentSpec:
@@ -75,10 +75,10 @@ def test_a_mistyped_selector_stops_wire(empty, monkeypatch):
     assert reg.agents() == [] and cat.catalog() == []
 
 
-def test_wire_twice_registers_the_seven_once(empty):  # AC-15
+def test_wire_twice_registers_each_agent_once(empty):  # AC-15
     wire()
     wire()
-    assert [a.id for a in reg.agents()] == [a.id for a in PLATFORM_AGENTS] and len(reg.agents()) == 7
+    assert [a.id for a in reg.agents()] == [a.id for a in PLATFORM_AGENTS] and len(reg.agents()) == 8
 
 
 def test_every_output_model_exists_and_is_named_in_the_agents_code():  # AC-12

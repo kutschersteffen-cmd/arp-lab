@@ -29540,6 +29540,31 @@
     "title": "StartRequest",
     "type": "object"
    },
+   "StartRun": {
+    "properties": {
+     "brief_id": {
+      "title": "Brief Id",
+      "type": "string"
+     },
+     "cost_budget_usd": {
+      "default": 5.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Cost Budget Usd",
+      "type": "number"
+     },
+     "time_budget_s": {
+      "default": 600.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Time Budget S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "brief_id"
+    ],
+    "title": "StartRun",
+    "type": "object"
+   },
    "StepSettings": {
     "description": "Per-run overrides; a field left out keeps the app's setting.",
     "properties": {
@@ -37041,6 +37066,146 @@
      }
     },
     "summary": "Confirm Brief",
+    "tags": [
+     "analyst"
+    ]
+   }
+  },
+  "/api/analyst/runs": {
+   "get": {
+    "description": "The runs, newest first; `brief_id` keeps those of one brief.",
+    "operationId": "list_runs_api_analyst_runs_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Brief Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Runs Api Analyst Runs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Runs",
+    "tags": [
+     "analyst"
+    ]
+   },
+   "post": {
+    "operationId": "start_run_api_analyst_runs_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StartRun"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Start Run Api Analyst Runs Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Run",
+    "tags": [
+     "analyst"
+    ]
+   }
+  },
+  "/api/analyst/runs/{run_id}": {
+   "get": {
+    "operationId": "get_run_api_analyst_runs__run_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Run Api Analyst Runs  Run Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Run",
     "tags": [
      "analyst"
     ]

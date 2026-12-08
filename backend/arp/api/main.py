@@ -23,6 +23,7 @@ from arp.api.routers import (
     agent_board,
     agents,
     analyst,
+    analyst_runs,
     argus,
     argus_profiles,
     argus_review,
@@ -163,6 +164,7 @@ app.include_router(company_ledger.router, dependencies=[Depends(authorize)])
 app.include_router(extraction.router, dependencies=[Depends(authorize)])
 app.include_router(documents.router, dependencies=[Depends(authorize)])
 app.include_router(discovery.router, dependencies=[Depends(authorize)])
+app.include_router(analyst_runs.router, dependencies=[Depends(authorize)])
 app.include_router(plans.router, dependencies=[Depends(authorize)])
 app.include_router(plans.templates_router, dependencies=[Depends(authorize)])
 app.include_router(agent_board.router, dependencies=[Depends(authorize)])
