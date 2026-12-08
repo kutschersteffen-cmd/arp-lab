@@ -80,8 +80,8 @@ describe("Analyst page", () => {
 
     await screen.findByRole("heading", { name: "Complete" });
     for (const label of ["Find the theme", "Build the universe", "Fill evidence gaps", "Rate the companies", "Check the claims", "Write the deck"]) expect(screen.getByText(label)).toBeTruthy();
-    expect(screen.getByText("6.0 s")).toBeTruthy();
-    expect(screen.getByText(/21\.0 s · \$0\.12 · 2 companies · 1 of 1 claims supported/)).toBeTruthy();
+    expect(screen.getByText("6 s")).toBeTruthy();
+    expect(screen.getByText(/21 s · \$0\.12 · 2 companies · 1 of 1 claims supported/)).toBeTruthy();
 
     const rows = within(screen.getByRole("table", { name: "Universe" })).getAllByRole("row").slice(1);
     expect(rows[0].textContent).toContain("Fluence");

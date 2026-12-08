@@ -1,24 +1,23 @@
 import { useState } from "react";
 import { api } from "../api/client";
+import { ElapsedLine } from "../components/ElapsedLine";
 import { ScreenHead } from "../components/ScreenHead";
 import { apiMessage } from "../lib/apiError";
 import {
   ROLE_LABEL,
-  costLabel,
   deckHref,
   isFinal,
   partialReason,
-  secondsLabel,
   sortedUniverse,
   splitLines,
   stepRows,
-  verdictCounts,
   type AnalystBrief,
   type AnalystPackage,
 } from "../lib/analyst";
+import { costText, durationText } from "../lib/argusFlow";
+import { elapsedLabel } from "../lib/progress";
 import { usePoll } from "../lib/poll";
 import { useMe } from "../lib/reviewer";
-import { useElapsed } from "../lib/useElapsed";
 import "../styles/analyst.css";
 
 const EXAMPLE = "Baue mir ein Universum für Netzspeicher und bewerte es";
@@ -109,7 +108,7 @@ export function Analyst() {
       )}
 
       {brief && !runId && (
-        <section className="card an-brief" aria-labelledby="an-brief-h">
+        <section className="card" aria-labelledby="an-brief-h">
           <h2 id="an-brief-h">Brief</h2>
           <p className="an-question">{brief.question}</p>
           <dl className="an-facts">
@@ -146,22 +145,21 @@ export function Analyst() {
 }
 
 function RunView({ pkg, running, onNew }: { pkg: AnalystPackage | null; running: boolean; onNew: () => void }) {
-  const elapsed = useElapsed(running);
   const steps = stepRows(pkg?.trace.steps ?? [], running);
   return (
     <>
-      <section className="card an-steps-box" aria-labelledby="an-run-h">
+      <section className="card" aria-labelledby="an-run-h">
         <h2 id="an-run-h">Run</h2>
         <ol className="an-steps" aria-label="Steps">
           {steps.map((s) => (
             <li key={s.name} data-state={s.state}>
               <span className="an-step-label">{s.label}</span>
               <span className="an-step-state">{{ done: "Done", running: "Running", failed: "Failed", waiting: "Waiting" }[s.state]}</span>
-              <span className="an-step-time mono">{s.seconds !== null ? secondsLabel(s.seconds) : ""}</span>
+              <span className="an-step-time mono">{s.seconds !== null ? durationText(s.seconds) : ""}</span>
             </li>
           ))}
         </ol>
-        {running && <p className="muted" role="status">Working… <span aria-hidden="true">{secondsLabel(elapsed)} so far.</span></p>}
+        {running && <ElapsedLine text={(s) => `Working… ${elapsedLabel(s)} elapsed. This can take a few minutes; keep this page open.`} />}
       </section>
       {pkg && isFinal(pkg.status) && <PackageView pkg={pkg} onNew={onNew} />}
     </>
@@ -169,16 +167,16 @@ function RunView({ pkg, running, onNew }: { pkg: AnalystPackage | null; running:
 }
 
 function PackageView({ pkg, onNew }: { pkg: AnalystPackage; onNew: () => void }) {
-  const counts = verdictCounts(pkg.verdicts);
+  const supported = pkg.verdicts.filter((v) => v.verdict === "supported").length;
   const rows = sortedUniverse(pkg.universe);
-  const headline = { complete: "Complete", partial: "Partial result", failed: "The run failed" }[pkg.status as "complete" | "partial" | "failed"];
+  const headline = ({ complete: "Complete", partial: "Partial result", failed: "The run failed" } as Record<string, string>)[pkg.status];
   return (
     <>
-      <section className="card an-result" aria-labelledby="an-result-h">
+      <section className="card" aria-labelledby="an-result-h">
         <h2 id="an-result-h">{headline}</h2>
         <p className="an-sub">
-          {secondsLabel(pkg.trace.seconds)} · {costLabel(pkg.trace.cost_usd)} · {pkg.universe.length} {pkg.universe.length === 1 ? "company" : "companies"}
-          {pkg.verdicts.length > 0 && ` · ${counts.supported} of ${pkg.verdicts.length} claims supported by a page`}
+          {durationText(pkg.trace.seconds)} · {costText(pkg.trace.cost_usd)} · {pkg.universe.length} {pkg.universe.length === 1 ? "company" : "companies"}
+          {pkg.verdicts.length > 0 && ` · ${supported} of ${pkg.verdicts.length} claims supported by a page`}
         </p>
         {pkg.partial_reason && <p className="an-note">{partialReason(pkg.partial_reason)}</p>}
         <div className="an-actions">
@@ -188,7 +186,7 @@ function PackageView({ pkg, onNew }: { pkg: AnalystPackage; onNew: () => void })
       </section>
 
       {rows.length > 0 && (
-        <div className="table-wrap an-table">
+        <div className="table-wrap">
           <table className="data-table" aria-label="Universe">
             <thead>
               <tr><th scope="col">Company</th><th scope="col">Role</th><th scope="col">Band</th><th scope="col">Why</th><th scope="col">Pages</th></tr>

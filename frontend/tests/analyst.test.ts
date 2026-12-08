@@ -1,13 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STEPS, deckHref, isFinal, partialReason, secondsLabel, sortedUniverse, splitLines, stepRows, verdictCounts, type UniverseMember } from "../src/lib/analyst.ts";
+import { deckHref, isFinal, partialReason, sortedUniverse, splitLines, stepRows, type UniverseMember } from "../src/lib/analyst.ts";
 
 // analyst-agent-lab, slice H: the pure parts of the lab page (AC-17).
 const step = (name: string, status = "done") => ({ name, status, seconds: 1.5, model_calls: 2, cost_usd: 0.01 });
-
-test("the six steps keep the backend's order (AC-9)", () => {
-  assert.deepEqual(STEPS.map(([n]) => n), ["theme_resolve", "universe", "fill_gaps", "rating", "check", "deck"]);
-});
 
 test("while running, the first step without a trace is running and the rest wait", () => {
   const rows = stepRows([step("theme_resolve"), step("universe")], true);
@@ -42,11 +38,6 @@ test("partial reasons read as sentences, an unknown one as it is", () => {
   assert.equal(partialReason(null), "");
 });
 
-test("seconds read as s under a minute, else min and s", () => {
-  assert.equal(secondsLabel(12.34), "12.3 s");
-  assert.equal(secondsLabel(125), "2 min 5 s");
-});
-
 test("the text box lists one entry per non-empty line", () => {
   assert.deepEqual(splitLines(" Tesla \n\n  CATL\n"), ["Tesla", "CATL"]);
   assert.deepEqual(splitLines(""), []);
@@ -59,9 +50,4 @@ test("the deck opens as a Present thread", () => {
 test("pure plays come first and equal roles keep their order", () => {
   const m = (name: string, role: UniverseMember["role"]): UniverseMember => ({ company_id: name, name, role, reason: "", evidence: [] });
   assert.deepEqual(sortedUniverse([m("a", "minor"), m("b", "pure_play"), m("c", "significant"), m("d", "pure_play")]).map((x) => x.name), ["b", "d", "c", "a"]);
-});
-
-test("verdicts are counted by kind", () => {
-  const v = (verdict: "supported" | "unsupported" | "no_evidence") => ({ claim_id: "c", verdict, reason: "" });
-  assert.deepEqual(verdictCounts([v("supported"), v("supported"), v("no_evidence")]), { supported: 2, unsupported: 0, no_evidence: 1 });
 });

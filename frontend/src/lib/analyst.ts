@@ -2,7 +2,7 @@
 
 type ThemeStatus = "ratified" | "draft" | "missing";
 export type Role = "pure_play" | "significant" | "minor";
-export type Verdict = "supported" | "unsupported" | "no_evidence";
+type Verdict = "supported" | "unsupported" | "no_evidence";
 
 type Evidence = { doc_id: string; page: number; quote: string };
 export type AnalystBrief = {
@@ -56,28 +56,17 @@ const PARTIAL_REASON: Record<string, string> = {
 };
 export const partialReason = (reason: string | null): string => (reason ? (PARTIAL_REASON[reason] ?? reason) : "");
 
-export type StepRow = { name: string; label: string; state: "done" | "running" | "failed" | "waiting"; seconds: number | null; cost_usd: number | null };
+export type StepRow = { name: string; label: string; state: "done" | "running" | "failed" | "waiting"; seconds: number | null };
 
 /** One row per planned step: what the trace says about it, the first step without a trace as running while the run lasts. */
 export function stepRows(steps: TraceStep[], running: boolean): StepRow[] {
-  let next = running;
-  return STEPS.map(([name, label]) => {
+  const first = STEPS.findIndex(([name]) => !steps.some((s) => s.name === name));
+  return STEPS.map(([name, label], i) => {
     const t = steps.find((s) => s.name === name);
-    if (t) return { name, label, state: t.status === "failed" ? "failed" : t.status === "running" ? "running" : "done", seconds: t.seconds, cost_usd: t.cost_usd };
-    const state = next ? "running" : "waiting";
-    next = false;
-    return { name, label, state, seconds: null, cost_usd: null };
+    if (t) return { name, label, state: t.status === "failed" ? "failed" : t.status === "running" ? "running" : "done", seconds: t.seconds };
+    return { name, label, state: running && i === first ? "running" : "waiting", seconds: null };
   });
 }
-
-/** "12.3 s" under a minute, else "2 min 5 s". */
-export function secondsLabel(s: number): string {
-  if (s < 60) return `${s.toFixed(1)} s`;
-  const m = Math.floor(s / 60);
-  return `${m} min ${Math.round(s - m * 60)} s`;
-}
-
-export const costLabel = (usd: number): string => `$${usd.toFixed(2)}`;
 
 /** One line per input: the text box shows a list, the API takes one. */
 export const splitLines = (text: string): string[] => text.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -89,10 +78,4 @@ export const deckHref = (reportId: string): string => `#/agent/presentation/${en
 export function sortedUniverse(universe: UniverseMember[]): UniverseMember[] {
   const rank: Record<Role, number> = { pure_play: 0, significant: 1, minor: 2 };
   return [...universe].sort((a, b) => rank[a.role] - rank[b.role]);
-}
-
-export function verdictCounts(verdicts: ClaimVerdict[]): Record<Verdict, number> {
-  const counts: Record<Verdict, number> = { supported: 0, unsupported: 0, no_evidence: 0 };
-  for (const v of verdicts) counts[v.verdict] += 1;
-  return counts;
 }
