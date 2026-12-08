@@ -410,8 +410,9 @@ print(sorted(sys.modules))
 
 
 def test_ac23_diff_stays_in_lab_and_off_earlier_milestones():
-    out = subprocess.run(["git", "diff", "--name-only", "60bdfb4...HEAD"], capture_output=True, text=True,
-                         cwd=HERE, check=True).stdout.split()
+    # the branch's own commits since 60bdfb4; merges of arp-lab main (lab CI fixes) are not part of M2b
+    out = subprocess.run(["git", "log", "--first-parent", "--no-merges", "--format=", "--name-only", "60bdfb4..HEAD"],
+                         capture_output=True, text=True, cwd=HERE, check=True).stdout.split()
     assert all(p.startswith("lab/early-warning/") for p in out)
     assert not [p for p in out if p.startswith(("lab/early-warning/m0_ground_truth/",
                                                 "lab/early-warning/m1_corpus_replay/", "lab/early-warning/m2_tuning/"))]
