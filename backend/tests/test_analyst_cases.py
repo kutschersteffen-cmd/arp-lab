@@ -1,9 +1,14 @@
 """AC-1: the 8 dev cases of the analyst eval have the agreed shape."""
 
+import csv
 import json
 from pathlib import Path
 
-CASES = Path(__file__).resolve().parents[2] / "lab" / "analyst-agent" / "eval" / "cases.jsonl"
+import openpyxl
+
+ROOT = Path(__file__).resolve().parents[2]
+CASES = ROOT / "lab" / "analyst-agent" / "eval" / "cases.jsonl"
+CATALOG = ROOT / "backend" / "arp" / "domains" / "rd_lab" / "data" / "catalog_seed.csv"
 KEYS = {"id", "question", "catalog_theme", "core", "edge", "exclude", "top10", "facts"}
 FACT_KEYS = {"company", "value", "unit", "doc", "page"}
 
@@ -36,3 +41,27 @@ def test_every_fact_document_is_listed_in_sources():
     for c in _cases():
         for fact in c["facts"]:
             assert f"| {fact['doc']} |" in sources, fact["doc"]
+
+
+def _workbook_names(stem: str) -> set[str]:
+    sheet = openpyxl.load_workbook(ROOT / "data" / "holdings" / f"{stem}.xlsx", read_only=True).active
+    return {row[1] for row in sheet.iter_rows(values_only=True) if isinstance(row[0], int) and isinstance(row[1], str)}
+
+
+def test_catalog_theme_is_an_exact_catalog_name():
+    with CATALOG.open(encoding="utf-8", newline="") as fh:
+        names = {row["name"] for row in csv.DictReader(fh)}
+    for c in _cases():
+        assert c["catalog_theme"] in names, c["catalog_theme"]
+
+
+def test_index_maps_every_company_to_an_exact_workbook_name():
+    books = {"world": _workbook_names("MSCI_World"), "em": _workbook_names("MSCI_EM")}
+    for c in _cases():
+        listed = set(c["core"]) | set(c["edge"]) | set(c["exclude"]) | set(c["top10"])
+        assert set(c["index"]) == listed, c["id"]
+        for name, entry in c["index"].items():
+            if entry["index"] == "other":
+                assert entry["index_name"] is None, (c["id"], name)
+            else:
+                assert entry["index_name"] in books[entry["index"]], (c["id"], name, entry)
