@@ -34,13 +34,23 @@ def test_ac14_supported_unsupported_no_evidence_in_order():
         (12.5, "Marge von 12,5 %"),
         (1234.0, "Umsatz 1.234 Mio. EUR"),  # "1.234" may be a thousands group
         (1.234, "ratio 1.234"),
-        (14210.0, "units 14 210"),
+        (14210.0, "units 14\u00a0210"),
+        (14210.0, "units 14 210"),
+        (1234567.0, "units 1 234 567"),
         (-3.5, "change (3.5)"),
         (-3.5, "change -3.5"),
     ],
 )
 def test_number_formats_match(number, quote):
     assert check([_claim("x", [number], quote)])[0].verdict == "supported"
+
+
+@pytest.mark.parametrize(
+    ("number", "quote"), [(2025.0, "plan 2025-2030"), (2030.0, "plan 2025-2030"), (3.0, "Scope 1-3 emissions")]
+)
+def test_hyphen_in_a_range_is_not_a_minus(number, quote):
+    assert check([_claim("x", [number], quote)])[0].verdict == "supported"
+    assert check([_claim("x", [-number], quote)])[0].verdict == "unsupported"
 
 
 def test_sign_matters():
@@ -60,9 +70,12 @@ def test_blank_quote_is_no_evidence():
 
 
 def test_claim_without_numbers_is_supported_by_a_quote():
-    assert check([_claim("x", [], "A battery plant opened in Ohio.")])[0].verdict == "supported"
+    verdict = check([_claim("x", [], "A battery plant opened in Ohio.")])[0]
+    assert verdict.verdict == "supported"
+    assert "no numbers" in verdict.reason
 
 
 def test_numbers_in_reads_both_decimal_marks_for_ambiguous_groups():
     assert {1.234, 1234.0} <= set(numbers_in("1.234"))
     assert numbers_in("no digits here") == []
+    assert numbers_in("12.5 and 12.5") == [12.5]  # each value once
