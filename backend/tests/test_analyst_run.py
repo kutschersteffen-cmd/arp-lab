@@ -250,3 +250,13 @@ def test_a_port_that_swallows_the_budget_stop_still_ends_the_run_before_the_next
     steps = {"theme_resolve": swallowing, "universe": calling("universe", started)}
     result = run(package(RunBudget(cost_budget_usd=0.01)), steps, StandInLLM(input_tokens=5000))
     assert result.partial_reason == "cost_budget" and started == []
+
+
+def test_rating_notes_of_the_port_reach_the_open_points(monkeypatch):
+    class Result(Rating):
+        notes: list[str] = []
+
+    monkeypatch.setattr(PORTS, "rate", lambda brief, universe: Result(scorecard_id="sc_1", notes=["Bänder gelten nur im Paket"]))
+    pkg = package()
+    asyncio.run(analyst_steps.rating(pkg, StandInLLM()))
+    assert pkg.rating.scorecard_id == "sc_1" and pkg.open_points == ["Bänder gelten nur im Paket"]

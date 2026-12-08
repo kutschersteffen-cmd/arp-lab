@@ -107,6 +107,7 @@ def fill_gaps_step(settings: Settings) -> Step:
 async def rating(package: AnalystPackage, llm: LLMClient) -> None:
     result = await call_port(PORTS.rate, package.brief, package.universe, llm=llm)
     package.rating = Rating.model_validate(result, from_attributes=True)
+    package.open_points.extend(result.get("notes", []) if isinstance(result, dict) else getattr(result, "notes", []))  # D's notes
 
 
 def claims_from_universe(universe: list[UniverseMember]) -> list[Claim]:
