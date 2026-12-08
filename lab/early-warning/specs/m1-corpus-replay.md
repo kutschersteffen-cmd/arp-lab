@@ -1,6 +1,6 @@
 # M1: point-in-time corpus and radar replay without a model
 
-Status: Draft
+Status: Approved by Steffen (card, 2026-12-08)
 Plan: "Themen-Frühwarnung vor dem Markt" (https://claude.ai/artifact/KXxYT9CagXMYzcJ9TbW1kf), milestone M1, gate G1.
 Folder: `lab/early-warning/m1_corpus_replay/`. Lab process: short spec, build, own eval; no holdouts.
 
@@ -45,7 +45,10 @@ Network bases are settings so tests can point them at local stub files: env `FOR
 relative paths. A missing `form.idx` or split file (HTTP 404, or no file under a local base) counts as empty.
 
 **Dates.** `published_at` is an ISO date `YYYY-MM-DD` with no time: the "Date Filed" of the filing in the
-EDGAR full index (`<FORESIGHT_EDGAR_BASE>/edgar/full-index/<year>/QTR<n>/form.idx`).
+EDGAR full index (`<FORESIGHT_EDGAR_BASE>/edgar/full-index/<year>/QTR<n>/form.idx`). SEC's quarterly files
+for 2012 Q2-Q4 are empty (found during the build), so a quarter whose `form.idx` has no rows is read from the
+daily indexes `edgar/daily-index/<year>/QTR<n>/form.YYYYMMDD.idx` listed in that folder's `index.json`;
+their `YYYYMMDD` dates are written as `YYYY-MM-DD`.
 
 **10-K dating.** A 10-K record of CIK `c` and fiscal year `y` gets the latest "Date Filed" in year `y + 1`'s
 four `form.idx` files among rows with CIK `c` and form `10-K`, `10-K405`, `10-KSB` or `10-KT`. No such row:
@@ -199,6 +202,7 @@ unless the row says otherwise.
 | AC-24 | The text `Big data; database. 5G and covid-19 in 19 sites` | Its phrases are taken | The set is exactly {`big data`, `5g and covid-19`} | unit |
 | AC-25 | "big data" (burst 5.0) and "big database" (burst 4.0) both meet the rule in the week ending 2010-03-07 | Replay | Two lines, one for each phrase; `run.json` has `folded` 0 | unit |
 | AC-26 | The text `The company's cloud services & research and development` | Its phrases are taken | The set is exactly {`cloud services`, `services research`, `cloud services research`, `research and development`} | unit |
+| AC-27 | Stub folders as in AC-16; the 2012 QTR1 `form.idx` has no rows, and the 2012 QTR2 daily index `form.20120402.idx` (listed in `index.json`) has CIK 123 `10-K` filed `20120402`; EDGAR-CORPUS stub record for CIK 123, year 2011 | `ingest-10k --from 2011 --to 2011` | `doc_id` `10k:123:2011` has `published_at` 2012-04-02 | unit |
 
 Must not change: everything outside `lab/early-warning/` (AC-23); the live radar and its tables (AC-4: the
 replay loads no `arp` module and no Postgres driver; `sqlite3` for `corpus.db` is expected).
