@@ -9,6 +9,10 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Mapping
+from functools import cache
+from pathlib import Path
+
+from pydantic import BaseModel, Field
 
 from arp.analyst.check import numbers_in
 from arp.analyst.models import (
@@ -66,6 +70,65 @@ def _unique(items: list[Evidence]) -> list[Evidence]:
     return list({(e.doc_id, e.page, e.quote): e for e in items}.values())
 
 
+MAX_OFF_LEDGER = 15
+EM_HOLDINGS = Path(__file__).resolve().parents[3] / "data" / "holdings" / "MSCI_EM.xlsx"
+
+
+class OffLedgerCompany(BaseModel):
+    name: str
+    country: str | None = None
+    ticker: str | None = None
+    isin: str | None = None
+    role: Role = Role.PURE_PLAY
+    reason: str
+
+
+class OffLedgerProposals(BaseModel):
+    companies: list[OffLedgerCompany] = Field(default_factory=list)
+
+
+@cache
+def em_names() -> tuple[frozenset[str], frozenset[str]]:
+    """Case-folded names and ISINs of the MSCI EM holdings file (columns Name and ISIN); empty when the file is missing."""
+    if not EM_HOLDINGS.exists():
+        return frozenset(), frozenset()
+    from openpyxl import load_workbook
+
+    rows = load_workbook(EM_HOLDINGS, read_only=True).active.iter_rows(min_row=5, values_only=True)
+    pairs = [(str(r[1]).casefold(), str(r[2]).casefold()) for r in rows if r[1] and r[2]]
+    return frozenset(n for n, _ in pairs), frozenset(i for _, i in pairs)
+
+
+def off_ledger_members(proposed: list[OffLedgerCompany], known: list[UniverseMember], exclude: list[str]) -> list[UniverseMember]:
+    """The proposals that are not already members (same name or ISIN) and not excluded, as members outside the ledger."""
+    seen = {m.name.casefold() for m in known} | {m.isin.casefold() for m in known if m.isin} | {e.casefold() for e in exclude}
+    names, isins = em_names()
+    members: list[UniverseMember] = []
+    for c in proposed[:MAX_OFF_LEDGER]:
+        keys = {c.name.casefold(), (c.isin or "").casefold()} - {""}
+        if keys & seen:
+            continue
+        seen |= keys
+        in_em = bool(keys & (names | isins))
+        members.append(UniverseMember(company_id=None, name=c.name, role=c.role, reason=c.reason, in_ledger=False,
+                                      index="em" if in_em else "other", isin=c.isin, ticker=c.ticker, country=c.country))
+    return members
+
+
+async def propose_off_ledger(package: AnalystPackage, llm: LLMClient) -> list[OffLedgerCompany]:
+    """One model call: listed companies outside the ledger that belong to the theme (spec D3), such as pure plays."""
+    brief = package.brief
+    known = ", ".join(m.name for m in package.universe) or "none"
+    proposals, _ = await llm.complete_structured(
+        system="You are an equity analyst. Name listed companies; never invent one. Answer with the schema only.",
+        prompt=(f"Theme: {brief.theme.name or brief.question}. Include: {', '.join(brief.include) or 'none'}. "
+                f"Already in the universe: {known}.\nPropose up to {MAX_OFF_LEDGER} further listed companies, small caps "
+                "included, that are pure plays or significant players in this theme and are not in the list above. For each: "
+                "name, country, ticker and ISIN if you know them, role (pure_play, significant or minor) and one sentence why."),
+        output_model=OffLedgerProposals)
+    return proposals.companies
+
+
 def universe_step(run_store: RunStore) -> Step:
     """The members of the newest finished theme run of the brief's taxonomy version."""
 
@@ -78,6 +141,8 @@ def universe_step(run_store: RunStore) -> Step:
         newest = max(runs, key=lambda r: r.created_at)
         matches = await asyncio.to_thread(load_theme_run_matches, run_store, newest.run_id)
         package.universe = members_from_matches(matches or [], package.brief.exclude)
+        proposed = await propose_off_ledger(package, llm)
+        package.universe += off_ledger_members(proposed, package.universe, package.brief.exclude)
 
     return universe
 
@@ -90,16 +155,17 @@ def fill_gaps_step(settings: Settings) -> Step:
 
         query = " ".join([package.brief.theme.name or package.brief.question, *package.brief.include])
         for member in (m for m in package.universe if not m.evidence):
+            key = member.company_id or member.isin or member.name  # an off-ledger report is indexed under its ISIN or name
             try:
-                request = EvidenceRequest(company_id=member.company_id, query=query, k=1)
+                request = EvidenceRequest(company_id=key, query=query, k=1)
                 found = (await asyncio.to_thread(find_evidence, request, settings)).passages  # off the loop: the time budget can cut in
             except Exception:  # a company without an index must not end the run; it becomes an open point
-                log.warning("no evidence search for %s", member.company_id, exc_info=True)
+                log.warning("no evidence search for %s", key, exc_info=True)
                 found = []
             if found:
                 member.evidence = [Evidence(doc_id=found[0].doc_id, page=found[0].page, quote=found[0].text[:300])]
             else:
-                package.open_points.append(f"Kein Seitenbeleg für {member.name}")
+                package.open_points.append(f"Kein Seitenbeleg für {member.name}" if member.in_ledger else f"Kein Bericht: {member.name}")
 
     return fill_gaps
 
@@ -107,6 +173,9 @@ def fill_gaps_step(settings: Settings) -> Step:
 async def rating(package: AnalystPackage, llm: LLMClient) -> None:
     result = await call_port(PORTS.rate, package.brief, package.universe, llm=llm)
     package.rating = Rating.model_validate(result, from_attributes=True)
+    unrated = [m.name for m in package.universe if m.company_id is None]
+    if unrated:
+        package.open_points.append(f"Ohne Band (nicht im Ledger): {', '.join(unrated)}")
     package.open_points.extend(result.get("notes", []) if isinstance(result, dict) else getattr(result, "notes", []))  # D's notes
 
 
