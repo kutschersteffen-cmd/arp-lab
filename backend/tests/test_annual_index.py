@@ -315,3 +315,64 @@ def test_cli_rejects_an_unreadable_universe_file(settings, store, ledger, tmp_pa
     path.write_bytes(b"not a workbook")
     res = CliRunner().invoke(cli, ["documents", "coverage", "--universe", "em", "--universe-file", str(path)])
     assert res.exit_code != 0
+
+
+def local_registry(documents_dir, store):
+    from arp.ingestion.local_files import LocalFileDocumentSource
+    from arp.ingestion.registry import DocumentSourceRegistry
+
+    return DocumentSourceRegistry([LocalFileDocumentSource(documents_dir, content_store=store)])
+
+
+def write_manifest(path, rows):
+    path.write_text("isin,file,published,title,url\n" + "".join(",".join(r) + "\n" for r in rows))
+
+
+def test_downloaded_reports_are_registered_under_the_ledger_company_and_indexed(settings, store, ledger, tmp_path):
+    from arp.retrieval.local_ingest import ingest_local_reports
+
+    files = tmp_path / "dl"
+    files.mkdir()
+    (files / "gamma.txt").write_text(TEXT + "gamma annual report")
+    manifest = tmp_path / "manifest.csv"
+    write_manifest(manifest, [
+        ("XS0000000002", "gamma.txt", (AS_OF - timedelta(days=40)).isoformat(), "Gamma AR 2025", "https://example.test/gamma.pdf"),
+        ("XS0000000002", "missing.txt", "2026-01-01", "", ""),
+        ("XS9999999999", "gamma.txt", "2026-01-01", "", ""),
+        ("XS0000000002", "gamma.txt", "01.02.2026", "", "")])
+    with transaction(settings.postgres_dsn) as s:
+        companies_before = s.scalar(select(func.count()).select_from(m.Company))
+    report = ingest_local_reports(settings.postgres_dsn, local_registry(tmp_path / "docs", store), tmp_path / "docs", manifest, files)
+    assert report.registered == 1
+    assert [p.split(": ")[1] for p in report.problems] == [
+        "file not found in the folder", "company not in the ledger", "published must be YYYY-MM-DD, got '01.02.2026'"]
+    with transaction(settings.postgres_dsn) as s:
+        assert s.scalar(select(func.count()).select_from(m.Company)) == companies_before
+        doc = s.scalars(select(m.Document).where(m.Document.company_id == ledger["Gamma"])).one()
+        assert (doc.published_at, doc.title, doc.source_url, doc.doc_type) == (
+            AS_OF - timedelta(days=40), "Gamma AR 2025", "https://example.test/gamma.pdf", "10-K")
+    indexed = index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    assert indexed.indexed == 2  # Alpha and the ingested Gamma report
+    with transaction(settings.postgres_dsn) as s:
+        assert coverage(s, "msci_world", AS_OF).indexed == 2
+
+
+def test_a_manifest_without_the_required_columns_is_refused(tmp_path):
+    from arp.retrieval.local_ingest import ManifestError, read_manifest
+
+    path = tmp_path / "m.csv"
+    path.write_text("isin,file\nX,y\n")
+    with pytest.raises(ManifestError, match="missing column published"):
+        read_manifest(path)
+
+
+def test_a_file_outside_the_folder_is_not_copied(settings, store, ledger, tmp_path):
+    from arp.retrieval.local_ingest import ingest_local_reports
+
+    files = tmp_path / "dl"
+    files.mkdir()
+    (tmp_path / "secret.txt").write_text(TEXT)
+    manifest = tmp_path / "manifest.csv"
+    write_manifest(manifest, [("XS0000000002", "../secret.txt", "2026-01-01", "", "")])
+    report = ingest_local_reports(settings.postgres_dsn, local_registry(tmp_path / "docs", store), tmp_path / "docs", manifest, files)
+    assert report.registered == 0 and not (tmp_path / "docs").exists()
