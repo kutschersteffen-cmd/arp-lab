@@ -32,6 +32,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -75,6 +76,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -146,6 +148,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -179,6 +182,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -243,6 +247,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -319,6 +324,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -371,6 +377,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -418,6 +425,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -486,6 +494,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -505,6 +514,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -545,6 +555,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -583,6 +594,7 @@ jobs:
     steps:
       # arp-lab is private: its runners have less free disk than v2's, so make room before installing.
       - name: Free disk space
+        working-directory: /  # runs before checkout; some jobs default to frontend/
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
