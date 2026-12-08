@@ -184,7 +184,7 @@ unless the row says otherwise.
 | AC-9 | Prior window holds 100 companies, 21 use phrase "smart grid", and "smart grid" otherwise meets the rule (`now` 70) | Replay | No line for "smart grid" | unit |
 | AC-10 | `replay.py run --from 2014-12-07 --to 2015-01-04 --run-id t` | Command runs | Exit 2, prints `test window starts 2015-01-01: replay it in M3`, no folder `runs/t` | unit |
 | AC-11 | EDGAR-CORPUS stub records for CIK 123 and 456, year 2010, and a 2011 `form.idx` stub with CIK 123 `10-K405` 2011-03-10 and `10-K` 2011-06-01; a first `ingest-10k --from 2010 --to 2010` stored 1 document | The same command again | Its last line is exactly `10k_item1: 0 new` | unit |
-| AC-12 | EDGAR-CORPUS stub records for CIK 123 and 456, year 2010, and a 2011 `form.idx` stub with CIK 123 `10-K405` 2011-03-10 and `10-K` 2011-06-01; a first `ingest-10k --from 2010 --to 2010` stored 1 document | The same command again | The `documents` row count is the same before and after | unit |
+| AC-12 | As AC-11 | The same command again | The `documents` row count is the same before and after | unit |
 | AC-13 | The run of AC-2, with one evidence `published_at` in `flags.jsonl` edited to the day after its `as_of` | `replay.py check` | Prints `leak: 1`, exits 1 | unit |
 | AC-14 | The test corpus of AC-5 plus 3 more companies using "big data" with `published_at` 2010-03-08 | Replay of the week ending 2010-03-07 | The "big data" line has `now` 6 | unit |
 | AC-15 | A `flags.jsonl` edited to hold 21 flags with `as_of` in 2010 Q1 | `replay.py check` | Prints `budget: 1`, exits 1 | unit |
@@ -195,10 +195,10 @@ unless the row says otherwise.
 | AC-20 | `replay.py run --from 2010-03-06 --to 2010-03-07 --run-id t` | Command runs | Exit 2, prints `2010-03-06 is not a Sunday`, no folder `runs/t` | unit |
 | AC-21 | A run folder `runs/t` exists | `replay.py run ... --run-id t` | Exit 2, prints `run t exists`, the folder is unchanged | unit |
 | AC-22 | The pilot is built and replayed | Read `m1_corpus_replay/README.md` | It holds the `stats` table matching `corpus.py stats` line for line, documents per hour per source, `corpus.db` size in MB, the replay's wall time and peak memory, flags per quarter, the run ids, the `check` outputs for AC-2 and AC-13, the AC-3 comparison result, and the M1b extrapolation | unit |
+| AC-23 | The M1 PR | `git diff --name-only origin/main...HEAD` | Every path starts with `lab/early-warning/` | unit |
 | AC-24 | The text `Big data; database. 5G and covid-19 in 19 sites` | Its phrases are taken | The set is exactly {`big data`, `5g and covid-19`} | unit |
 | AC-25 | "big data" (burst 5.0) and "big database" (burst 4.0) both meet the rule in the week ending 2010-03-07 | Replay | Two lines, one for each phrase; `run.json` has `folded` 0 | unit |
 | AC-26 | The text `The company's cloud services & research and development` | Its phrases are taken | The set is exactly {`cloud services`, `services research`, `cloud services research`, `research and development`} | unit |
-| AC-23 | The M1 PR | `git diff --name-only origin/main...HEAD` | Every path starts with `lab/early-warning/` | unit |
 
 Must not change: everything outside `lab/early-warning/` (AC-23); the live radar and its tables (AC-4: the
 replay loads no `arp` module and no Postgres driver; `sqlite3` for `corpus.db` is expected).
