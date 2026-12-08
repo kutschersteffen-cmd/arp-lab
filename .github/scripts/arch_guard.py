@@ -107,6 +107,7 @@ LEGACY_DOMAINS: dict[str, str] = {
     "agent": SHARED,
     "analyst": SHARED,
     "agent_board": SHARED,
+    "analyst": SHARED,
     "ask": SHARED,
     "compute": SHARED,
     "compute_client": SHARED,

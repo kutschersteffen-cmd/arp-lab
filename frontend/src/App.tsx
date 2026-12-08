@@ -117,11 +117,11 @@ function parsePath(pathname: string): { tab: TabId; params: string[] } {
 }
 
 /** `#/agent/<plan_id>` selects a plan, `#/agent/ask/<thread_id>` an ask thread, `#/agent/exploration/<id>` an
- * exploration, `#/agent/presentation/<report_id>` a Present thread, `#/agent/refine/<kind>/<doc_id>` a Refine thread and
+ * exploration, `#/agent/presentation/<report_id>` a Present thread, `#/agent/analyst/<brief_id>` an analyst thread, `#/agent/refine/<kind>/<doc_id>` a Refine thread and
  * `#/agent/refine` the Refine picker. */
 function agentSelection(params: string[]): Selection {
   if (params[0] === "refine") return { kind: "refine", id: params[1] && params[2] ? `${params[1]}/${params[2]}` : "" };
-  if (params[0] === "ask" || params[0] === "exploration" || params[0] === "presentation") return params[1] ? { kind: params[0], id: params[1] } : null;
+  if (params[0] === "ask" || params[0] === "exploration" || params[0] === "presentation" || params[0] === "analyst") return params[1] ? { kind: params[0], id: params[1] } : null;
   return params[0] ? { kind: "plan", id: params[0] } : null;
 }
 
