@@ -828,6 +828,17 @@
    },
    "AgentTurn": {
     "properties": {
+     "brief_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brief Id"
+     },
      "capability": {
       "anyOf": [
        {
@@ -922,7 +933,8 @@
        "code",
        "documents",
        "plan",
-       "edit"
+       "edit",
+       "analyst"
       ],
       "title": "Route",
       "type": "string"
@@ -1679,6 +1691,10 @@
       "default": false,
       "title": "Confirmed",
       "type": "boolean"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
      },
      "exclude": {
       "items": {
@@ -36870,6 +36886,30 @@
    }
   },
   "/api/analyst/briefs": {
+   "get": {
+    "description": "Every brief, newest first.",
+    "operationId": "list_briefs_api_analyst_briefs_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AnalystBrief"
+         },
+         "title": "Response List Briefs Api Analyst Briefs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Briefs",
+    "tags": [
+     "analyst"
+    ]
+   },
    "post": {
     "operationId": "create_brief_api_analyst_briefs_post",
     "requestBody": {

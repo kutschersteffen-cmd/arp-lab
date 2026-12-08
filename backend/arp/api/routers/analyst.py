@@ -41,6 +41,12 @@ def create_brief(
     return brief
 
 
+@router.get("/briefs", response_model=list[AnalystBrief])
+def list_briefs(settings: Settings = Depends(settings_dep)) -> list[AnalystBrief]:
+    """Every brief, newest first."""
+    return _briefs(settings).list()
+
+
 @router.get("/briefs/{brief_id}", response_model=AnalystBrief)
 def get_brief(brief_id: str, settings: Settings = Depends(settings_dep)) -> AnalystBrief:
     brief = _briefs(settings).get(brief_id)

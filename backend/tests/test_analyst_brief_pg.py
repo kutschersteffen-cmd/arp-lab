@@ -56,6 +56,17 @@ def test_german_question_resolves_to_the_catalog_theme(api):
     assert client.get(f"/api/analyst/briefs/{brief['brief_id']}").json() == brief
 
 
+def test_briefs_are_listed_newest_first(api):
+    client, _ = api
+    _seed_catalog("Grid-scale battery storage")
+    assert client.get("/api/analyst/briefs").json() == []
+    first = client.post("/api/analyst/briefs", json={"question": QUESTION}).json()
+    second = client.post("/api/analyst/briefs", json={"question": "Universum für Quantensensorik"}).json()
+    listed = client.get("/api/analyst/briefs").json()
+    assert [b["brief_id"] for b in listed] == [second["brief_id"], first["brief_id"]]
+    assert listed[1] == first
+
+
 def test_unknown_theme_is_missing(api):
     client, _ = api
     _seed_catalog("Grid-scale battery storage", "Quantum Computing", "Electricity storage")

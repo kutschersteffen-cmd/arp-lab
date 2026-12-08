@@ -12,7 +12,7 @@ from pathlib import Path
 from arp.platform.agent.catalog import catalog
 
 SKILLS_DIR = Path(__file__).parent
-ROUTE_ORDER = ("read", "documents", "plan")  # the routes a skill may list, in the order the prompt shows them
+ROUTE_ORDER = ("read", "documents", "plan", "analyst")  # the routes a skill may list, in the order the prompt shows them
 ID = re.compile(r"^[a-z][a-z0-9-]{1,39}$")
 MAX_DESCRIPTION, MAX_BODY = 200, 4000
 FIELDS = ("name", "description", "routes", "capabilities")

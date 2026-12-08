@@ -84,3 +84,8 @@ class BriefStore:
     def get(self, brief_id: str) -> AnalystBrief | None:
         payload = self._repo.get(brief_id)
         return AnalystBrief.model_validate(payload) if payload else None
+
+    def list(self) -> list[AnalystBrief]:
+        """Every brief, newest first."""
+        briefs = [AnalystBrief.model_validate(payload) for _, payload in self._repo.list_items()]
+        return sorted(briefs, key=lambda b: (b.created_at, b.brief_id), reverse=True)

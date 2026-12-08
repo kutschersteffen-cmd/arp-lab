@@ -387,7 +387,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Briefs
+         * @description Every brief, newest first.
+         */
+        get: operations["list_briefs_api_analyst_briefs_get"];
         put?: never;
         /** Create Brief */
         post: operations["create_brief_api_analyst_briefs_post"];
@@ -9443,6 +9447,8 @@ export interface components {
         };
         /** AgentTurn */
         AgentTurn: {
+            /** Brief Id */
+            brief_id?: string | null;
             /** Capability */
             capability: string | null;
             /** Desk Chat Id */
@@ -9467,7 +9473,7 @@ export interface components {
              * Route
              * @enum {string}
              */
-            route: "read" | "code" | "documents" | "plan" | "edit";
+            route: "read" | "code" | "documents" | "plan" | "edit" | "analyst";
             /** Skill */
             skill?: string | null;
             /** Standalone Question */
@@ -9752,6 +9758,8 @@ export interface components {
              * @default false
              */
             confirmed: boolean;
+            /** Created At */
+            created_at?: string;
             /** Exclude */
             exclude?: string[];
             /** Include */
@@ -22669,6 +22677,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentOut"][];
+                };
+            };
+        };
+    };
+    list_briefs_api_analyst_briefs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalystBrief"][];
                 };
             };
         };
