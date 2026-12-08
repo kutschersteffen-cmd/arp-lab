@@ -21,6 +21,7 @@ import { useMe } from "../lib/reviewer";
 import "../styles/analyst.css";
 
 const EXAMPLE = "Baue mir ein Universum für Netzspeicher und bewerte es";
+const STATE_LABEL = { done: "Done", running: "Running", failed: "Failed", skipped: "Skipped", stopped: "Stopped", waiting: "Waiting", not_run: "Not run" } as const;
 const THEME_LABEL = { ratified: "Ratified", draft: "Draft", missing: "Not in the catalog" } as const;
 
 /** `#/analyst` (lab): a question, its brief to confirm, then the run's steps and the package it returns. */
@@ -121,8 +122,12 @@ export function Analyst() {
             <dt>Language</dt>
             <dd>{brief.language}</dd>
           </dl>
-          {brief.theme.status === "missing" && (
-            <p className="an-note">This theme is not in the catalog. The run returns a preview and says what is missing.</p>
+          {brief.theme.status !== "ratified" && (
+            <p className="an-note">
+              {brief.theme.status === "missing"
+                ? "This theme is not in the catalog. The run returns a preview and says what is missing."
+                : "This theme is still a draft taxonomy. The run returns a preview until it is ratified."}
+            </p>
           )}
           <div className="an-lists">
             <label className="field-label">Always include (one per line)
@@ -154,7 +159,7 @@ function RunView({ pkg, running, onNew }: { pkg: AnalystPackage | null; running:
           {steps.map((s) => (
             <li key={s.name} data-state={s.state}>
               <span className="an-step-label">{s.label}</span>
-              <span className="an-step-state">{{ done: "Done", running: "Running", failed: "Failed", waiting: "Waiting" }[s.state]}</span>
+              <span className="an-step-state">{STATE_LABEL[s.state]}</span>
               <span className="an-step-time mono">{s.seconds !== null ? durationText(s.seconds) : ""}</span>
             </li>
           ))}

@@ -70,6 +70,28 @@ describe("Analyst page", () => {
     expect(screen.getByText(/not in the catalog. The run returns a preview/)).toBeTruthy();
   });
 
+  it("warns when the theme is still a draft", async () => {
+    vi.spyOn(api, "createAnalystBrief").mockResolvedValue({ ...BRIEF, theme: { ...BRIEF.theme, status: "draft" } });
+    await toBrief();
+    expect(screen.getByText(/still a draft taxonomy/)).toBeTruthy();
+  });
+
+  it("shows a skipped, an errored and a cut step as the run slice reports them", async () => {
+    const steps = [
+      { name: "theme_resolve", status: "done", seconds: 1, model_calls: 1, cost_usd: 0 },
+      { name: "universe", status: "skipped", seconds: 0, model_calls: 0, cost_usd: 0 },
+      { name: "fill_gaps", status: "error", seconds: 2, model_calls: 1, cost_usd: 0 },
+    ];
+    vi.spyOn(api, "getAnalystRun").mockResolvedValue({ ...DONE, status: "failed", partial_reason: "error:fill_gaps", trace: { ...DONE.trace, steps } });
+    await toBrief();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and run" }));
+    await screen.findByRole("heading", { name: "The run failed" });
+    expect(screen.getByText("Skipped")).toBeTruthy();
+    expect(screen.getByText("Failed")).toBeTruthy();
+    expect(screen.getAllByText("Done")).toHaveLength(1);
+    expect(screen.getByText('The step "Fill evidence gaps" failed.')).toBeTruthy();
+  });
+
   it("confirms the edited lists, starts the run and shows each step with its seconds, then the package", async () => {
     vi.spyOn(api, "getAnalystRun").mockResolvedValue(DONE);
     await toBrief();
@@ -101,7 +123,7 @@ describe("Analyst page", () => {
     await screen.findByRole("heading", { name: "Partial result" });
     expect(screen.getByText("The time budget ran out.")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Open the deck" })).toBeNull();
-    expect(screen.getAllByText("Waiting")).toHaveLength(4);
+    expect(screen.getAllByText("Not run")).toHaveLength(4);
   });
 
   it("shows the API's message when the brief cannot be made", async () => {

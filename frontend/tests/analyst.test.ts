@@ -16,9 +16,9 @@ test("with no trace yet, the first step runs", () => {
   assert.deepEqual(stepRows([], true).map((r) => r.state), ["running", "waiting", "waiting", "waiting", "waiting", "waiting"]);
 });
 
-test("a finished partial run shows no running step; a failed step stays failed", () => {
+test("a finished run shows no running step, its untraced steps were not run, and a failed step stays failed", () => {
   const rows = stepRows([step("theme_resolve"), step("universe", "failed")], false);
-  assert.deepEqual(rows.map((r) => r.state), ["done", "failed", "waiting", "waiting", "waiting", "waiting"]);
+  assert.deepEqual(rows.map((r) => r.state), ["done", "failed", "not_run", "not_run", "not_run", "not_run"]);
 });
 
 test("a step the trace reports as running is running", () => {
@@ -50,4 +50,19 @@ test("the deck opens as a Present thread", () => {
 test("pure plays come first and equal roles keep their order", () => {
   const m = (name: string, role: UniverseMember["role"]): UniverseMember => ({ company_id: name, name, role, reason: "", evidence: [] });
   assert.deepEqual(sortedUniverse([m("a", "minor"), m("b", "pure_play"), m("c", "significant"), m("d", "pure_play")]).map((x) => x.name), ["b", "d", "c", "a"]);
+});
+
+test("step statuses are read the way the run slice writes them (done, skipped, error, time_budget, cost_budget, cold_theme)", () => {
+  const states = (status: string) => stepRows([step("theme_resolve", status)], false)[0].state;
+  assert.equal(states("done"), "done");
+  assert.equal(states("skipped"), "skipped");
+  assert.equal(states("error"), "failed");
+  for (const s of ["time_budget", "cost_budget", "cold_theme"]) assert.equal(states(s), "stopped");
+});
+
+test("the run slice's partial reasons all read as sentences", () => {
+  assert.match(partialReason("not_wired"), /not connected/);
+  assert.equal(partialReason("error:rating"), 'The step "Rate the companies" failed.');
+  assert.equal(partialReason("error:odd"), 'The step "odd" failed.');
+  assert.match(partialReason("cold_theme"), /still a draft/);
 });
