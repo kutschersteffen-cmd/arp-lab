@@ -47,7 +47,7 @@ import {
   ValueChainExplorer,
 } from "./features/rd_lab";
 import { Company, CompanyLedger, DataLibrary, Feeds, Issues, Outputs, Search, SecurityMaster, SmartSearch } from "./features/data_hub";
-import { Agent, BackgroundAgents, ReviewQueue, RunHistory } from "./features/agent";
+import { Agent, Analyst, BackgroundAgents, ReviewQueue, RunHistory } from "./features/agent";
 
 const TABS = [
   { id: "home", label: "Start" },
@@ -69,6 +69,8 @@ const TABS = [
   { id: "themes", label: "Theme dossiers" },
   { id: "designStrategy", label: "Build a thematic universe" },
   { id: "backgroundAgents", label: "Background Agents" },
+  // Lab prototype (spec analyst-agent-lab); reached by address and the palette, not the sidebar.
+  { id: "analyst", label: "Analyst agent" },
   { id: "transitionBarrier", label: "Transition Barriers" },
   { id: "portfolio-monitoring", label: "Risk Monitoring" },
   { id: "transition", label: "Plan Analysis" },
@@ -323,6 +325,7 @@ function App() {
         {active === "designStrategy" && <DesignStrategy canAsk={canAsk} />}
         {active === "themes" && <ThemeDossiers params={route.params} onFindCompanies={sendToTheme} onAsk={canAsk ? askAgent : undefined} />}
         {active === "backgroundAgents" && <BackgroundAgents />}
+        {active === "analyst" && <Analyst />}
         {active === "transition" && <TransitionWorkbench params={route.params} />}
         {active === "transitionBarrier" && <TransitionBarrierAssessment params={route.params} />}
         {active === "portfolio-monitoring" && <PortfolioRiskMonitoringTool key={route.params[0]} initialSub={route.params[0]} onSendUniverse={(to, path) => sendToArgus(to, path)} />}

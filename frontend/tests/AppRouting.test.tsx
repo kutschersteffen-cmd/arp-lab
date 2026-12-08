@@ -127,6 +127,12 @@ describe("App routing with HashRouter / MemoryRouter", () => {
     expect(await screen.findByText("← All companies")).toBeTruthy();
   });
 
+  it("#/analyst opens the analyst agent lab page (analyst-agent-lab AC-17)", async () => {
+    renderEntry(["/analyst"]);
+    expect(await screen.findByRole("heading", { name: "Analyst agent", level: 1 })).toBeTruthy();
+    await waitFor(() => expect(document.title).toContain("Analyst agent"));
+  });
+
   it("redirects retired routes and legacy aliases to their target screens", async () => {
     renderEntry(["/extraction"]);
     await waitFor(() => expect(document.title).toContain("Argus"));

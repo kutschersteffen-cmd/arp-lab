@@ -1,0 +1,31 @@
+/* Lab page #/analyst (spec analyst-agent-lab, slice H). Colours only through the --arp-* tokens, so Marine and Schneeweiß both work. */
+.an-page { max-width: 1100px; }
+.an-page .card { padding: 16px 20px; margin: 0 0 16px; }
+.an-page h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--arp-ink); }
+.an-ask textarea { display: block; width: 100%; max-width: 72ch; margin-top: 6px; }
+.an-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.an-question { margin: 0 0 12px; font-size: 16px; color: var(--arp-ink); }
+.an-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 12px; }
+.an-facts dt { color: var(--arp-ink3); }
+.an-facts dd { margin: 0; color: var(--arp-ink); }
+.an-note { margin: 8px 0; padding: 8px 12px; border-left: 2px solid var(--arp-ghostEdge); color: var(--arp-ink2); }
+.an-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.an-lists textarea { display: block; width: 100%; margin-top: 6px; }
+.an-pill { display: inline-block; margin-left: 6px; padding: 2px 8px; border: 1px solid var(--arp-ghostEdge); border-radius: 4px; font: 12px var(--font-mono); color: var(--arp-ink2); }
+.an-pill[data-state="ratified"] { color: var(--arp-ink); border-color: var(--arp-ink3); }
+.an-steps { display: grid; margin: 0; padding: 0; list-style: none; }
+.an-steps li { display: grid; grid-template-columns: minmax(0, 1fr) 90px 90px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--arp-line); }
+.an-steps li:last-child { border-bottom: 0; }
+.an-step-label { color: var(--arp-ink); }
+.an-step-state { color: var(--arp-ink3); }
+.an-steps li[data-state="running"] .an-step-label, .an-steps li[data-state="running"] .an-step-state { font-weight: 600; color: var(--arp-ink); }
+.an-steps li[data-state="failed"] .an-step-state { color: var(--arp-red); }
+.an-step-time { text-align: right; color: var(--arp-ink2); }
+.an-sub { margin: 0 0 8px; color: var(--arp-ink2); }
+.an-drivers { display: block; margin-top: 2px; font-size: 13px; color: var(--arp-ink3); }
+.an-pages { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.an-open ul { margin: 0; padding-left: 20px; }
+@media (max-width: 640px) {
+  .an-lists { grid-template-columns: minmax(0, 1fr); }
+  .an-steps li { grid-template-columns: minmax(0, 1fr) 70px 70px; }
+}
