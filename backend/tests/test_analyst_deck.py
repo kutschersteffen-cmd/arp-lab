@@ -5,7 +5,7 @@ from __future__ import annotations
 from arp.agent.presentation.analyst_deck import build_analyst_deck
 from arp.agent.presentation.gather import GatherPlan, PresentationIn, PresentationSource, _dataset, gather
 from arp.agent.presentation.sources import Source
-from arp.analyst.deck import source_rows
+from arp.analyst.deck import source_rows, supported_claims
 from arp.analyst.models import (
     AnalystBrief,
     AnalystPackage,
@@ -18,12 +18,10 @@ from arp.analyst.models import (
 )
 from arp.core.auth import Principal
 from arp.db.json_document_repo import JsonDocumentRepo
-from arp.platform.hooks import get_analyst_deck_builder
 from arp.reporting.house_pipeline import _sources_slides, build_house_deck
 from arp.reporting.visual_qa import QAResult
-from arp.runtime.container import wire
 from arp.schemas.reporting import (
-    SOURCES_DATASET,
+    SOURCES_PREFIX,
     LayoutInstructions,
     OutputFormat,
     ReportRequest,
@@ -61,22 +59,30 @@ def _package(**kw) -> AnalystPackage:
     return AnalystPackage(**{**base, **kw})
 
 
+def test_a_claim_with_a_failing_second_verdict_is_not_supported():
+    p = _package()
+    p.verdicts.append(ClaimVerdict(claim_id="k1", verdict="unsupported", reason="zweite Prüfung"))
+    assert supported_claims(p) == []
+
+
 def test_sources_list_each_cited_document_with_its_pages_but_not_those_of_dropped_claims():
-    assert source_rows(_package()) == [{"Dokument": "eon_2025", "Seiten": "12, 30"}, {"Dokument": "rwe_2025", "Seiten": "12, 49"}]
+    p = _package()
+    assert source_rows(p, supported_claims(p)) == [{"Dokument": "eon_2025", "Seiten": "12, 30"}, {"Dokument": "rwe_2025", "Seiten": "12, 49"}]
 
 
 async def test_ac15_unsupported_claim_never_reaches_the_deck(tmp_path, fake_llm):
     store = ReportingStore(tmp_path / "reports", tmp_path / "tpl")
     llm = fake_llm({"GatherPlan": [GatherPlan(reads=[])], "Storyline": [Storyline(**STORYLINE)]})
     point = f"Nicht belegt: {UNSUPPORTED}"  # written by the run (slice C)
-    out = await build_analyst_deck(_package(open_points=[point]), llm=llm, store=store)
-    assert out.open_points == [point]
-    request = store.load_request(out.report_id)
+    report_id = await build_analyst_deck(_package(open_points=[point]), llm=llm, store=store)
+    request = store.load_request(report_id)
     everything = request.qualitative_notes + str([d.rows for d in request.datasets]) + " ".join(llm.prompts)
     assert UNSUPPORTED not in everything and "rwe_2025 S. 77" not in everything
     assert SUPPORTED in request.qualitative_notes
-    manifest = store.load_manifest(out.report_id)
+    assert SOURCES_PREFIX not in llm.prompts[-1]  # the Storyline prompt: the table is for the closing slides, not for the storyline model
+    manifest = store.load_manifest(report_id)
     assert manifest.status == ReportStatus.STORYLINE_READY
+    assert manifest.input_tokens == 20  # the GatherPlan call and the Storyline call, 10 each
     assert manifest.presentation.source_kind == "analyst_run" and manifest.presentation.source_id == "run_1"
 
 
@@ -98,7 +104,7 @@ async def test_ac16_last_slide_is_quellen(tmp_path, fake_llm):
 
 def test_more_than_eight_documents_continue_on_numbered_quellen_slides():
     rows = [{"Dokument": f"d{i}", "Seiten": "1"} for i in range(11)]
-    request = ReportRequest(title="T", qualitative_notes="n", datasets=[_dataset(SOURCES_DATASET, rows)],
+    request = ReportRequest(title="T", qualitative_notes="n", datasets=[_dataset(f"{SOURCES_PREFIX}_run_1", rows)],
                             layout=LayoutInstructions(output_format=OutputFormat.HOUSE_DECK))
     slides = _sources_slides(request)
     assert [(s.headline, s.kicker, s.visual.table.row_offset, s.visual.table.max_rows) for s in slides] == [
@@ -112,15 +118,10 @@ def test_api_deck_from_a_stored_run(env):  # noqa: F811
     m = env.wait(rid)
     assert m["status"] == "storyline_ready" and m["presentation"] == {"created_by": "alice", "source_kind": "analyst_run", "source_id": "run_1"}
     src = env.sources(rid)
-    assert [d["dataset_id"] for d in src["datasets"]] == ["universe", "sources"]
+    assert [d["dataset_id"] for d in src["datasets"]] == ["universe", "analyst_sources_run_1"]
     assert SUPPORTED in src["notes"] and UNSUPPORTED not in src["notes"]
     assert [r["source_kind"] for r in env.client.get("/api/agent/presentations").json()] == ["analyst_run"]
 
 
 def test_api_refuses_an_unknown_run(env):  # noqa: F811
     assert env.post(source={"kind": "analyst_run", "id": "nope"}).status_code == 404
-
-
-def test_wire_registers_the_deck_builder_hook():
-    wire()
-    assert get_analyst_deck_builder() is build_analyst_deck

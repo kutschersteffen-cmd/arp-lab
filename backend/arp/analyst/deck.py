@@ -7,16 +7,17 @@ from __future__ import annotations
 from arp.analyst.models import AnalystPackage, Claim, Verdict
 
 
-def _split_claims(package: AnalystPackage) -> tuple[list[Claim], list[Claim]]:
-    """(claims with a `supported` verdict, all others: unsupported, no evidence or never checked)."""
-    ok = {v.claim_id for v in package.verdicts if v.verdict == Verdict.SUPPORTED}
-    return [c for c in package.claims if c.claim_id in ok], [c for c in package.claims if c.claim_id not in ok]
+def supported_claims(package: AnalystPackage) -> list[Claim]:
+    """Claims whose verdicts are all `supported`; a claim with a second, failing verdict stays out."""
+    failed = {v.claim_id for v in package.verdicts if v.verdict != Verdict.SUPPORTED}
+    ok = {v.claim_id for v in package.verdicts if v.verdict == Verdict.SUPPORTED} - failed
+    return [c for c in package.claims if c.claim_id in ok]
 
 
-def source_rows(package: AnalystPackage) -> list[dict[str, str]]:
+def source_rows(package: AnalystPackage, claims: list[Claim]) -> list[dict[str, str]]:
     """One row per cited document with its pages, e.g. `{"Dokument": "rwe_ar_2025", "Seiten": "12, 49"}`.
-    Cited = the universe's evidence and the supported claims'; a dropped claim's source is not on the deck."""
-    cited = [e for m in package.universe for e in m.evidence] + [e for c in _split_claims(package)[0] for e in c.evidence]
+    Cited = the universe's evidence and the given (supported) claims'; a dropped claim's source is not on the deck."""
+    cited = [e for m in package.universe for e in m.evidence] + [e for c in claims for e in c.evidence]
     pages: dict[str, set[int]] = {}
     for e in cited:
         pages.setdefault(e.doc_id, set()).add(e.page)
@@ -29,11 +30,12 @@ def universe_rows(package: AnalystPackage) -> list[dict[str, str]]:
             for m in package.universe]
 
 
-def deck_notes(package: AnalystPackage) -> str:
-    """The qualitative notes for the deck: the question, the theme, supported claims with their evidence. Open points stay out: they hold the claims the deck must not state."""
+def deck_notes(package: AnalystPackage, claims: list[Claim]) -> str:
+    """The qualitative notes for the deck: the question, the theme, the given (supported) claims with their evidence.
+    Open points stay out: they hold the claims the deck must not state."""
     theme = package.brief.theme
     lines = [f"Frage: {package.brief.question}", f"Thema: {theme.name or 'nicht im Katalog'}"]
-    for c in _split_claims(package)[0]:
+    for c in claims:
         quotes = "; ".join(f"{e.doc_id} S. {e.page}: {e.quote}" for e in c.evidence)
         lines.append(f"- {c.text}" + (f" ({quotes})" if quotes else ""))
     return "\n".join(lines)

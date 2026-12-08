@@ -12,13 +12,13 @@ from pydantic import BaseModel, Field, StringConstraints, ValidationError
 
 from arp.agent import sandbox
 from arp.agent.presentation.sources import Source, SourceKind
-from arp.analyst.deck import deck_notes, source_rows, universe_rows
+from arp.analyst.deck import deck_notes, source_rows, supported_claims, universe_rows
 from arp.analyst.models import AnalystPackage
 from arp.core.auth import Principal
 from arp.platform.llm.base import LLMClient, LLMUsage
 from arp.reporting.datasets import _build_dataset
 from arp.schemas.reporting import (
-    SOURCES_DATASET,
+    SOURCES_PREFIX,
     DeckSettings,
     LayoutInstructions,
     OutputFormat,
@@ -126,8 +126,10 @@ class _Gathered:
 
     def add_analyst_package(self, package: AnalystPackage) -> None:
         """Supported claims as notes, the universe and its sources as tables; the `sources` table becomes the closing slide."""
-        self.notes.append(deck_notes(package))
-        for dataset_id, rows in (("universe", universe_rows(package)), (SOURCES_DATASET, source_rows(package))):
+        claims = supported_claims(package)
+        self.notes.append(deck_notes(package, claims))
+        for dataset_id, rows in (("universe", universe_rows(package)),
+                                 (f"{SOURCES_PREFIX}_{package.run_id}", source_rows(package, claims))):
             if rows:
                 self.datasets.append(_dataset(dataset_id, rows))
 

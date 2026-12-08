@@ -21,7 +21,7 @@ from arp.reporting.storyline import content_cap
 from arp.reporting.template_frame import house_tokens
 from arp.reporting.visual_qa import visual_qa
 from arp.schemas.chart_specs import TableSpec
-from arp.schemas.reporting import SOURCES_DATASET, Deck, Finding, ReportRequest, SlideContent, Storyline, StorylineSlide
+from arp.schemas.reporting import SOURCES_PREFIX, Deck, Finding, ReportRequest, SlideContent, Storyline, StorylineSlide
 from arp.schemas.visuals import ComparisonTable, Cover, NextSteps, Section
 from arp.storage.report_images import LoadedImage
 from arp.storage.reporting_store import ReportingStore
@@ -87,13 +87,13 @@ def _outline(storyline: Storyline, request: ReportRequest) -> tuple[list[SlideCo
 
 
 def _sources_slides(request: ReportRequest) -> list[SlideContent]:
-    """The closing "Quellen" slides, built by code from the request's `sources` dataset: one table slide per 8 rows."""
-    ds = next((d for d in request.datasets if d.dataset_id == SOURCES_DATASET), None)
+    """The closing "Quellen" slides, built by code from the request's sources dataset: one table slide per 8 rows."""
+    ds = next((d for d in request.datasets if d.dataset_id.startswith(SOURCES_PREFIX)), None)
     if ds is None or not ds.rows:
         return []
     parts = [(i, min(8, len(ds.rows) - i)) for i in range(0, len(ds.rows), 8)]
     return [SlideContent(headline="Quellen", kicker=f"{k}/{len(parts)}" if len(parts) > 1 else "",
-                         visual=ComparisonTable(table=TableSpec(dataset_id=SOURCES_DATASET, row_offset=i, max_rows=n)))
+                         visual=ComparisonTable(table=TableSpec(dataset_id=ds.dataset_id, row_offset=i, max_rows=n)))
             for k, (i, n) in enumerate(parts, 1)]
 
 

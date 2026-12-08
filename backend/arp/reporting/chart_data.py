@@ -5,6 +5,7 @@ from __future__ import annotations
 from arp.core.errors import ClientInputError
 from arp.reporting.design import DesignTheme, categorical_color
 from arp.schemas.reporting import (
+    SOURCES_PREFIX,
     ChartSpec,
     ChartType,
     Deck,
@@ -182,7 +183,8 @@ def style_native_chart(chart, spec: ChartSpec, theme: DesignTheme, min_pt: float
 
 
 def datasets_context(datasets: list[QuantitativeDataset]) -> str:
-    """Compact text summary of supplied quantitative datasets for LLM prompts."""
+    """Compact text summary of supplied quantitative datasets for LLM prompts. The sources table is left out: code builds its slides."""
+    datasets = [d for d in datasets if not d.dataset_id.startswith(SOURCES_PREFIX)]
     if not datasets:
         return "(no quantitative datasets supplied)"
     return "\n\n".join(ds.summary() for ds in datasets)

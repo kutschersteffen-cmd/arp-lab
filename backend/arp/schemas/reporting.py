@@ -364,7 +364,7 @@ class ReportStatus(StrEnum):
     FAILED = JobStatus.FAILED.value
 
 
-SOURCES_DATASET = "sources"  # a house deck whose request holds this dataset ends with its "Quellen" slides
+SOURCES_PREFIX = "analyst_sources"  # a house deck whose request holds a dataset with this id prefix ends with its "Quellen" slides
 
 
 class PresentationOrigin(BaseModel):
