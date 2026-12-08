@@ -8,7 +8,7 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, and_, func, select
 from sqlalchemy.orm import Session
 
 from arp.db import models as m
@@ -37,7 +37,7 @@ def portfolio_companies(session: Session, portfolio_id: str) -> list[m.Company]:
     return list(session.scalars(select(m.Company).where(m.Company.id.in_(held)).order_by(m.Company.name, m.Company.id)))
 
 
-def _identifiers(session: Session, company_ids: list) -> dict[tuple, str]:
+def identifiers(session: Session, company_ids: list) -> dict[tuple, str]:
     """(company id, scheme) -> the first active value; one lookup for all companies."""
     rows = session.execute(
         select(m.CompanyIdentifier.company_id, m.CompanyIdentifier.scheme, m.CompanyIdentifier.value)
@@ -48,7 +48,7 @@ def _identifiers(session: Session, company_ids: list) -> dict[tuple, str]:
 
 def write_universe(session: Session, portfolio_id: str, out: Path) -> int:
     companies = portfolio_companies(session, portfolio_id)
-    ids = _identifiers(session, [c.id for c in companies])
+    ids = identifiers(session, [c.id for c in companies])
     with out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(UNIVERSE_COLUMNS)
@@ -59,14 +59,17 @@ def write_universe(session: Session, portfolio_id: str, out: Path) -> int:
     return len(companies)
 
 
+def recent_annual_filing(as_of: date) -> ColumnElement[bool]:
+    """Matches a registry document that is an annual report published in the window before `as_of`."""
+    return and_(m.Document.doc_type.in_(ANNUAL_DOC_TYPES),
+                m.Document.published_at >= as_of - timedelta(days=ANNUAL_DOC_MAX_AGE_DAYS), m.Document.published_at <= as_of)
+
+
 def filings_coverage(session: Session, portfolio_id: str, as_of: date) -> tuple[list[str], list[m.Company]]:
     """The per-country lines and the companies with no recent annual filing (ordered by name)."""
     companies = portfolio_companies(session, portfolio_id)
     covered = set(session.scalars(
-        select(m.Document.company_id).where(
-            m.Document.company_id.in_([c.id for c in companies]), m.Document.doc_type.in_(ANNUAL_DOC_TYPES),
-            m.Document.published_at >= as_of - timedelta(days=ANNUAL_DOC_MAX_AGE_DAYS),
-            m.Document.published_at <= as_of)))
+        select(m.Document.company_id).where(m.Document.company_id.in_([c.id for c in companies]), recent_annual_filing(as_of))))
     totals, with_filing = Counter(), Counter()
     for c in companies:
         country = c.country or "unknown"
@@ -78,7 +81,7 @@ def filings_coverage(session: Session, portfolio_id: str, as_of: date) -> tuple[
 
 
 def write_missing(session: Session, companies: list[m.Company], out: Path) -> None:
-    isin = {cid: v for (cid, scheme), v in _identifiers(session, [c.id for c in companies]).items() if scheme == "ISIN"}
+    isin = {cid: v for (cid, scheme), v in identifiers(session, [c.id for c in companies]).items() if scheme == "ISIN"}
     with out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(("name", "isin", "country"))
