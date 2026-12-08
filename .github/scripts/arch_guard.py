@@ -106,6 +106,7 @@ LEGACY_DOMAINS: dict[str, str] = {
     # shared kernel: infrastructure and cross-cutting features
     "agent": SHARED,
     "agent_board": SHARED,
+    "analyst": SHARED,
     "ask": SHARED,
     "compute": SHARED,
     "compute_client": SHARED,
