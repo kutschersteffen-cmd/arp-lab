@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import threading
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -172,8 +172,13 @@ def _vectors(chunks: list[Chunk], sections: list[Section]) -> list[np.ndarray]:
 
 def index_registry(settings: Settings, store: DocumentContentStore, *, companies: list[UUID] | None, embed: bool) -> IndexCounts:
     """Indexes every registered document (of these companies, or all). One document is held in memory at a time."""
+    return index_rows(settings, store, _registry_rows(require_dsn(settings), companies), embed=embed)
+
+
+def index_rows(settings: Settings, store: DocumentContentStore, rows: Iterable[Document], *, embed: bool) -> IndexCounts:
+    """Indexes the given registry rows, one document in memory at a time."""
     counts = IndexCounts()
-    for row in _registry_rows(require_dsn(settings), companies):
+    for row in rows:
         doc = _load(row, store)
         if doc is None:
             counts.unreadable += 1
