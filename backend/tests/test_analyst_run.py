@@ -1,0 +1,206 @@
+"""Analyst run, slice C (spec analyst-agent-lab AC-9..12): step order, time and cost budget, cold theme; no database."""
+
+import asyncio
+import time
+
+import pytest
+from pydantic import BaseModel
+
+from arp.analyst import steps as analyst_steps
+from arp.analyst.models import AnalystBrief, AnalystPackage, BriefTheme, ClaimVerdict, Rating, RunBudget, ThemeStatus, Verdict
+from arp.analyst.ports import PORTS, call_port
+from arp.analyst.run import STEP_NAMES, StopRun, run_package
+from arp.platform.llm.base import LLMUsage
+from arp.schemas.common import Citation, DocType
+from arp.schemas.thematic import CompanyMatch, ExposureEstimate, MatchVerdict
+
+
+class Ping(BaseModel):
+    ok: bool = True
+
+
+class StandInLLM:
+    """Answers every call with `Ping`, after `delay` seconds, reporting `input_tokens` (5000 tokens = 0.02 USD on opus)."""
+
+    def __init__(self, delay: float = 0.0, input_tokens: int = 0) -> None:
+        self.delay, self.input_tokens, self.calls = delay, input_tokens, 0
+
+    async def complete_structured(self, **kwargs):
+        self.calls += 1
+        await asyncio.sleep(self.delay)
+        return Ping(), LLMUsage(model="claude-opus-5-5", input_tokens=self.input_tokens)
+
+
+def brief(status=ThemeStatus.RATIFIED) -> AnalystBrief:
+    theme = BriefTheme(catalog_id="cat_1", name="Grid-scale battery storage", taxonomy_id="tax_1", taxonomy_version=1, status=status) \
+        if status != ThemeStatus.MISSING else BriefTheme()
+    return AnalystBrief(question="Netzspeicher", language="de", theme=theme, confirmed=True)
+
+
+def package(budget: RunBudget | None = None, **kw) -> AnalystPackage:
+    return AnalystPackage(run_id="arun_1", brief=brief(**kw), status="running", budget=budget or RunBudget())
+
+
+def calling(name: str, started: list[str]):
+    async def step(pkg, llm):
+        started.append(name)
+        await llm.complete_structured(system="s", prompt="p", output_model=Ping)
+
+    return step
+
+
+def all_steps(started: list[str]) -> dict:
+    return {name: calling(name, started) for name in STEP_NAMES}
+
+
+def run(pkg, steps, llm) -> AnalystPackage:
+    saved: list[str] = []
+    result = asyncio.run(run_package(pkg, steps, llm, lambda p: saved.append(p.status)))
+    assert saved[-1] == result.status  # the last save is the final package
+    return result
+
+
+def test_ac9_steps_run_in_order_with_seconds_and_cost():
+    started: list[str] = []
+    result = run(package(), all_steps(started), StandInLLM(input_tokens=5000))
+    assert result.status == "complete" and result.partial_reason is None
+    assert [s.name for s in result.trace.steps] == ["theme_resolve", "universe", "fill_gaps", "rating", "check", "deck"]
+    assert all(s.status == "done" and s.model_calls == 1 and s.cost_usd == 0.02 and s.seconds >= 0 for s in result.trace.steps)
+    assert result.trace.cost_usd == pytest.approx(0.12) and result.trace.seconds >= 0
+
+
+def test_ac10_time_budget_stops_the_run_and_starts_no_later_step():
+    started: list[str] = []
+    result = run(package(RunBudget(time_budget_s=1)), all_steps(started), StandInLLM(delay=2))
+    assert result.status == "partial" and result.partial_reason == "time_budget"
+    assert started == ["theme_resolve"]  # cut at the budget; nothing started after it
+    assert [(s.name, s.status) for s in result.trace.steps] == [("theme_resolve", "time_budget")]
+    assert result.trace.seconds < 1.5
+
+
+def test_time_budget_used_up_between_steps_starts_no_step():
+    async def slow(pkg, llm):
+        time.sleep(0.15)  # blocks the loop: nothing can cut this step, only the check before the next one
+
+    started: list[str] = []
+    steps = {"theme_resolve": slow, "universe": calling("universe", started)}
+    result = run(package(RunBudget(time_budget_s=0.1)), steps, StandInLLM())
+    assert result.partial_reason == "time_budget" and started == []
+    assert [(s.name, s.status) for s in result.trace.steps] == [("theme_resolve", "done")]
+
+
+def test_ac11_cost_budget_stops_the_run_after_the_step_that_spent_it():
+    started: list[str] = []
+    result = run(package(RunBudget(cost_budget_usd=0.01)), all_steps(started), StandInLLM(input_tokens=5000))
+    assert result.status == "partial" and result.partial_reason == "cost_budget"
+    assert started == ["theme_resolve"]
+    assert result.trace.cost_usd == 0.02
+
+
+def test_cost_budget_refuses_the_next_call_inside_a_step():
+    async def two_calls(pkg, llm):
+        await llm.complete_structured(system="s", prompt="p", output_model=Ping)
+        await llm.complete_structured(system="s", prompt="p", output_model=Ping)
+
+    llm = StandInLLM(input_tokens=5000)
+    result = run(package(RunBudget(cost_budget_usd=0.01)), {"theme_resolve": two_calls}, llm)
+    assert llm.calls == 1 and result.partial_reason == "cost_budget"
+    assert [(s.status, s.model_calls) for s in result.trace.steps] == [("cost_budget", 1)]
+
+
+def test_ac12_missing_theme_is_a_cold_theme():
+    steps = {"theme_resolve": analyst_steps.theme_resolve, "universe": calling("universe", started := [])}
+    result = run(package(status=ThemeStatus.MISSING), steps, StandInLLM())
+    assert result.status == "partial" and result.partial_reason == "cold_theme"
+    assert "Thema nicht im Katalog" in result.open_points
+    assert started == []
+
+
+def test_draft_theme_without_taxonomy_is_a_cold_theme_too():
+    pkg = package(status=ThemeStatus.DRAFT)
+    pkg.brief.theme.taxonomy_id = None
+    result = run(pkg, {"theme_resolve": analyst_steps.theme_resolve}, StandInLLM())
+    assert result.partial_reason == "cold_theme" and result.open_points == ["Thema ist noch nicht ratifiziert"]
+
+
+def test_step_without_implementation_is_skipped_and_the_run_partial():
+    started: list[str] = []
+    steps = {name: calling(name, started) for name in STEP_NAMES if name != "rating"}
+    result = run(package(), steps, StandInLLM())
+    assert result.status == "partial" and result.partial_reason == "not_wired"
+    assert "rating" not in started and "deck" in started  # later steps still run
+    assert [s.status for s in result.trace.steps if s.name == "rating"] == ["skipped"]
+
+
+def test_a_failing_step_fails_the_run_with_an_open_point():
+    async def broken(pkg, llm):
+        raise ValueError("boom")
+
+    started: list[str] = []
+    result = run(package(), {"theme_resolve": broken, "universe": calling("universe", started)}, StandInLLM())
+    assert result.status == "failed" and result.partial_reason == "error:theme_resolve"
+    assert result.open_points == ["Schritt theme_resolve fehlgeschlagen: boom"] and started == []
+
+
+def test_step_may_end_the_run_with_its_own_reason():
+    async def stop(pkg, llm):
+        raise StopRun("whatever")
+
+    result = run(package(), {"theme_resolve": stop}, StandInLLM())
+    assert (result.partial_reason, result.status, result.open_points) == ("whatever", "partial", [])
+
+
+def match(company="c1", name="Acme", verdict=MatchVerdict.INCLUDE, est=ExposureEstimate.SIGNIFICANT, rationale="Sells 40 percent. More.",
+          page=3) -> CompanyMatch:
+    cite = Citation(doc_id="doc_1", doc_type=DocType.ANNUAL_REPORT_10K, quote="q", grounded=page is not None, page=page)
+    return CompanyMatch(company_id=company, name=name, activity_id="a", activity_name="A", verdict=verdict, exposure_estimate=est,
+                        confidence=0.8, adjudicator_rationale=rationale, citations=[cite])
+
+
+def test_members_keep_the_strongest_role_cited_pages_and_drop_excluded():
+    matches = [match("c1", est=ExposureEstimate.MINOR), match("c1", est=ExposureEstimate.PURE_PLAY),
+               match("c2", "Beta", verdict=MatchVerdict.EXCLUDE), match("c3", "Gamma", est=ExposureEstimate.NONE),
+               match("c4", "Delta"), match("c5", "Epsilon", page=None)]
+    members = analyst_steps.members_from_matches(matches, exclude=["delta"])
+    assert [(m.company_id, m.role.value) for m in members] == [("c1", "pure_play"), ("c5", "significant")]
+    assert members[0].reason == "Sells 40 percent"
+    assert [(e.doc_id, e.page) for e in members[0].evidence] == [("doc_1", 3)]  # the same citation twice counts once
+    assert members[1].evidence == []  # an ungrounded citation is no evidence
+
+
+def test_check_step_turns_unsupported_and_unevidenced_claims_into_open_points(monkeypatch):
+    members = analyst_steps.members_from_matches([match("c1", "Acme"), match("c2", "Beta"), match("c3", "Gamma")], [])
+    pkg = package()
+    pkg.universe = members
+    claims = analyst_steps.claims_from_universe(members)
+    assert claims[0].text == "Acme: Sells 40 percent" and claims[0].numbers == [40.0]
+    got: list = []
+
+    def checker(cs):
+        got.extend(cs)
+        return [ClaimVerdict(claim_id=c.claim_id, verdict=v, reason="r") for c, v in zip(cs, (Verdict.SUPPORTED, Verdict.UNSUPPORTED, Verdict.NO_EVIDENCE), strict=True)]
+
+    monkeypatch.setattr(PORTS, "check", checker)
+    asyncio.run(analyst_steps.check(pkg, StandInLLM()))
+    assert len(got) == 3
+    assert pkg.open_points == ["Nicht belegt: Beta: Sells 40 percent", "Ohne Beleg: Gamma: Sells 40 percent"]
+
+
+def test_rating_and_deck_steps_store_what_their_ports_return(monkeypatch):
+    seen = {}
+
+    async def rate(brief, universe, llm):
+        seen["llm"] = llm
+        return Rating(scorecard_id="sc_1", bands={"c1": "A"})
+
+    monkeypatch.setattr(PORTS, "rate", rate)
+    monkeypatch.setattr(PORTS, "deck", lambda pkg: "rep_1")  # sync, no `llm` parameter
+    pkg, llm = package(), StandInLLM()
+    asyncio.run(analyst_steps.rating(pkg, llm))
+    asyncio.run(analyst_steps.deck(pkg, llm))
+    assert pkg.rating.bands == {"c1": "A"} and pkg.report_id == "rep_1" and seen["llm"] is llm
+
+
+def test_call_port_passes_llm_only_when_declared():
+    assert asyncio.run(call_port(lambda a: a, 1, llm=None)) == 1
+    assert asyncio.run(call_port(lambda a, llm: (a, llm), 1, llm="L")) == (1, "L")

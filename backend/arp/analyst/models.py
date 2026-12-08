@@ -97,9 +97,17 @@ class Trace(BaseModel):
     cost_usd: float = 0.0
 
 
+class RunBudget(BaseModel):
+    """What one run may spend (slice C): it stops starting steps once either is used up."""
+
+    time_budget_s: float = 600.0
+    cost_budget_usd: float = 5.0
+
+
 class AnalystPackage(BaseModel):
     run_id: str
     brief: AnalystBrief
+    budget: RunBudget = Field(default_factory=RunBudget)
     universe: list[UniverseMember] = Field(default_factory=list)
     rating: Rating | None = None
     claims: list[Claim] = Field(default_factory=list)
@@ -107,5 +115,5 @@ class AnalystPackage(BaseModel):
     report_id: str | None = None
     open_points: list[str] = Field(default_factory=list)
     trace: Trace = Field(default_factory=Trace)
-    status: Literal["complete", "partial", "failed"] = "partial"
+    status: Literal["running", "complete", "partial", "failed"] = "partial"
     partial_reason: str | None = None
