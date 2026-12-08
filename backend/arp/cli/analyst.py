@@ -5,7 +5,6 @@ from pathlib import Path
 
 import typer
 
-DEFAULT_UNIVERSE = Path(__file__).resolve().parents[3] / "data" / "holdings" / "MSCI_World.xlsx"
 analyst_app = typer.Typer(help="The analyst agent prototype (arp-lab).")
 
 
@@ -13,15 +12,17 @@ analyst_app = typer.Typer(help="The analyst agent prototype (arp-lab).")
 def eval_packages(
     cases: Path = typer.Option(..., help="eval cases, one JSON object per line"),
     packages: Path = typer.Option(..., help="folder with one <case id>.json analyst package per case"),
-    universe: Path = typer.Option(
-        DEFAULT_UNIVERSE, help="holdings workbook of the base universe; core companies not in it are reported as unreachable"),
     gate: bool = typer.Option(False, "--gate", help="Exit 1 when the totals miss the thresholds."),
-    thresholds: Path | None = typer.Option(None, help="JSON {metric: limit}; default thresholds.json next to --cases."),
+    thresholds: Path | None = typer.Option(None, help="JSON {metric: limit}; default: the AC-19 thresholds."),
+    universe: Path | None = typer.Option(
+        None, help="holdings workbook of the base universe (data/holdings/MSCI_World.xlsx). Adds recall_in_universe and "
+        "reachable n/m (core companies that are in it); recall stays over the whole core list."),
+    show_names: bool = typer.Option(False, "--show-names", help="With --universe: list the core companies that are not in it."),
 ) -> None:
     """Score each case's package: recall, excluded hits, role accuracy, evidence coverage, rank correlation, time, cost."""
     from arp.analyst import scoring
 
-    base_universe = scoring.load_universe_names(universe)
+    base_universe = scoring.load_universe_names(universe) if universe else None
     rows: dict[str, dict[str, float]] = {}
     missing: list[str] = []
     for case in scoring.load_cases(cases):
@@ -32,6 +33,8 @@ def eval_packages(
             continue
         rows[case["id"]] = scoring.score(case, json.loads(file.read_text(encoding="utf-8")), base_universe)
         typer.echo(scoring.format_row(case["id"], rows[case["id"]]))
+        if show_names and base_universe is not None:
+            typer.echo(f"  not in universe: {', '.join(scoring.unreachable(case, base_universe)) or '-'}")
     if not rows:
         typer.echo("no packages scored")
         raise typer.Exit(code=1)
@@ -39,8 +42,11 @@ def eval_packages(
     typer.echo(scoring.format_row("ALL", totals))
     if not gate:
         return
-    limits = json.loads((thresholds or cases.parent / "thresholds.json").read_text(encoding="utf-8"))
-    failures = scoring.gate_failures(totals, limits, missing)
+    limits = json.loads(thresholds.read_text(encoding="utf-8")) if thresholds else scoring.DEFAULT_THRESHOLDS
+    try:
+        failures = scoring.gate_failures(totals, limits, missing)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--thresholds") from exc
     typer.echo("\n".join(failures) or "GATE PASS")
     if failures:
         raise typer.Exit(code=1)

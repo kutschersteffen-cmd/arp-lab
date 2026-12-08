@@ -5,7 +5,7 @@ Plan milestone M0: the analyst agent's 10-minute promise rests on about 480 call
     cd backend && python scripts/gateway_probe.py --calls 24 --concurrency 1,4,12
 
 Each concurrency sends --calls tiny structured calls through the platform LLM client (the real model, or the stand-in
-when ARP_STANDINS_DIR is set) and prints `concurrency=N p50_s=.. p90_s=.. errors=.. calls_per_min=..`. Paid: a few cents.
+when ARP_STANDINS_DIR is set) and prints `concurrency=N p50_s=.. p90_s=.. errors=.. calls_per_min=..` (successful calls only). Paid: a few cents.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ async def probe(llm, calls: int, concurrency: int) -> dict[str, float]:
         "p50_s": median(ordered) if ordered else 0.0,
         "p90_s": ordered[max(0, math.ceil(0.9 * len(ordered)) - 1)] if ordered else 0.0,
         "errors": errors,
-        "calls_per_min": calls / wall * 60 if wall else 0.0,
+        "calls_per_min": len(seconds) / wall * 60 if wall else 0.0,  # successful calls only
     }
 
 
