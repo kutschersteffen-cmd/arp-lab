@@ -17,7 +17,9 @@ This is a prototype in arp-lab (see `LAB.md`); after Steffen's verdict it is por
   and companies outside both that the universe step proposes (pure plays such as Fluence, Nel, ChargePoint).
   Reason: only 50 of 134 dev-gold core companies are in MSCI World, 68 with EM. A company outside the ledger is a
   member with `in_ledger` false and `company_id` null; its evidence comes from a report pre-indexed by slice G or
-  fetched in the run; without a report it stays in the universe with an open point.
+  fetched in the run; without a report it stays in the universe with an open point. The universe step resolves every
+  proposal in the ledger first (ISIN, then normalised name): a known company becomes a ledger member with its UUID
+  (band, evidence by UUID). "Bericht im Lauf holen" is not built yet; only reports pre-indexed by G count.
 - D4: no new tables in the lab. Briefs and runs are JSON documents in `app_documents` (namespaces
   `analyst_briefs`, `analyst_runs`) through `arp/db/json_document_repo.py`.
 - D5: all model calls go through the platform LLM client and the cost tracker; tests use stand-ins.

@@ -14,6 +14,7 @@ from arp.api.auth import authorize
 from arp.api.deps import get_llm_client
 from arp.api.main import app
 from arp.api.routers import analyst_runs
+from arp.config import get_settings
 from arp.db.json_document_repo import JsonDocumentRepo
 from arp.db.runs import RunStore
 from arp.job_runtime.job_manager import JobManager
@@ -179,7 +180,46 @@ def test_ac25_the_universe_adds_off_ledger_pure_plays_and_flags_a_missing_report
     assert "Kein Bericht: Fluence Energy" in pkg.open_points and "Kein Seitenbeleg für Acme" not in pkg.open_points
 
 
+def test_a_proposal_the_ledger_knows_becomes_a_ledger_member_and_its_indexed_report_is_found(pg, tmp_path, monkeypatch):
+    """Slice G registers file companies in the ledger and indexes their chunks under the UUID; a proposal found there by
+    ISIN or by a differently written name gets the UUID, a band slot and its evidence. One the ledger lacks gets no search."""
+    from arp.db.companies import resolve_company
+    from arp.db.postgres_models import DocumentChunkModel, DocumentSectionModel
+    from arp.db.session import transaction
+    from arp.schemas.common import CompanyRef
+
+    with transaction() as s:
+        by_isin = resolve_company(s, CompanyRef(company_id="CN1", name="Contemporary Amperex Technology Co Ltd", isin="CNE100003662")).company_id
+        by_name = resolve_company(s, CompanyRef(company_id="US1", name="Fluence Energy Inc", isin="US34379V1035")).company_id
+        s.add(DocumentSectionModel(section_id="sec", content_key="ck", parser_version="p", ordinal=0, heading="h", heading_path=[],
+                                   role="body", level=1, kind="text", char_start=0, char_end=9, page_start=1, page_end=1))
+        s.flush()
+        for n, cid in enumerate((by_isin, by_name)):
+            s.add(DocumentChunkModel(chunk_id=f"ch{n}", doc_id=f"doc{n}", company_id=str(cid), doc_type="report", content_key="ck",
+                                     parser_version="p", chunker_version="1", section_id="sec", char_start=0, char_end=9, page=2,
+                                     token_count=4, text="grid battery storage orders grew"))
+    monkeypatch.setenv("ARP_EVIDENCE_PROFILE", "fulltext")
+    get_settings.cache_clear()
+    store = theme_run(pg, tmp_path, matches=[match("c1", "Acme")])
+    proposals = OffLedgerProposals(companies=[
+        OffLedgerCompany(name="CATL", isin="CNE100003662", reason="Cells."),
+        OffLedgerCompany(name="Fluence Energy", reason="Pure play."),  # the ledger writes "Fluence Energy Inc": same normalised name
+        OffLedgerCompany(name="Nel", isin="NO0010081235", reason="Electrolysers."),  # not in the ledger, ISIN in no file: dropped
+    ])
+    pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
+        question="Netzspeicher", language="de", theme=BriefTheme(name="grid battery storage", taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
+    asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=proposals)))
+    members = {m.name: m for m in pkg.universe}
+    assert (members["CATL"].company_id, members["CATL"].in_ledger) == (str(by_isin), True)
+    assert (members["Fluence Energy"].company_id, members["Fluence Energy"].in_ledger) == (str(by_name), True)
+    assert (members["Nel"].company_id, members["Nel"].in_ledger, members["Nel"].isin) == (None, False, None)
+
+    asyncio.run(analyst_steps.fill_gaps_step(get_settings())(pkg, None))
+    assert [e.doc_id for e in members["CATL"].evidence] == ["doc0"] and [e.doc_id for e in members["Fluence Energy"].evidence] == ["doc1"]
+    assert pkg.open_points == ["Kein Bericht: Nel"]  # Acme came with evidence from the theme run
+
+
 def test_the_proposals_are_capped_and_the_brief_exclude_list_applies():
-    many = [OffLedgerCompany(name=f"Co {i}", reason="r") for i in range(20)]
-    members = analyst_steps.off_ledger_members(many, [], exclude=["co 0"])
-    assert len(members) == 14 and members[0].name == "Co 1"  # 15 proposals are read, the excluded one of them is dropped
+    many = [OffLedgerCompany(name=f"Zeta{i}", reason="r") for i in range(20)]
+    members = analyst_steps.off_ledger_members(many, [], exclude=["zeta0"])
+    assert len(members) == 14 and members[0].name == "Zeta1"  # 15 proposals are read, the excluded one of them is dropped
