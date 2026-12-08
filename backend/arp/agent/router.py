@@ -40,7 +40,7 @@ read: one capability below answers the question; prefer it whenever one does. Se
 company_ids and taxonomy_id when the context holds them).
 code: new analysis that no capability answers; Python code is written and run for it.
 documents: what a company's reports or filings say (needs a company in the context).
-plan: new data must be produced first (extraction, documents, a universe); a plan is drafted for a person to approve.
+plan: new data must be produced first (extraction, documents); a plan is drafted for a person to approve.
 edit: change the open document (only when the context has one).
 {analyst}
 standalone_question: the question rewritten so it reads on its own, using the context and the thread's earlier
@@ -66,9 +66,9 @@ ANALYST_ROUTE = "analyst: build, screen or rate a universe of companies for a th
 
 def system_prompt(has_document: bool, skill: Skill | None = None) -> str:
     """With a skill: only its routes and read capabilities, and its instructions at the end (spec agent-skills D4).
-    The `analyst` route (spec analyst-agent-lab D7) has its own line, given without a skill or when the skill lists it."""
+    The `analyst` route (spec analyst-agent-lab D7) is named in the routes line and described in its own line, without a skill or when the skill lists it."""
     if skill is None:
-        routes = "Routes: read, code, documents, plan" + (", edit" if has_document else "")
+        routes = "Routes: read, code, documents, plan, analyst" + (", edit" if has_document else "")
     else:
         routes = "Routes: " + ", ".join(r for r in ROUTE_ORDER if r in skill.routes)
     reads = [f"{c.id}: {c.summary} {json.dumps(c.input_model.model_json_schema())}"

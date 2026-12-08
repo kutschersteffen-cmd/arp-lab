@@ -390,10 +390,10 @@ async def _documents(question: str, company_id: str | None, user: Principal) -> 
     return {"status": "running", "desk_chat_id": chat["id"], "desk_turn_id": started.turn_id}
 
 
-async def _analyst(question: str, settings: Settings, taxonomies: TaxonomyStore) -> dict:
+async def _analyst(question: str, settings: Settings, taxonomies: TaxonomyStore, llm: LLMClient) -> dict:
     """An unconfirmed analyst brief for the question (spec analyst-agent-lab D7); the person confirms it in the thread."""
     dsn = require_dsn(settings)
-    brief = new_brief(question, await run_in_threadpool(rd_lab.load_records, dsn), taxonomies)
+    brief = await new_brief(question, await run_in_threadpool(rd_lab.load_records, dsn), taxonomies, llm)
     await run_in_threadpool(BriefStore(dsn).save, brief)
     return {"status": "done", "brief_id": brief.brief_id}
 
@@ -476,7 +476,7 @@ async def post_agent_turn(req: AgentTurnRequest, turns: TurnStore = Depends(turn
     elif routing.route == "plan":
         outcome = await _plan(question, llm, plan_store_, skill)
     elif routing.route == "analyst":
-        outcome = await _analyst(req.question, settings, taxonomies)
+        outcome = await _analyst(question, settings, taxonomies, llm)
     else:
         outcome = await _edit(req.question, req.context.document, principal, reports, run_store)
     turn_id = str(uuid.uuid4())

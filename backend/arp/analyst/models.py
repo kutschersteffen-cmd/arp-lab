@@ -51,18 +51,23 @@ class AnalystBrief(BaseModel):
     theme: BriefTheme
     include: list[str] = Field(default_factory=list)
     exclude: list[str] = Field(default_factory=list)
-    base_universe: str = "msci_world"
+    base_universe: str = "global"  # global listed companies incl. small caps (spec D3)
     rating_questions: list[str] = Field(default_factory=list)
     confirmed: bool = False
     created_at: str = Field(default_factory=now_iso)
 
 
 class UniverseMember(BaseModel):
-    company_id: str  # ledger UUID
+    company_id: str | None = None  # ledger UUID; None for a company outside the ledger (spec D3)
     name: str
     role: Role
     reason: str  # one sentence
     evidence: list[Evidence] = Field(default_factory=list)
+    in_ledger: bool = True
+    index: Literal["world", "em", "other"] = "world"
+    isin: str | None = None
+    ticker: str | None = None
+    country: str | None = None
 
 
 class Claim(BaseModel):

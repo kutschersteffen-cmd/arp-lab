@@ -4,14 +4,17 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from arp.analyst.brief import BriefStore, new_brief
 from arp.analyst.models import AnalystBrief
-from arp.api.deps import get_taxonomy_store, settings_dep
+from arp.api.deps import get_llm_client, get_taxonomy_store, settings_dep
 from arp.config import Settings
+from arp.core.errors import NotConfigured
 from arp.db.session import require_dsn
 from arp.domains.rd_lab import public as rd_lab
 from arp.domains.rd_lab.public import TaxonomyStore
+from arp.platform.llm.base import LLMClient
 
 router = APIRouter(prefix="/api/analyst", tags=["analyst"])
 
@@ -28,15 +31,27 @@ class ConfirmIn(BaseModel):
     rating_questions: list[str] | None = None
 
 
+def optional_llm() -> LLMClient | None:
+    """The model for the theme fallback, or None where none is configured: a brief then resolves by the table only."""
+    try:
+        return get_llm_client()
+    except NotConfigured:
+        return None
+
+
 def _briefs(settings: Settings) -> BriefStore:
     return BriefStore(require_dsn(settings))
 
 
 @router.post("/briefs", response_model=AnalystBrief, status_code=201)
-def create_brief(
-    body: BriefIn, settings: Settings = Depends(settings_dep), taxonomies: TaxonomyStore = Depends(get_taxonomy_store)
+async def create_brief(
+    body: BriefIn,
+    settings: Settings = Depends(settings_dep),
+    taxonomies: TaxonomyStore = Depends(get_taxonomy_store),
+    llm: LLMClient | None = Depends(optional_llm),
 ) -> AnalystBrief:
-    brief = new_brief(body.question, rd_lab.load_records(require_dsn(settings)), taxonomies)
+    records = await run_in_threadpool(rd_lab.load_records, require_dsn(settings))
+    brief = await new_brief(body.question, records, taxonomies, llm)
     _briefs(settings).save(brief)
     return brief
 
