@@ -98,3 +98,41 @@ export function sortedUniverse(universe: UniverseMember[]): UniverseMember[] {
   const rank: Record<Role, number> = { pure_play: 0, significant: 1, minor: 2 };
   return [...universe].sort((a, b) => rank[a.role] - rank[b.role]);
 }
+
+// The analyst's threads in the Agent rail. The API has no list of briefs yet, so each browser remembers the briefs it opened
+// and the run started for them (the thread's address holds only the brief id).
+
+export type AnalystMemo = { brief_id: string; title: string; run_id: string | null; status: string; created_at: string };
+
+const MEMO_KEY = "arp.analyst.threads";
+export const MEMO_EVENT = "arp:analyst-threads";
+
+export function loadMemos(): AnalystMemo[] {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(MEMO_KEY) ?? "[]");
+    return Array.isArray(stored) ? (stored as AnalystMemo[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Adds or replaces the memo of one brief (a new one keeps its first `created_at`). */
+export function saveMemo(memo: Omit<AnalystMemo, "created_at">): void {
+  const all = loadMemos();
+  const old = all.find((m) => m.brief_id === memo.brief_id);
+  const next = { ...memo, created_at: old?.created_at ?? new Date().toISOString() };
+  if (old && old.run_id === next.run_id && old.status === next.status && old.title === next.title) return;
+  try {
+    localStorage.setItem(MEMO_KEY, JSON.stringify([next, ...all.filter((m) => m.brief_id !== memo.brief_id)].slice(0, 50)));
+    window.dispatchEvent(new Event(MEMO_EVENT));
+  } catch {
+    // storage blocked: the thread still works until the page is left
+  }
+}
+
+/** The rail's chip for a thread: the brief waiting for its confirmation, the run going, or how the run ended. */
+export function threadStatus(runId: string | null, pkg: { status: string } | null): string {
+  if (runId === null) return "draft";
+  if (pkg === null || !isFinal(pkg.status)) return "running";
+  return pkg.status === "complete" ? "done" : pkg.status;
+}

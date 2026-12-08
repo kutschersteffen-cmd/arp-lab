@@ -333,3 +333,9 @@ test("the same thread is the same kind and id, not the same object (AC-1, AC-2)"
   assert.equal(sameThread({ kind: "plan", id: "p1" }, null), false);
   assert.equal(sameThread(null, { kind: "ask", id: "t1" }), false);
 });
+
+test("analyst threads join the list with their own chip, sorted by time (analyst-agent-lab AC-17)", () => {
+  const plans = [{ id: "p", brief: "x", status: "draft", created_at: "2026-12-08T10:00:00Z" }] as unknown as Plan[];
+  const rows = threadRows(plans, [], [], [], [], [{ brief_id: "b1", title: "Netzspeicher", run_id: "r1", status: "running", created_at: "2026-12-08T11:00:00Z" }]);
+  assert.deepEqual(rows.map((r) => [r.kind, r.id, r.title, r.status]), [["analyst", "b1", "Netzspeicher", "running"], ["plan", "p", "x", "draft"]]);
+});

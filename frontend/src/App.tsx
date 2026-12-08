@@ -47,7 +47,7 @@ import {
   ValueChainExplorer,
 } from "./features/rd_lab";
 import { Company, CompanyLedger, DataLibrary, Feeds, Issues, Outputs, Search, SecurityMaster, SmartSearch } from "./features/data_hub";
-import { Agent, Analyst, BackgroundAgents, ReviewQueue, RunHistory } from "./features/agent";
+import { Agent, BackgroundAgents, ReviewQueue, RunHistory } from "./features/agent";
 
 const TABS = [
   { id: "home", label: "Start" },
@@ -69,8 +69,6 @@ const TABS = [
   { id: "themes", label: "Theme dossiers" },
   { id: "designStrategy", label: "Build a thematic universe" },
   { id: "backgroundAgents", label: "Background Agents" },
-  // Lab prototype (spec analyst-agent-lab); reached by address and the palette, not the sidebar.
-  { id: "analyst", label: "Analyst agent" },
   { id: "transitionBarrier", label: "Transition Barriers" },
   { id: "portfolio-monitoring", label: "Risk Monitoring" },
   { id: "transition", label: "Plan Analysis" },
@@ -119,11 +117,11 @@ function parsePath(pathname: string): { tab: TabId; params: string[] } {
 }
 
 /** `#/agent/<plan_id>` selects a plan, `#/agent/ask/<thread_id>` an ask thread, `#/agent/exploration/<id>` an
- * exploration, `#/agent/presentation/<report_id>` a Present thread, `#/agent/refine/<kind>/<doc_id>` a Refine thread and
+ * exploration, `#/agent/presentation/<report_id>` a Present thread, `#/agent/analyst/<brief_id>` an analyst thread, `#/agent/refine/<kind>/<doc_id>` a Refine thread and
  * `#/agent/refine` the Refine picker. */
 function agentSelection(params: string[]): Selection {
   if (params[0] === "refine") return { kind: "refine", id: params[1] && params[2] ? `${params[1]}/${params[2]}` : "" };
-  if (params[0] === "ask" || params[0] === "exploration" || params[0] === "presentation") return params[1] ? { kind: params[0], id: params[1] } : null;
+  if (params[0] === "ask" || params[0] === "exploration" || params[0] === "presentation" || params[0] === "analyst") return params[1] ? { kind: params[0], id: params[1] } : null;
   return params[0] ? { kind: "plan", id: params[0] } : null;
 }
 
@@ -325,7 +323,6 @@ function App() {
         {active === "designStrategy" && <DesignStrategy canAsk={canAsk} />}
         {active === "themes" && <ThemeDossiers params={route.params} onFindCompanies={sendToTheme} onAsk={canAsk ? askAgent : undefined} />}
         {active === "backgroundAgents" && <BackgroundAgents />}
-        {active === "analyst" && <Analyst />}
         {active === "transition" && <TransitionWorkbench params={route.params} />}
         {active === "transitionBarrier" && <TransitionBarrierAssessment params={route.params} />}
         {active === "portfolio-monitoring" && <PortfolioRiskMonitoringTool key={route.params[0]} initialSub={route.params[0]} onSendUniverse={(to, path) => sendToArgus(to, path)} />}

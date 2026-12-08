@@ -127,10 +127,15 @@ describe("App routing with HashRouter / MemoryRouter", () => {
     expect(await screen.findByText("← All companies")).toBeTruthy();
   });
 
-  it("#/analyst opens the analyst agent lab page (analyst-agent-lab AC-17)", async () => {
+  it("#/analyst is no page: it opens Start, and an analyst thread opens on the Agent screen (analyst-agent-lab AC-17, AC-24)", async () => {
     renderEntry(["/analyst"]);
-    expect(await screen.findByRole("heading", { name: "Analyst agent", level: 1 })).toBeTruthy();
-    await waitFor(() => expect(document.title).toContain("Analyst agent"));
+    await waitFor(() => expect(document.title).toContain("Start"));
+    cleanup();
+
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    renderEntry(["/agent/analyst/brief_1"]);
+    await waitFor(() => expect(document.title).toContain("Runs"));
+    expect(await screen.findByRole("complementary", { name: "Stage" })).toBeTruthy();
   });
 
   it("redirects retired routes and legacy aliases to their target screens", async () => {

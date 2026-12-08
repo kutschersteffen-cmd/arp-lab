@@ -252,8 +252,8 @@ export const api = {
   replanPlan: (id: string) => request<Plan>(`/api/plans/${encodeURIComponent(id)}/replan`, { method: "POST" }),
   cancelPlan: (id: string) => request<Plan>(`/api/plans/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
   getAgentInbox: () => request<InboxRow[]>("/api/agent/inbox"),
-  // Analyst agent (lab, spec analyst-agent-lab): a question becomes a brief, a confirmed brief a run, a run a package.
-  createAnalystBrief: (question: string) => request<AnalystBrief>("/api/analyst/briefs", jsonBody("POST", { question })),
+  // Analyst agent (lab, spec analyst-agent-lab): the turn router makes a brief from a question, a confirmed brief becomes a run, a run a package.
+  getAnalystBrief: (briefId: string) => request<AnalystBrief>(`/api/analyst/briefs/${encodeURIComponent(briefId)}`),
   confirmAnalystBrief: (briefId: string, edit: { include: string[]; exclude: string[] }) =>
     request<AnalystBrief>(`/api/analyst/briefs/${encodeURIComponent(briefId)}/confirm`, jsonBody("POST", edit)),
   startAnalystRun: (briefId: string) => request<{ run_id: string }>("/api/analyst/runs", jsonBody("POST", { brief_id: briefId })),
