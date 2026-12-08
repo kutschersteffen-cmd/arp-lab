@@ -17,6 +17,7 @@ recent annual report registered. Companies no source can serve show up in `cover
 from __future__ import annotations
 
 import asyncio
+import csv
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -28,7 +29,7 @@ from sqlalchemy.orm import Session
 
 from arp.config import Settings
 from arp.db import models as m
-from arp.db.companies import normalise_identifier, resolve_company
+from arp.db.companies import identifiers_of, normalise_identifier, resolve, resolve_company
 from arp.db.company_universe import identifiers, recent_annual_filing
 from arp.db.postgres_models import DocumentChunkModel
 from arp.db.session import require_dsn, transaction
@@ -52,10 +53,17 @@ class UnknownUniverse(ValueError):
         super().__init__(f"unknown universe {name}; known: {', '.join(sorted(UNIVERSES))}")
 
 
+@dataclass(frozen=True)
+class MissingCompany:
+    name: str
+    isin: str
+    country: str
+
+
 @dataclass
 class Coverage:
     indexed: int
-    missing: list[m.Company] = field(default_factory=list)  # no recent annual report registered, or not indexed yet
+    missing: list[MissingCompany] = field(default_factory=list)  # no recent annual report indexed, or not in the ledger yet
 
     @property
     def total(self) -> int:
@@ -85,8 +93,12 @@ def universe_companies(session: Session, universe: str) -> list[m.Company]:
     return list(session.scalars(select(m.Company).where(m.Company.id.in_(listed)).order_by(m.Company.name, m.Company.id)))
 
 
+SHARE_TYPES = ("Aktien", "Depository Receipts", "Preferred Stock")  # "Type of Security" values of a company's listed shares
+
+
 def read_universe_file(path: Path) -> list[CompanyRef]:
-    """The companies of an index holdings .xlsx (header row with Name, ISIN, Country) or a universe .csv/.json, in file order."""
+    """The companies of an index holdings .xlsx (header row with Name, ISIN, Country; only the rows whose Type of Security
+    is a share, not cash, futures, rights or funds) or a universe .csv/.json, in file order."""
     if path.suffix.lower() != ".xlsx":
         return load_company_universe(path)
     import openpyxl
@@ -97,9 +109,10 @@ def read_universe_file(path: Path) -> list[CompanyRef]:
     if header is None:
         raise ValueError(f"{path.name}: no header row with Name and ISIN")
     col = {name: i for i, name in enumerate(header)}
+    kind = col.get("Type of Security")
     return [CompanyRef(company_id=str(r[col["ISIN"]]), name=str(r[col["Name"]]), isin=str(r[col["ISIN"]]),
                        country=str(r[col["Country"]]) if "Country" in col and r[col["Country"]] else None)
-            for r in rows if r and r[col["ISIN"]]]
+            for r in rows if r and r[col["ISIN"]] and (kind is None or r[kind] in SHARE_TYPES)]
 
 
 def register_universe_file(session: Session, path: Path) -> list[m.Company]:
@@ -110,6 +123,16 @@ def register_universe_file(session: Session, path: Path) -> list[m.Company]:
         if resolved.company_id is not None:  # None: the row's identifiers name two different ledger companies
             found.append(session.get(m.Company, resolved.company_id))
     return found
+
+
+def find_universe_file_companies(session: Session, path: Path) -> tuple[list[m.Company], list[CompanyRef]]:
+    """The file's companies the ledger already knows, and the rest; creates nothing."""
+    known, unknown = [], []
+    for ref in read_universe_file(path):
+        found = resolve(session, identifiers_of(ref), name=ref.name, allow_create=False).company_id
+        company = session.get(m.Company, found) if found is not None else None
+        (known if company is not None else unknown).append(company or ref)
+    return known, unknown
 
 
 def latest_annual_reports(session: Session, companies: list[m.Company], as_of: date) -> dict:
@@ -131,12 +154,26 @@ def _indexed_doc_ids(session: Session, rows: list[m.Document]) -> set[str]:
 
 
 def coverage(session: Session, universe: str, as_of: date, universe_file: Path | None = None) -> Coverage:
-    """How many of the universe's companies have their latest annual report in the full-text index."""
-    companies = register_universe_file(session, universe_file) if universe_file else universe_companies(session, universe)
+    """How many of the universe's companies have their latest annual report in the full-text index. Only reads: a file
+    company the ledger does not know yet counts as missing."""
+    if universe_file:
+        companies, unknown = find_universe_file_companies(session, universe_file)
+    else:
+        companies, unknown = universe_companies(session, universe), []
     latest = latest_annual_reports(session, companies, as_of)
     indexed = _indexed_doc_ids(session, list(latest.values()))
     done = {cid for cid, row in latest.items() if row.doc_id in indexed}
-    return Coverage(len(done), [c for c in companies if c.id not in done])
+    isin = {cid: v for (cid, scheme), v in identifiers(session, [c.id for c in companies if c.id not in done]).items() if scheme == "ISIN"}
+    missing = [MissingCompany(c.name, isin.get(c.id, ""), c.country or "") for c in companies if c.id not in done]
+    missing += [MissingCompany(ref.name, ref.isin or "", ref.country or "") for ref in unknown]
+    return Coverage(len(done), missing)
+
+
+def write_missing(missing: list[MissingCompany], out: Path) -> None:
+    with out.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(("name", "isin", "country"))
+        writer.writerows((c.name, c.isin, c.country) for c in missing)
 
 
 def index_latest_annual_reports(

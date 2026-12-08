@@ -137,16 +137,15 @@ def documents_coverage(
     missing: Path | None = typer.Option(None, "--missing", help="Write name,isin,country of the companies not covered."),
 ) -> None:
     """Counts the universe's companies whose latest annual report is in the full-text index."""
-    from arp.db.company_universe import write_missing
     from arp.db.session import require_dsn, transaction
-    from arp.retrieval.annual_index import UnknownUniverse, coverage
+    from arp.retrieval.annual_index import UnknownUniverse, coverage, write_missing
 
     day = _day(as_of)
     try:
         with transaction(require_dsn(get_settings())) as session:
             found = coverage(session, universe, day, universe_file)
-            if missing is not None:
-                write_missing(session, found.missing, missing)
+        if missing is not None:
+            write_missing(found.missing, missing)
     except (UnknownUniverse, OSError, ValueError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(2) from exc

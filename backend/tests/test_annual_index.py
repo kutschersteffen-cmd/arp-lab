@@ -235,9 +235,15 @@ def write_index_xlsx(path):
     sheet.append([None] * 11)
     sheet.append(["Disclaimer text"])
     sheet.append([None] * 11)
-    sheet.append([None, "Name", "ISIN", "Country", "Currency", "Exchange", "Type", "Rating", "Listing", "Industry", "Weighting"])
+    sheet.append([None, "Name", "ISIN", "Country", "Currency", "Exchange", "Type of Security", "Rating", "Listing", "Industry", "Weighting"])
     sheet.append([1, "Emerging B", "KR0000000002", "Süd Korea", "KRW", "-", "Aktien", "-", "-", "IT", 0.2])
     sheet.append([2, "Emerging A", "TW0000000001", "Taiwan", "TWD", "-", "Aktien", "-", "-", "IT", 0.1])
+    sheet.append([3, "Thai Receipt NVDR", "TH0000000003", "Thailand", "THB", "-", "Depository Receipts", "-", "-", "IT", 0.05])
+    sheet.append([4, "Kia Preferred", "KR0000000004", "Süd Korea", "KRW", "-", "Preferred Stock", "-", "-", "IT", 0.01])
+    sheet.append([5, "US DOLLAR", "_CURRENCYUSD", "Vereinigte Staaten", "USD", "-", "Cash", "-", "-", "-", 0.01])
+    sheet.append([6, "MSCI EM FUTURE", "XX0000000006", "-", "USD", "-", "Future", "-", "-", "-", 0.0])
+    sheet.append([7, "Some Fund", "LU0000000007", "Luxemburg", "EUR", "-", "Mutual Fund", "-", "-", "-", 0.0])
+    sheet.append([8, "Some Right", "XX0000000008", "-", "USD", "-", "Right", "-", "-", "-", 0.0])
     book.save(path)
 
 
@@ -246,13 +252,14 @@ def test_an_index_file_registers_its_companies_in_file_order(settings, store, tm
 
     path = tmp_path / "MSCI_EM.xlsx"
     write_index_xlsx(path)
-    assert [(r.name, r.isin, r.country) for r in read_universe_file(path)] == [
-        ("Emerging B", "KR0000000002", "Süd Korea"), ("Emerging A", "TW0000000001", "Taiwan")]
+    assert [(r.name, r.isin) for r in read_universe_file(path)] == [  # shares only: no cash, future, fund or right
+        ("Emerging B", "KR0000000002"), ("Emerging A", "TW0000000001"), ("Thai Receipt NVDR", "TH0000000003"),
+        ("Kia Preferred", "KR0000000004")]
     with transaction(settings.postgres_dsn) as s:
         first = [c.id for c in register_universe_file(s, path)]
     with transaction(settings.postgres_dsn) as s:
         assert [c.id for c in register_universe_file(s, path)] == first  # known by ISIN the second time: no duplicates
-        assert s.scalar(select(func.count()).select_from(m.Company)) == 2
+        assert s.scalar(select(func.count()).select_from(m.Company)) == 4
 
 
 def test_a_file_universe_is_indexed_and_counted_apart_from_the_named_one(settings, store, ledger, tmp_path):
@@ -274,7 +281,33 @@ def test_cli_coverage_of_a_file_universe_is_labelled(settings, store, ledger, tm
     write_index_xlsx(path)
     res = CliRunner().invoke(cli, ["documents", "coverage", "--universe", "em", "--universe-file", str(path), "--as-of", "2026-12-08"])
     assert res.exit_code == 0, res.output
-    assert res.stdout == "em: 0/2 companies with their latest annual report in the full-text index\n"
+    assert res.stdout == "em: 0/4 companies with their latest annual report in the full-text index\n"
+
+
+def test_coverage_of_a_file_creates_no_ledger_company_and_lists_the_unknown_as_missing(settings, store, ledger, tmp_path):
+    path = tmp_path / "MSCI_EM.xlsx"
+    write_index_xlsx(path)
+    out = tmp_path / "missing.csv"
+    with transaction(settings.postgres_dsn) as s:
+        before = s.scalar(select(func.count()).select_from(m.Company))
+    res = CliRunner().invoke(cli, ["documents", "coverage", "--universe", "em", "--universe-file", str(path),
+                                   "--as-of", "2026-12-08", "--missing", str(out)])
+    assert res.exit_code == 0, res.output
+    with transaction(settings.postgres_dsn) as s:
+        assert s.scalar(select(func.count()).select_from(m.Company)) == before
+    rows = list(csv.DictReader(out.open()))
+    assert [(r["name"], r["isin"], r["country"]) for r in rows][:2] == [
+        ("Emerging B", "KR0000000002", "Süd Korea"), ("Emerging A", "TW0000000001", "Taiwan")]
+    assert len(rows) == 4
+
+
+def test_coverage_of_a_file_counts_the_companies_the_job_registered(settings, store, tmp_path):
+    path = tmp_path / "MSCI_EM.xlsx"
+    write_index_xlsx(path)
+    index_latest_annual_reports(settings, store, "em", AS_OF, universe_file=path)  # the job registers them; no report exists
+    with transaction(settings.postgres_dsn) as s:
+        found = coverage(s, "em", AS_OF, path)
+        assert (found.indexed, found.total, len(s.scalars(select(m.Company)).all())) == (0, 4, 4)
 
 
 def test_cli_rejects_an_unreadable_universe_file(settings, store, ledger, tmp_path):
