@@ -54,6 +54,7 @@ class AnalystBrief(BaseModel):
     base_universe: str = "msci_world"
     rating_questions: list[str] = Field(default_factory=list)
     confirmed: bool = False
+    created_at: str = Field(default_factory=now_iso)
 
 
 class UniverseMember(BaseModel):

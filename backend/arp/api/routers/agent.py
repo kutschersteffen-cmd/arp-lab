@@ -15,8 +15,9 @@ from arp.agent import quant_loop
 from arp.agent.explorations import ExplorationStore, NotDone, explore, plan_context, write_miniapp
 from arp.agent.router import TurnRouting, TurnStore, failed, run_read, system_prompt, user_prompt
 from arp.agent.skills import Skill, skills
+from arp.analyst.brief import BriefStore, new_brief
 from arp.api.auth import Principal, current_user
-from arp.api.deps import get_llm_client, get_reporting_store, get_run_store, settings_dep
+from arp.api.deps import get_llm_client, get_reporting_store, get_run_store, get_taxonomy_store, settings_dep
 from arp.api.routers import desk, plans, refine
 from arp.api.routers.ask import ERROR_DETAIL, AskDeps, answer, ask_deps
 from arp.api.routers.plans import plan_store
@@ -24,6 +25,8 @@ from arp.config import Settings
 from arp.core.errors import NotConfigured
 from arp.db.runs import RunStore
 from arp.db.session import require_dsn
+from arp.domains.rd_lab import public as rd_lab
+from arp.domains.rd_lab.public import TaxonomyStore
 from arp.orchestration.ask_store import AskStore
 from arp.orchestration.plan_planner import PlanRejected, draft_plan
 from arp.orchestration.plan_store import PlanStore
@@ -340,7 +343,7 @@ class AgentTurnRequest(BaseModel):
 class AgentTurn(BaseModel):
     turn_id: str
     thread_id: str
-    route: Literal["read", "code", "documents", "plan", "edit"]
+    route: Literal["read", "code", "documents", "plan", "edit", "analyst"]
     capability: str | None
     question: str
     standalone_question: str
@@ -353,6 +356,7 @@ class AgentTurn(BaseModel):
     desk_turn_id: int | None = None
     plan_id: str | None = None
     refine_turn_id: int | None = None
+    brief_id: str | None = None
     skill: str | None = None
 
 
@@ -384,6 +388,14 @@ async def _documents(question: str, company_id: str | None, user: Principal) -> 
     except HTTPException as exc:
         return failed(str(exc.detail))
     return {"status": "running", "desk_chat_id": chat["id"], "desk_turn_id": started.turn_id}
+
+
+async def _analyst(question: str, settings: Settings, taxonomies: TaxonomyStore) -> dict:
+    """An unconfirmed analyst brief for the question (spec analyst-agent-lab D7); the person confirms it in the thread."""
+    dsn = require_dsn(settings)
+    brief = new_brief(question, await run_in_threadpool(rd_lab.load_records, dsn), taxonomies)
+    await run_in_threadpool(BriefStore(dsn).save, brief)
+    return {"status": "done", "brief_id": brief.brief_id}
 
 
 def _skill_or_404(skill_id: str | None) -> Skill | None:
@@ -434,7 +446,8 @@ async def post_agent_turn(req: AgentTurnRequest, turns: TurnStore = Depends(turn
                           principal: Principal = Depends(current_user),
                           explorations: ExplorationStore = Depends(exploration_store),
                           plan_store_: PlanStore = Depends(plan_store), reports: ReportingStore = Depends(get_reporting_store),
-                          run_store: RunStore = Depends(get_run_store)) -> dict:
+                          run_store: RunStore = Depends(get_run_store),
+                          taxonomies: TaxonomyStore = Depends(get_taxonomy_store)) -> dict:
     """Routes one question, with what the person is looking at, to a typed read, Python code, the Research Desk, a
     plan draft or an edit of the open document, and answers 200 with the stored turn whether it ran or failed."""
     skill = _skill_or_404(req.skill)
@@ -462,6 +475,8 @@ async def post_agent_turn(req: AgentTurnRequest, turns: TurnStore = Depends(turn
         outcome = await _documents(question, req.context.company_id, principal)
     elif routing.route == "plan":
         outcome = await _plan(question, llm, plan_store_, skill)
+    elif routing.route == "analyst":
+        outcome = await _analyst(req.question, settings, taxonomies)
     else:
         outcome = await _edit(req.question, req.context.document, principal, reports, run_store)
     turn_id = str(uuid.uuid4())

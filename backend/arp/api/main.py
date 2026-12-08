@@ -22,6 +22,7 @@ from arp.api.routers import (
     agent,
     agent_board,
     agents,
+    analyst,
     analyst_runs,
     argus,
     argus_profiles,
@@ -186,6 +187,7 @@ app.include_router(argus_profiles.router, dependencies=[Depends(authorize)])
 app.include_router(taxonomies.router, dependencies=[Depends(authorize)])
 app.include_router(authority_taxonomy.router, dependencies=[Depends(authorize)])
 app.include_router(backbone.router, dependencies=[Depends(authorize)])
+app.include_router(analyst.router, dependencies=[Depends(authorize)])
 app.include_router(theme_catalog.router, dependencies=[Depends(authorize)])
 app.include_router(theme_graph.router, dependencies=[Depends(authorize)])
 app.include_router(bom.router, dependencies=[Depends(authorize)])
