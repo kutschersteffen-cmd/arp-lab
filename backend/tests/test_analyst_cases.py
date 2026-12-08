@@ -17,7 +17,7 @@ def test_cases_have_the_agreed_shape():
     assert len(cases) == 8
     assert len({c["id"] for c in cases}) == 8
     for c in cases:
-        assert KEYS <= set(c), c["id"]
+        assert set(c) >= KEYS, c["id"]
         assert 15 <= len(c["core"]) <= 30, c["id"]
         assert len(c["exclude"]) >= 5, c["id"]
         assert len(c["top10"]) == 10 and set(c["top10"]) <= set(c["core"]), c["id"]
@@ -25,7 +25,7 @@ def test_cases_have_the_agreed_shape():
         assert not set(c["core"]) & set(c["edge"]), c["id"]
         assert len(c["facts"]) == 5, c["id"]
         for fact in c["facts"]:
-            assert FACT_KEYS <= set(fact), (c["id"], fact)
+            assert set(fact) >= FACT_KEYS, (c["id"], fact)
             assert isinstance(fact["value"], int | float) and fact["unit"], (c["id"], fact)
             assert fact["doc"] and isinstance(fact["page"], int) and fact["page"] > 0, (c["id"], fact)
             assert fact["company"] in c["core"], (c["id"], fact["company"])
