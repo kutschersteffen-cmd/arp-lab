@@ -206,13 +206,15 @@ def test_call_port_passes_llm_only_when_declared():
     assert asyncio.run(call_port(lambda a, llm: (a, llm), 1, llm="L")) == (1, "L")
 
 
-def test_wire_registers_the_claim_checker_as_the_check_port(monkeypatch):
+def test_wire_registers_the_rating_and_the_claim_checker_ports(monkeypatch):
     from arp.analyst.check import check
+    from arp.analyst.rating import rate
     from arp.runtime.container import wire
 
     monkeypatch.setattr(PORTS, "check", None)
+    monkeypatch.setattr(PORTS, "rate", None)
     wire()
-    assert PORTS.check is check
+    assert (PORTS.check, PORTS.rate) == (check, rate)
 
 
 def test_claim_numbers_use_the_checkers_parser_so_german_and_signed_numbers_survive():

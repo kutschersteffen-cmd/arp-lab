@@ -8,6 +8,7 @@ from typing import get_args
 from arp.agent.skills import load_skills, set_skills
 from arp.analyst.check import check as check_claims
 from arp.analyst.ports import register_ports
+from arp.analyst.rating import rate
 from arp.db.trace_store import PostgresTraceRecorder
 from arp.domains import DOMAINS
 from arp.platform.agent.agents import register_agents
@@ -79,7 +80,7 @@ def wire() -> None:
         StewardshipSource=stewardiq.PostgresStewardshipSource(),
         ThemeSource=rd_lab.RdLabThemeSource(), RelationSource=rd_lab.RdLabRelationSource(),
     )
-    register_ports(check=check_claims)
+    register_ports(rate=rate, check=check_claims)
     if not _capabilities_registered:
         _check_agent_capabilities()
         register_capabilities(*PLATFORM_CAPABILITIES)
