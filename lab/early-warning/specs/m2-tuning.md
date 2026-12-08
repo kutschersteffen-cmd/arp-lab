@@ -1,6 +1,6 @@
 # M2: tune the radar on 2007-2014 and register the protocol
 
-Status: Draft
+Status: Approved by Steffen (card, 2026-12-08)
 Plan: "Themen-Frühwarnung vor dem Markt" (https://claude.ai/artifact/KXxYT9CagXMYzcJ9TbW1kf), milestone M2, gate G2.
 Builds on: `lab/early-warning/specs/m1-corpus-replay.md` (corpus, weekly replay, B1) and `m0_ground_truth/themes.csv`.
 Folder: `lab/early-warning/m2_tuning/`. Lab process: short spec, build, own eval; no holdouts.
