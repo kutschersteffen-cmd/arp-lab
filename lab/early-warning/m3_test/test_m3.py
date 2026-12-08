@@ -193,3 +193,184 @@ def test_ac14b_pre_2015_corpus_unchanged():
     db.close()
     assert digest == "53b18db10692e061b07d7b2cbeecb6f5fb17e4706364b2f5ddc214779ec2d78d"
     assert tables == ["company_sic", "documents", "fetched_filings", "ingest_skips"]
+
+
+# --- counted run (run.py) -----------------------------------------------------------------------------------
+
+import run
+
+M2B_PROTOCOL = {"chosen": "g1.5-y1-s1-off-growth", "parameters": {"legal_tokens_sha256": "x"}}
+M2_PROTOCOL = {"chosen": "r3.0-s1-n1.00-sic2", "parameters": {}}
+
+
+def git(repo: Path, *args) -> None:
+    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+
+
+@pytest.fixture
+def repo(data, monkeypatch):
+    """A git repo holding a committed protocol.json and test_terms.csv; FORESIGHT_M3_DIR points at it."""
+    folder = data / "repo"
+    folder.mkdir()
+    git(folder, "init", "-q")
+    git(folder, "config", "user.email", "t@example.test")
+    git(folder, "config", "user.name", "t")
+    (folder / "test_terms.csv").write_bytes((HERE / "test_terms.csv").read_bytes())
+    monkeypatch.setattr(run, "M3_DIR", folder)
+    return folder
+
+
+def commit_protocol(folder: Path, protocol: dict) -> Path:
+    path = folder / "protocol.json"
+    path.write_text(json.dumps(protocol))
+    git(folder, "add", "-A")
+    git(folder, "commit", "-q", "-m", "stub")
+    return path
+
+
+def stub_corpus() -> None:
+    """Two filers per year 2009-2023, plus "drone delivery" in 6 companies from 2019 on."""
+    db = corpus.connect()
+    rows = [(f"f{y}-{i}", f"{y}-03-01", str(100 + i), f"Widget sales {y} {i}.") for y in range(2009, 2024)
+            for i in range(2)]
+    rows += [(f"d{y}-{i}", f"{y}-04-01", str(200 + i), f"Drone delivery {y} {i}.") for y in range(2019, 2024)
+             for i in range(6)]
+    db.executemany("INSERT INTO documents VALUES (?, '10k_item1', ?, ?, 'Co', 'u', 't', ?)",
+                   [(a, b, c, zlib.compress(d.encode())) for a, b, c, d in rows])
+    db.execute("CREATE TABLE company_sic (cik TEXT PRIMARY KEY, sic TEXT)")
+    db.executemany("INSERT INTO company_sic VALUES (?, '3720')", sorted({(r[2],) for r in rows}))
+    db.commit()
+    db.close()
+
+
+def run_lines(path: Path, capsys) -> list[str]:
+    run.main(["--protocol", str(path)])
+    return capsys.readouterr().out.strip().splitlines()
+
+
+def runs_logged(folder: Path) -> int:
+    log = folder / "test_runs.jsonl"
+    return len(log.read_text().splitlines()) if log.exists() else 0
+
+
+def test_ac8_uncommitted_protocol(repo, capsys):
+    path = commit_protocol(repo, M2B_PROTOCOL)
+    path.write_text("{}")
+    assert exits(lambda: run.main(["--protocol", str(path)]), capsys) == (2, "protocol not committed")
+    assert runs_logged(repo) == 0
+
+
+def test_ac9_three_runs_used(repo, capsys):
+    path = commit_protocol(repo, M2B_PROTOCOL)
+    line = json.dumps({"run": 1, "protocol_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+    (repo / "test_runs.jsonl").write_text((line + "\n") * 3)
+    assert exits(lambda: run.main(["--protocol", str(path)]), capsys) == (2, "3 counted test runs used")
+
+
+def test_ac10_aborted_run_counts(repo, capsys, monkeypatch):
+    stub_corpus()
+    path = commit_protocol(repo, M2B_PROTOCOL)
+
+    def crash(first, last):
+        raise RuntimeError("replay crashed after the first week")
+    monkeypatch.setattr(run.m2_candidates, "run", crash)
+    with pytest.raises(RuntimeError):
+        run.main(["--protocol", str(path)])
+    assert runs_logged(repo) == 1
+
+
+def test_ac11_lead_in_months():
+    themes = [{"theme": "Drones", "first_prospectus": "2021-12-22"}]
+    flag = {"as_of": "2021-09-19", "phrase": "drone delivery", "c0": 6, "growth": 2.0, "sic2": 1}
+    got = run.metrics([flag], themes, {"Drones": ["drone"]}, lambda f: growth_key(f), {})
+    assert (got["themes_hit"], got["leads"]) == (1, {"Drones": 3.1})
+
+
+def growth_key(f):
+    return run.growth.rank_key("growth", f)
+
+
+def test_ac11b_flag_before_the_test_window():
+    themes = [{"theme": "Big data and data centers", "first_prospectus": "2015-05-01"}]
+    flag = {"as_of": "2014-06-01", "phrase": "big data", "c0": 6, "growth": 2.0, "sic2": 1}
+    got = run.metrics([flag], themes, {"Big data and data centers": ["big data"]}, growth_key, {})
+    assert (got["themes_hit"], got["leads"]) == (1, {"Big data and data centers": 11.0})
+
+
+def test_ac12_unmatched_flag_counts_in_precision():
+    themes = [{"theme": "Drones", "first_prospectus": "2021-12-22"}]
+    flag = {"as_of": "2016-05-01", "phrase": "cloud computing", "c0": 6, "growth": 2.0, "sic2": 1}
+    got = run.metrics([flag], themes, {"Drones": ["drone"]}, growth_key, {})
+    assert (got["themes_hit"], got["precision_taken"], got["precision_strict"]) == (0, 1, 0.0)
+
+
+RESULT_KEYS = ["b1", "leads", "lift_interval", "lift_points", "median_lead_months", "precision_10",
+               "precision_hits", "precision_strict", "precision_taken", "recall_3m", "recall_3m_interval",
+               "themes_hit"]
+
+
+@pytest.mark.parametrize("protocol", [M2B_PROTOCOL, M2_PROTOCOL], ids=["m2b", "m2"])
+def test_ac12b_ac12c_ac12g_full_run(repo, capsys, protocol):
+    stub_corpus()
+    lines = run_lines(commit_protocol(repo, protocol), capsys)
+    out = corpus.DATA / "m3" / "run-1"
+    assert sorted(p.name for p in out.iterdir()) == ["growth.db", "m2.db", "result.json", "result_seam.json"]
+    assert json.loads((corpus.DATA / "runs" / "m3-1-chosen" / "run.json").read_text())["setting"] == protocol["chosen"]
+    assert [line.split()[0] for line in lines[-5:]] == ["go:"] * 4 + ["run"] and lines[-1] == "run 1 done"
+    result = json.loads((out / "result.json").read_text())
+    seam = json.loads((out / "result_seam.json").read_text())
+    assert sorted(result) == sorted(seam) == RESULT_KEYS
+    if protocol is M2B_PROTOCOL:  # "drone delivery" grows from 2019 and hits Drones (2021-12-22)
+        assert (result["themes_hit"], result["recall_3m"], seam["recall_3m"]) == (1, 0.033, 0.034)
+
+
+def test_ac12d_protocol_differs_from_run_1(repo, capsys):
+    path = commit_protocol(repo, M2B_PROTOCOL)
+    (repo / "test_runs.jsonl").write_text(json.dumps({"run": 1, "protocol_sha256": "x"}) + "\n")
+    assert exits(lambda: run.main(["--protocol", str(path)]), capsys) == (2, "protocol differs from run 1")
+    assert runs_logged(repo) == 1
+
+
+def test_ac12e_test_terms_changed(repo, capsys):
+    with (repo / "test_terms.csv").open("a") as fh:
+        fh.write("Drones,quadcopter\n")
+    path = commit_protocol(repo, M2B_PROTOCOL)
+    assert exits(lambda: run.main(["--protocol", str(path)]), capsys) == (2, "test terms changed")
+
+
+def test_ac12f_refuses_8k_until_dropped(repo, capsys):
+    stub_corpus()
+    db = corpus.connect()
+    db.execute("INSERT INTO documents VALUES ('8k:1', '8k_ex99', '2015-02-01', '100', 'Co', 'u', 't', ?)",
+               (zlib.compress(b"x"),))
+    db.commit()
+    db.close()
+    path = commit_protocol(repo, M2B_PROTOCOL)
+    message = "8-K documents in corpus: run edgar10k.py drop-8k"
+    assert exits(lambda: run.main(["--protocol", str(path)]), capsys) == (2, message)
+    edgar10k.main(["drop-8k"])
+    assert capsys.readouterr().out.strip().splitlines()[-1] == "8k_ex99: 1 deleted"
+    assert run_lines(path, capsys)[-1] == "run 1 done"
+
+
+def test_ac17_no_model_or_arp_modules(repo):
+    stub_corpus()
+    path = commit_protocol(repo, M2B_PROTOCOL)
+    script = f"""
+import sys
+sys.path[:0] = [{str(HERE)!r}]
+import run
+run.main(['--protocol', {str(path)!r}])
+print(sorted(sys.modules))
+"""
+    env = {"FORESIGHT_DATA": str(corpus.DATA), "FORESIGHT_M3_DIR": str(repo), "PATH": "/usr/bin:/bin"}
+    out = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True, env=env).stdout
+    modules = eval(out.strip().splitlines()[-1])
+    banned = ("arp", "fastembed", "anthropic", "google.genai", "openai", "psycopg", "sqlalchemy")
+    assert not [m for m in modules if any(m == b or m.startswith(b + ".") for b in banned)]
+
+
+def exits(fn, capsys) -> tuple[int, str]:
+    with pytest.raises(SystemExit) as e:
+        fn()
+    return e.value.code, capsys.readouterr().err.strip()
