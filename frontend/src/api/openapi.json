@@ -19569,7 +19569,8 @@
        "brief",
        "ask",
        "exploration",
-       "plan"
+       "plan",
+       "analyst_run"
       ],
       "title": "Source Kind",
       "type": "string"
@@ -19612,7 +19613,8 @@
       "enum": [
        "ask",
        "exploration",
-       "plan"
+       "plan",
+       "analyst_run"
       ],
       "title": "Kind",
       "type": "string"
