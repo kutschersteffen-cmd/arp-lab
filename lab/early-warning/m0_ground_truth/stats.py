@@ -2,7 +2,7 @@
 
 A theme's date is the earliest first prospectus among its funds that got a ticker (launched).
 Funds marked "drop" in review.csv (hand-checked false matches) are left out.
-Gate G0 of the plan: at least 40 themes dated 2015-2024 (the test window).
+Gate G0: at least 30 themes dated 2015-2024 (the test window); lowered from 40 by the owner on 2026-12-08.
 Run: python3 stats.py   (after build.py; prints the report and writes themes.csv)
 """
 
@@ -13,6 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 TEST_WINDOW = ("2015-01-01", "2024-12-31")
 TUNING_WINDOW = ("2007-01-01", "2014-12-31")
+G0_MIN = 30
 
 
 def main() -> None:
@@ -38,7 +39,7 @@ def main() -> None:
     test = [t for t in rows if in_window(t["first_prospectus"], TEST_WINDOW)]
     tuning = [t for t in rows if in_window(t["first_prospectus"], TUNING_WINDOW)]
     print(f"{len(funds)} launched thematic ETFs, {len(rows)} themes")
-    print(f"tuning 2007-2014: {len(tuning)} themes, test 2015-2024: {len(test)} themes, gate G0 (>= 40): {'pass' if len(test) >= 40 else 'FAIL'}")
+    print(f"tuning 2007-2014: {len(tuning)} themes, test 2015-2024: {len(test)} themes, gate G0 (>= {G0_MIN}): {'pass' if len(test) >= G0_MIN else 'FAIL'}")
     for year, n in sorted(Counter(t["first_prospectus"][:4] for t in rows).items()):
         print(year, n)
 

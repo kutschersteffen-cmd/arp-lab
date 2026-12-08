@@ -8,7 +8,8 @@ This is milestone M0 of the plan "Themen-Frühwarnung vor dem Markt".
 
 - 448 launched thematic ETFs, 474 fund-theme rows (a fund like "Robotics & AI" counts for both), 115 of them closed since.
 - 48 themes with a date: 13 in the tuning window 2007-2014, **30 in the test window 2015-2024**.
-- **Gate G0 (at least 40 test themes) fails.** The plan's fallbacks are open as a decision for the owner.
+- **Gate G0 passes at 30.** The plan asked for 40; the owner chose on 2026-12-08 to go on with 30 and lower
+  the gate rather than split themes or add a second marker. Recall on 30 themes is about ±18 points wide (95%).
 
 `themes.csv` is the ground truth: one row per theme with its first fund, ticker and date.
 `candidates.csv` lists every matched fund with its themes, dates and status, for review.
