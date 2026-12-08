@@ -11,7 +11,7 @@ and `company_relations` are untouched; the port to v2 turns this list into a fie
 
 Spec: lab/world-graph/SPEC-WG5.md. Run from backend/ with the backend installed; the reports come from
 `arp xbrl fetch --market sec`. The model is whatever `build_llm_client` builds: in the cloud the claude CLI client
-(`demo-data/prep/claude_cli_llm.py`, imported first), in the bank the Gemini gateway.
+(`demo-data/prep/claude_cli_llm.py`, imported first), in the corporate environment the Gemini gateway.
 """
 
 from __future__ import annotations
