@@ -109,3 +109,14 @@ describe("Why this answer", () => {
     expect(within(why).queryByText(/^Capability:/)).toBeNull();
   });
 });
+
+describe("analyst answers", () => {
+  it("links to the brief to confirm (analyst-agent-lab AC-23)", () => {
+    show({ route: "analyst", brief_id: "brief 1" } as Parameters<typeof turn>[0]);
+    expect(screen.getByRole("link", { name: "Brief prüfen" }).getAttribute("href")).toBe("#/agent/analyst/brief%201");
+  });
+  it("shows no link without a brief id", () => {
+    show({ route: "analyst" } as Parameters<typeof turn>[0]);
+    expect(screen.queryByRole("link", { name: "Brief prüfen" })).toBeNull();
+  });
+});

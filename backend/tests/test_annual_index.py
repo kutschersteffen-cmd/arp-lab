@@ -1,0 +1,317 @@
+"""The full-text index of the latest annual reports (spec analyst-agent-lab, slice G: AC-18)."""
+
+from __future__ import annotations
+
+import csv
+from datetime import date, timedelta
+
+import pytest
+from sqlalchemy import func, select
+from typer.testing import CliRunner
+
+from arp.cli import app as cli
+from arp.config import Settings
+from arp.db import models as m
+from arp.db.companies import resolve
+from arp.db.postgres_models import ChunkEmbeddingModel, DocumentChunkModel
+from arp.db.session import transaction
+from arp.retrieval import embeddings
+from arp.retrieval import sections as sec
+from arp.retrieval.annual_index import UnknownUniverse, coverage, index_latest_annual_reports
+from arp.retrieval.evidence import EvidenceRequest, find_evidence
+from arp.retrieval.index import index_documents
+from arp.schemas.common import DocType, SourceDocument
+from arp.storage.document_store import DocumentContentStore, derive_doc_id
+from tests.test_document_sections import WordTokenizer
+
+AS_OF = date(2026, 12, 8)
+TEXT = "# Item 1. Business\nWe build grid-scale battery storage systems.\n# Item 7A. Market risk\nLithium prices may fall.\n"
+COMPANIES = ("Alpha", "Beta", "Gamma", "Delta")  # the first three are MSCI World; Delta is not
+
+
+@pytest.fixture(autouse=True)
+def offline_models(monkeypatch):
+    monkeypatch.setattr(sec, "_tokenizer", lambda: WordTokenizer())
+
+    def no_vectors(texts):
+        raise AssertionError("the annual-report index must not embed")
+
+    monkeypatch.setattr(embeddings, "embed_texts", no_vectors)
+
+
+@pytest.fixture
+def settings(pg, tmp_path):
+    return Settings(anthropic_api_key="unused", postgres_dsn=pg, document_store_dir=tmp_path / "store")
+
+
+@pytest.fixture
+def store(settings):
+    return DocumentContentStore(settings.document_store_dir, dsn=settings.postgres_dsn)
+
+
+@pytest.fixture
+def ledger(pg, store):
+    """Alpha has a recent 10-K and an older one, Beta only a 2-year-old report, Gamma none, Delta (not MSCI) a recent one."""
+    ids = {}
+    with transaction(pg) as s:
+        for i, name in enumerate(COMPANIES):
+            c = resolve(s, [(m.IdScheme.ISIN, f"XS000000000{i}")], name=name, allow_create=True)
+            ids[name] = c.company_id
+            if name != "Delta":
+                s.add(m.CompanyClassification(company_id=c.company_id, scheme="GICS", code="2010", basis="reported",
+                                              source="strata_msci_world"))
+    register(pg, store, ids["Alpha"], "alpha-new", AS_OF - timedelta(days=90))
+    register(pg, store, ids["Alpha"], "alpha-old", AS_OF - timedelta(days=450))
+    register(pg, store, ids["Beta"], "beta-old", AS_OF - timedelta(days=730))
+    register(pg, store, ids["Delta"], "delta", AS_OF - timedelta(days=30))
+    return ids
+
+
+def register(dsn: str, store: DocumentContentStore, company, key: str, published: date, doc_type: str = "10-K") -> str:
+    """A registry row whose parsed text is already in the content store, as after `arp documents warm`."""
+    store.store(key, key_kind="file_bytes", parser_version="pv1", source_suffix=".htm", byte_size=1, text=TEXT + key,
+                page_breaks=[], table_spans=[], parse_report={})
+    with transaction(dsn) as s:
+        s.add(m.Document(doc_id=f"doc_{key}", company_id=company, doc_type=doc_type, title=key, content_key=key,
+                         published_at=published))
+    return f"doc_{key}"
+
+
+def chunk_docs(dsn: str) -> set[str]:
+    with transaction(dsn) as s:
+        return set(s.scalars(select(DocumentChunkModel.doc_id).distinct()))
+
+
+def test_only_the_latest_report_of_each_universe_company_is_indexed(settings, store, ledger):
+    report = index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    assert (report.indexed, report.no_report, report.failed) == (1, 2, [])  # Beta's report is too old, Gamma has none
+    assert chunk_docs(settings.postgres_dsn) == {"doc_alpha-new"}
+
+
+def test_a_rerun_skips_what_is_indexed_and_no_vectors_are_stored(settings, store, ledger, monkeypatch):
+    index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+
+    def not_loaded(*args):
+        raise AssertionError("an indexed report must not be loaded again")
+
+    monkeypatch.setattr("arp.retrieval.index._load", not_loaded)
+    again = index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    assert (again.indexed, again.unchanged) == (0, 1)
+    with transaction(settings.postgres_dsn) as s:
+        assert s.scalar(select(func.count()).select_from(ChunkEmbeddingModel)) == 0
+
+
+def test_the_index_answers_a_full_text_query(settings, store, ledger):
+    index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    package = find_evidence(EvidenceRequest(company_id=str(ledger["Alpha"]), query="battery storage", profile="fulltext"), settings)
+    assert package.passages and package.passages[0].doc_id == "doc_alpha-new"
+
+
+def test_coverage_counts_indexed_companies_and_lists_the_rest(settings, store, ledger):
+    with transaction(settings.postgres_dsn) as s:
+        assert coverage(s, "msci_world", AS_OF).indexed == 0
+    index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    with transaction(settings.postgres_dsn) as s:
+        found = coverage(s, "msci_world", AS_OF)
+        assert (found.total, found.indexed, [c.name for c in found.missing]) == (3, 1, ["Beta", "Gamma"])
+
+
+def test_a_document_indexed_by_another_job_counts_as_covered(settings, store, ledger):
+    doc = SourceDocument(doc_id="doc_alpha-new", company_id=str(ledger["Alpha"]), doc_type=DocType.ANNUAL_REPORT_10K, title="t",
+                         full_text=TEXT, content_key="alpha-new", parser_version="pv1")
+    index_documents([doc], settings, embed=False)
+    with transaction(settings.postgres_dsn) as s:
+        assert coverage(s, "msci_world", AS_OF).indexed == 1
+
+
+def test_an_unknown_universe_is_refused(settings, store, ledger):
+    with pytest.raises(UnknownUniverse, match="known: msci_world"):
+        index_latest_annual_reports(settings, store, "stoxx", AS_OF)
+
+
+class FakeRegistry:
+    """Stands in for the document sources, files what it fetches the way EDGAR does: `register_document` under the ref's
+    `company_id`, no `published_at`, the filing date in `fiscal_period`. Serves the companies in `serves`; Beta's sources fail."""
+
+    def __init__(self, store, serves=("Gamma",)):
+        self.store, self.serves, self.asked = store, serves, []
+
+    async def fetch_each(self, company, doc_types=None):
+        self.asked.append((company.name, company.entity_id, doc_types))
+        if company.name == "Beta":
+            raise RuntimeError("EDGAR unreachable")
+        if company.name not in self.serves:
+            return [], ["esef"]
+        key = f"{company.name.lower().replace(' ', '-')}-new"
+        self.store.store(key, key_kind="file_bytes", parser_version="pv1", source_suffix=".htm", byte_size=1, text=TEXT + key,
+                         page_breaks=[], table_spans=[], parse_report={})
+        doc_id = self.store.register_document(
+            doc_id=derive_doc_id(company.company_id, "10-K", key), company_id=company.company_id, doc_type="10-K", title=key,
+            content_key=key, local_path=None, source_url="https://www.sec.gov/Archives/x")
+        filed = (AS_OF - timedelta(days=10)).isoformat()
+        return [SourceDocument(doc_id=doc_id, company_id=company.company_id, doc_type=DocType.ANNUAL_REPORT_10K, title=key,
+                               full_text=TEXT, fiscal_period=filed)], []
+
+
+def test_fetch_asks_the_sources_only_for_companies_without_a_recent_report(settings, store, ledger):
+    registry = FakeRegistry(store)
+    report = index_latest_annual_reports(settings, store, "msci_world", AS_OF, registry=registry)
+    assert sorted(name for name, *_ in registry.asked) == ["Beta", "Gamma"]
+    assert registry.asked[0][1:] == (ledger[registry.asked[0][0]], [DocType.ANNUAL_REPORT_10K])
+    assert report.indexed == 2 and report.no_report == 1
+    assert len(report.failed) == 1 and report.failed[0].startswith("Beta: fetch")
+    assert "doc_alpha-new" in chunk_docs(settings.postgres_dsn) and len(chunk_docs(settings.postgres_dsn)) == 2
+
+
+def test_a_fetched_report_lands_on_the_ledger_company_and_counts_as_covered(settings, store, ledger):
+    """The sources file a document under the ref's `company_id` as a UNIVERSE id and write no `published_at`."""
+    with transaction(settings.postgres_dsn) as s:
+        companies_before = s.scalar(select(func.count()).select_from(m.Company))
+    registry = FakeRegistry(store, serves=("Gamma", "Beta"))
+    report = index_latest_annual_reports(settings, store, "msci_world", AS_OF, registry=registry)
+    with transaction(settings.postgres_dsn) as s:
+        assert s.scalar(select(func.count()).select_from(m.Company)) == companies_before  # no company named after a UUID
+        gamma_docs = list(s.scalars(select(m.Document).where(m.Document.company_id == ledger["Gamma"])))
+        assert [d.published_at for d in gamma_docs] == [AS_OF - timedelta(days=10)]
+        found = coverage(s, "msci_world", AS_OF)
+        assert (found.indexed, [c.name for c in found.missing]) == (2, ["Beta"])  # Beta's sources failed
+    assert report.indexed == 2 and [f.split(":")[0] for f in report.failed] == ["Beta"]
+
+
+def test_a_source_that_fails_for_one_company_is_named(settings, store, ledger):
+    report = index_latest_annual_reports(settings, store, "msci_world", AS_OF, registry=FakeRegistry(store, serves=()))
+    assert "Gamma: sources failed: esef" in report.failed
+
+
+def test_one_company_failing_to_index_does_not_stop_the_others(settings, store, ledger, monkeypatch):
+    real = index_documents
+
+    def flaky(docs, settings_, *, embed):
+        if docs[0].content_key == "alpha-new":
+            raise RuntimeError("parser exploded")
+        return real(docs, settings_, embed=embed)
+
+    register(settings.postgres_dsn, store, ledger["Gamma"], "gamma-new", AS_OF - timedelta(days=10))
+    monkeypatch.setattr("arp.retrieval.index.index_documents", flaky)
+    report = index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    assert (report.indexed, len(report.failed)) == (1, 1) and report.failed[0].startswith("Alpha: ")
+    assert chunk_docs(settings.postgres_dsn) == {"doc_gamma-new"}
+
+
+def test_limit_and_progress(settings, store, ledger):
+    seen = []
+    report = index_latest_annual_reports(settings, store, "msci_world", AS_OF, limit=1, progress=lambda d, t: seen.append((d, t)))
+    assert seen == [(1, 1)] and report.indexed == 1  # Alpha comes first by name
+
+
+def test_cli_coverage_prints_the_count_and_writes_the_missing(settings, store, ledger, tmp_path):
+    index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    out = tmp_path / "missing.csv"
+    res = CliRunner().invoke(cli, ["documents", "coverage", "--universe", "msci_world", "--as-of", "2026-12-08", "--missing", str(out)])
+    assert res.exit_code == 0, res.output
+    assert res.stdout == "msci_world: 1/3 companies with their latest annual report in the full-text index\n"
+    assert [r["name"] for r in csv.DictReader(out.open())] == ["Beta", "Gamma"]
+    assert next(csv.DictReader(out.open()))["isin"] == "XS0000000001"
+
+
+def test_cli_rejects_an_unknown_universe(settings, store, ledger):
+    res = CliRunner().invoke(cli, ["documents", "coverage", "--universe", "stoxx"])
+    assert res.exit_code == 2 and "unknown universe stoxx" in res.output
+
+
+def test_cli_annual_index_prints_a_summary(settings, store, ledger, monkeypatch):
+    monkeypatch.setattr("arp.cli.documents._document_content_store", lambda: store)
+    res = CliRunner().invoke(cli, ["documents", "annual-index", "--as-of", "2026-12-08"])
+    assert res.exit_code == 0, res.output
+    assert "3/3 companies" in res.output
+    assert "1 indexed, 0 unchanged, 0 unreadable, 2 without a recent annual report, 0 failed" in res.output
+
+
+def write_index_xlsx(path):
+    import openpyxl
+
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.append([None] * 11)
+    sheet.append(["Disclaimer text"])
+    sheet.append([None] * 11)
+    sheet.append([None, "Name", "ISIN", "Country", "Currency", "Exchange", "Type of Security", "Rating", "Listing", "Industry", "Weighting"])
+    sheet.append([1, "Emerging B", "KR0000000002", "Süd Korea", "KRW", "-", "Aktien", "-", "-", "IT", 0.2])
+    sheet.append([2, "Emerging A", "TW0000000001", "Taiwan", "TWD", "-", "Aktien", "-", "-", "IT", 0.1])
+    sheet.append([3, "Thai Receipt NVDR", "TH0000000003", "Thailand", "THB", "-", "Depository Receipts", "-", "-", "IT", 0.05])
+    sheet.append([4, "Kia Preferred", "KR0000000004", "Süd Korea", "KRW", "-", "Preferred Stock", "-", "-", "IT", 0.01])
+    sheet.append([5, "US DOLLAR", "_CURRENCYUSD", "Vereinigte Staaten", "USD", "-", "Cash", "-", "-", "-", 0.01])
+    sheet.append([6, "MSCI EM FUTURE", "XX0000000006", "-", "USD", "-", "Future", "-", "-", "-", 0.0])
+    sheet.append([7, "Some Fund", "LU0000000007", "Luxemburg", "EUR", "-", "Mutual Fund", "-", "-", "-", 0.0])
+    sheet.append([8, "Some Right", "XX0000000008", "-", "USD", "-", "Right", "-", "-", "-", 0.0])
+    book.save(path)
+
+
+def test_an_index_file_registers_its_companies_in_file_order(settings, store, tmp_path):
+    from arp.retrieval.annual_index import read_universe_file, register_universe_file
+
+    path = tmp_path / "MSCI_EM.xlsx"
+    write_index_xlsx(path)
+    assert [(r.name, r.isin) for r in read_universe_file(path)] == [  # shares only: no cash, future, fund or right
+        ("Emerging B", "KR0000000002"), ("Emerging A", "TW0000000001"), ("Thai Receipt NVDR", "TH0000000003"),
+        ("Kia Preferred", "KR0000000004")]
+    with transaction(settings.postgres_dsn) as s:
+        first = [c.id for c in register_universe_file(s, path)]
+    with transaction(settings.postgres_dsn) as s:
+        assert [c.id for c in register_universe_file(s, path)] == first  # known by ISIN the second time: no duplicates
+        assert s.scalar(select(func.count()).select_from(m.Company)) == 4
+
+
+def test_a_file_universe_is_indexed_and_counted_apart_from_the_named_one(settings, store, ledger, tmp_path):
+    path = tmp_path / "other.csv"
+    path.write_text("company_id,name,isin,cik,country\nfluence,Fluence Energy,US0000000009,1868941,United States\n"
+                    "nocik,No Report Inc,,,Canada\n")
+    registry = FakeRegistry(store, serves=())
+    report = index_latest_annual_reports(settings, store, "other", AS_OF, universe_file=path, registry=registry)
+    assert sorted(name for name, *_ in registry.asked) == ["Fluence Energy", "No Report Inc"]
+    assert (report.indexed, report.no_report) == (0, 2)  # the fake serves neither
+    with transaction(settings.postgres_dsn) as s:
+        found = coverage(s, "other", AS_OF, path)
+        assert (found.indexed, found.total) == (0, 2)
+        assert coverage(s, "msci_world", AS_OF).total == 3
+
+
+def test_cli_coverage_of_a_file_universe_is_labelled(settings, store, ledger, tmp_path):
+    path = tmp_path / "MSCI_EM.xlsx"
+    write_index_xlsx(path)
+    res = CliRunner().invoke(cli, ["documents", "coverage", "--universe", "em", "--universe-file", str(path), "--as-of", "2026-12-08"])
+    assert res.exit_code == 0, res.output
+    assert res.stdout == "em: 0/4 companies with their latest annual report in the full-text index\n"
+
+
+def test_coverage_of_a_file_creates_no_ledger_company_and_lists_the_unknown_as_missing(settings, store, ledger, tmp_path):
+    path = tmp_path / "MSCI_EM.xlsx"
+    write_index_xlsx(path)
+    out = tmp_path / "missing.csv"
+    with transaction(settings.postgres_dsn) as s:
+        before = s.scalar(select(func.count()).select_from(m.Company))
+    res = CliRunner().invoke(cli, ["documents", "coverage", "--universe", "em", "--universe-file", str(path),
+                                   "--as-of", "2026-12-08", "--missing", str(out)])
+    assert res.exit_code == 0, res.output
+    with transaction(settings.postgres_dsn) as s:
+        assert s.scalar(select(func.count()).select_from(m.Company)) == before
+    rows = list(csv.DictReader(out.open()))
+    assert [(r["name"], r["isin"], r["country"]) for r in rows][:2] == [
+        ("Emerging B", "KR0000000002", "Süd Korea"), ("Emerging A", "TW0000000001", "Taiwan")]
+    assert len(rows) == 4
+
+
+def test_coverage_of_a_file_counts_the_companies_the_job_registered(settings, store, tmp_path):
+    path = tmp_path / "MSCI_EM.xlsx"
+    write_index_xlsx(path)
+    index_latest_annual_reports(settings, store, "em", AS_OF, universe_file=path)  # the job registers them; no report exists
+    with transaction(settings.postgres_dsn) as s:
+        found = coverage(s, "em", AS_OF, path)
+        assert (found.indexed, found.total, len(s.scalars(select(m.Company)).all())) == (0, 4, 4)
+
+
+def test_cli_rejects_an_unreadable_universe_file(settings, store, ledger, tmp_path):
+    path = tmp_path / "bad.xlsx"
+    path.write_bytes(b"not a workbook")
+    res = CliRunner().invoke(cli, ["documents", "coverage", "--universe", "em", "--universe-file", str(path)])
+    assert res.exit_code != 0
