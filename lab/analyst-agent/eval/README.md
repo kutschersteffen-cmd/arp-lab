@@ -11,6 +11,4 @@ How each metric is read:
 - `evidence_cov`: share of claim numbers whose claim has verdict `supported`; 0.00 when no claim has numbers.
 - `spearman`: the case's `top10` order against `rating.bands` for the top-10 companies that were rated (band = number, higher is better, or a letter grade A+ ... F); 0.00 below 3 rated.
 
-**Status of the 8 dev cases: draft.** Core, edge, exclude and top10 are a first expert judgement of listed MSCI World names,
-not checked against the ledger. The `facts` rows carry company and unit only; `value`, `doc` and `page` are `null` until someone
-reads the report page. Fill them before the cases are used for a decision.
+`cases.jsonl` (the 8 dev cases, AC-1) is written by slice A2, not here.

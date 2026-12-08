@@ -1,4 +1,4 @@
-"""Analyst eval (spec analyst-agent-lab AC-1..5): case file shape, scoring, gate, gateway probe."""
+"""Analyst eval (spec analyst-agent-lab AC-2..5): scoring, gate, gateway probe. AC-1 (cases.jsonl) belongs to slice A2."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ from typer.testing import CliRunner
 from arp.cli.analyst import analyst_app
 
 ROOT = Path(__file__).resolve().parents[2]
-CASES = ROOT / "lab" / "analyst-agent" / "eval" / "cases.jsonl"
 runner = CliRunner()
 
 
@@ -37,19 +36,6 @@ def _run(tmp_path: Path, case: dict, package: dict, *args: str):
     (tmp_path / "pk").mkdir(exist_ok=True)
     (tmp_path / "pk" / f"{case['id']}.json").write_text(json.dumps(package))
     return runner.invoke(analyst_app, ["--cases", str(cases), "--packages", str(tmp_path / "pk"), *args])
-
-
-def test_ac1_case_file_shape():
-    rows = [json.loads(line) for line in CASES.read_text(encoding="utf-8").splitlines()]
-    assert len(rows) == 8
-    for row in rows:
-        assert {"id", "question", "catalog_theme", "core", "edge", "exclude", "top10", "facts"} <= row.keys()
-        assert 15 <= len(row["core"]) <= 30
-        assert len(row["exclude"]) >= 5
-        assert len(row["facts"]) == 5
-        assert all({"company", "value", "unit", "doc", "page"} <= f.keys() for f in row["facts"])
-        assert not set(row["exclude"]) & set(row["core"])
-        assert set(row["top10"]) <= set(row["core"])
 
 
 def test_ac2_recall_and_excluded_hits(tmp_path):
