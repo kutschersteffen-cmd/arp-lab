@@ -10,7 +10,8 @@ How each metric is read:
 - `recall`: share of the whole core list found in `universe`. Names match as written in `data/holdings/MSCI_World.xlsx`, not by
   ledger UUID, after `norm`: case, punctuation, parentheses and trailing legal forms or share classes (`N AG`, `CLASS B`, `INC`)
   are dropped, and a last word the workbook cut short matches ("APPLIED MATERIAL INC"). Extra words keep companies apart
-  (Heineken / Heineken Holding, Otsuka Holdings / Otsuka Corp, SoftBank / SoftBank Group). A case may carry an `index` map
+  (Heineken / Heineken Holding, Otsuka Holdings / Otsuka Corp, SoftBank / SoftBank Group): an exact name wins, and only when
+  none matches exactly a second pass also ignores trailing `HOLDING(S)` and `REIT` ("ASML" finds "ASML HOLDING NV"). A case may carry an `index` map
   `{company: {"index": "world"|"em"|"other", "index_name": workbook name or null}}`; then a company matches by its `index_name` first,
   and the row adds `recall_world` and `recall_world_em`.
 - `--universe`: adds `recall_in_universe` (over the core companies that are in the workbook), `reachable n/m` and, with `--show-names`,

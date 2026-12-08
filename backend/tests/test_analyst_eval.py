@@ -234,19 +234,38 @@ def test_probe_counts_failed_calls():
     ("Applied Materials", "APPLIED MATERIAL INC"),  # the workbook cut the last word
     ("Dell Technologies", "DELL TECHNOLOGIES INC (TEXAS)"),
     ("Air Products and Chemicals", "Air Products & Chemicals, Inc."),
+    ("ASML", "ASML HOLDING NV"),
+    ("Vertiv", "VERTIV HOLDINGS CLASS A"),
+    ("Equinix", "EQUINIX REIT INC"),
+    ("Heineken", "HEINEKEN N.V."),
 ])
-def test_workbook_names_match_without_share_classes_and_legal_forms(case_name, workbook_name):
-    from arp.analyst.scoring import matching, norm
+def test_workbook_names_match_without_share_classes_legal_forms_and_holding_words(case_name, workbook_name):
+    from arp.analyst.scoring import norm, resolve
 
-    assert matching([case_name], {norm(workbook_name)})
+    assert resolve({"core": [case_name], "edge": [], "exclude": []}, norm(workbook_name)) == case_name
 
 
-@pytest.mark.parametrize("a,b", [
-    ("Heineken NV", "Heineken Holding NV"),
-    ("Otsuka Holdings", "Otsuka Corp"),
-    ("SoftBank Group Corp", "SoftBank"),
+@pytest.mark.parametrize("a,a_workbook,b,b_workbook", [
+    ("Heineken", "HEINEKEN NV", "Heineken Holding", "HEINEKEN HOLDING NV"),
+    ("Otsuka Holdings", "OTSUKA HOLDINGS", "Otsuka Corp", "OTSUKA CORP"),
+    ("SoftBank Group", "SOFTBANK GROUP CORP", "SoftBank", "SOFTBANK"),
 ])
-def test_distinct_companies_stay_distinct(a, b):
-    from arp.analyst.scoring import matching, norm
+def test_distinct_companies_stay_distinct_when_the_case_lists_both(a, a_workbook, b, b_workbook):
+    from arp.analyst.scoring import norm, resolve
 
-    assert not matching([a], {norm(b)}) and not matching([b], {norm(a)})
+    case = {"core": [a, b], "edge": [], "exclude": []}
+    assert resolve(case, norm(a_workbook)) == a and resolve(case, norm(b_workbook)) == b
+
+
+def test_a_company_with_extra_words_is_not_the_listed_one():
+    from arp.analyst.scoring import norm, resolve
+
+    assert resolve({"core": ["SoftBank"], "edge": [], "exclude": []}, norm("SOFTBANK GROUP CORP")) is None
+
+
+def test_finding_heineken_holding_does_not_count_as_finding_heineken(tmp_path):
+    case = _case() | {"core": ["Heineken", "Heineken Holding"] + [f"Core Name{i:02d}" for i in range(18)]}
+    package = _package(case, found=0, hits=0)
+    package["universe"] = [{"company_id": "h", "name": "HEINEKEN HOLDING NV", "role": "significant", "reason": "", "evidence": []}]
+    row = next(line for line in _run(tmp_path, case, package).output.splitlines() if line.startswith("t1"))
+    assert "recall 0.05" in row  # 1 of 20

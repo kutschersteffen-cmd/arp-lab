@@ -68,9 +68,37 @@ def same_company(a: str, b: str) -> bool:
     return len(short) >= 5 and len(long_) - len(short) <= 2 and long_.startswith(short)
 
 
-def matching(targets: list[str], names: set[str]) -> set[str]:
-    """The normalised targets that some name in `names` is the same company as."""
-    return {t for t in map(norm, targets) if any(same_company(t, n) for n in names)}
+_HOLDING = {"holding", "holdings", "reit"}  # dropped only by the looser second pass, see `resolve`
+
+
+def loose(normalised: str) -> str:
+    """A normalised name without trailing holding words ("asml holding" -> "asml", "equinix reit" -> "equinix")."""
+    tokens = normalised.split()
+    while len(tokens) > 1 and tokens[-1] in _HOLDING:
+        tokens.pop()
+    return " ".join(tokens)
+
+
+def _targets(case: dict, company: str) -> list[str]:
+    """Normalised names a package or workbook may carry for a case company: its workbook name (the case's `index` map) and its own."""
+    entry = (case.get("index") or {}).get(company) or {}
+    return [norm(n) for n in (entry.get("index_name"), company) if n]
+
+
+def _refers_to(case: dict, company: str, name: str, strict: bool) -> bool:
+    key = (lambda n: n) if strict else loose
+    return any(same_company(key(t), key(name)) for t in _targets(case, company))
+
+
+def resolve(case: dict, name: str) -> str | None:
+    """The case company (core, edge or exclude) that a normalised name refers to. Exact names win over the looser match that
+    ignores holding words, so Heineken NV and Heineken Holding NV stay two companies when the case lists both."""
+    companies = [*case["core"], *case["edge"], *case["exclude"]]
+    for strict in (True, False):
+        found = next((c for c in companies if _refers_to(case, c, name, strict)), None)
+        if found:
+            return found
+    return None
 
 
 def _ranks(values: list[float]) -> list[float]:
@@ -99,17 +127,16 @@ def spearman(xs: list[float], ys: list[float]) -> float:
     return num / den if den else 0.0
 
 
-def _is_in(case: dict, company: str, names: set[str]) -> bool:
-    """A case company is among the normalised `names`: by its workbook name (the case's `index` map) first, else by its own name."""
-    entry = (case.get("index") or {}).get(company) or {}
-    return bool(matching([n for n in (entry.get("index_name"), company) if n], names))
+def _in_universe(case: dict, company: str, names: set[str]) -> bool:
+    """A case company is among the normalised workbook `names`: exact first, then ignoring holding words."""
+    return any(_refers_to(case, company, n, strict) for strict in (True, False) for n in names)
 
 
-def _role_ok(case: dict, name: str, role: str) -> bool | None:
+def _role_ok(case: dict, company: str | None, role: str) -> bool | None:
     """Core companies must be pure_play or significant, edge companies minor; None for companies the case does not grade."""
-    if any(_is_in(case, c, {name}) for c in case["core"]):
+    if company in case["core"]:
         return role in ("pure_play", "significant")
-    if any(_is_in(case, c, {name}) for c in case["edge"]):
+    if company in case["edge"]:
         return role == "minor"
     return None
 
@@ -125,50 +152,47 @@ def _evidence_cov(package: dict) -> float:
     return supported / total if total else 0.0
 
 
-def _spearman(case: dict, package: dict, names: dict[str, str]) -> float | None:
+def _spearman(case: dict, package: dict, companies: dict[str, str | None]) -> float | None:
     """Expected top-10 order against the package's bands, over the top-10 companies the package rated; None below 3."""
     values = band_values(package.get("rating", {}).get("bands", {}))
-    bands = {names[cid]: v for cid, v in values.items() if cid in names}
-    rated = []
-    for i, company in enumerate(case["top10"]):
-        band = next((v for n, v in bands.items() if _is_in(case, company, {n})), None)
-        if band is not None:
-            rated.append((i, band))
+    by_company = {companies[cid]: v for cid, v in values.items() if companies.get(cid)}
+    rated = [(i, by_company[c]) for i, c in enumerate(case["top10"]) if c in by_company]
     return spearman([-i for i, _ in rated], [b for _, b in rated]) if len(rated) >= 3 else None
 
 
 def unreachable(case: dict, base_universe: set[str]) -> list[str]:
     """Core companies (names as written in the case) that are not in the base universe."""
-    return [c for c in case["core"] if not _is_in(case, c, base_universe)]
+    return [c for c in case["core"] if not _in_universe(case, c, base_universe)]
 
 
-def _recall(case: dict, companies: list[str], found: set[str]) -> float:
-    return sum(_is_in(case, c, found) for c in companies) / len(companies) if companies else 0.0
+def _recall(companies: list[str], found: set[str | None]) -> float:
+    return sum(c in found for c in companies) / len(companies) if companies else 0.0
 
 
 def score(case: dict, package: dict, base_universe: set[str] | None = None) -> dict[str, float | None]:
     """`recall` is over the whole core list. A case with an `index` map ({company: {index: world|em|other, index_name}}) also
     gets `recall_world` and `recall_world_em`; with a `base_universe`, `recall_in_universe`, `reachable` and `core`."""
     members = package.get("universe", [])
-    found = {norm(m["name"]) for m in members}
-    graded = [ok for m in members if (ok := _role_ok(case, norm(m["name"]), m["role"])) is not None]
+    resolved = {m["company_id"]: resolve(case, norm(m["name"])) for m in members}
+    found = set(resolved.values())
+    graded = [ok for m in members if (ok := _role_ok(case, resolved[m["company_id"]], m["role"])) is not None]
     trace = package.get("trace", {})
     row: dict[str, float | None] = {
-        "recall": _recall(case, case["core"], found),
-        "excluded_hits": sum(_is_in(case, c, found) for c in case["exclude"]),
+        "recall": _recall(case["core"], found),
+        "excluded_hits": sum(c in found for c in case["exclude"]),
         "role_acc": sum(graded) / len(graded) if graded else 0.0,
         "evidence_cov": _evidence_cov(package),
-        "spearman": _spearman(case, package, {m["company_id"]: norm(m["name"]) for m in members}),
+        "spearman": _spearman(case, package, resolved),
         "seconds": float(trace.get("seconds", 0)),
         "cost_usd": float(trace.get("cost_usd", 0)),
     }
     if case.get("index"):
         in_index = {c: case["index"].get(c, {}).get("index") for c in case["core"]}
-        row["recall_world"] = _recall(case, [c for c, ix in in_index.items() if ix == "world"], found)
-        row["recall_world_em"] = _recall(case, [c for c, ix in in_index.items() if ix in ("world", "em")], found)
+        row["recall_world"] = _recall([c for c, ix in in_index.items() if ix == "world"], found)
+        row["recall_world_em"] = _recall([c for c, ix in in_index.items() if ix in ("world", "em")], found)
     if base_universe is not None:
-        reachable = [c for c in case["core"] if _is_in(case, c, base_universe)]
-        row["recall_in_universe"] = _recall(case, reachable, found)
+        reachable = [c for c in case["core"] if _in_universe(case, c, base_universe)]
+        row["recall_in_universe"] = _recall(reachable, found)
         row["reachable"], row["core"] = len(reachable), len(case["core"])
     return row
 
