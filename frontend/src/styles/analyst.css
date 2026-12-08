@@ -23,7 +23,7 @@
 .an-step-time { text-align: right; color: var(--arp-ink2); }
 .an-sub { margin: 0 0 8px; color: var(--arp-ink2); }
 .an-drivers { display: block; margin-top: 2px; font-size: 13px; color: var(--arp-ink3); }
-.an-pages { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.an-pages { display: flex; min-width: 150px; flex-direction: column; gap: 2px; font-size: 13px; }
 .an-open ul { margin: 0; padding-left: 20px; }
 @media (max-width: 640px) {
   .an-lists { grid-template-columns: minmax(0, 1fr); }

@@ -201,9 +201,11 @@ function PackageView({ pkg, onNew }: { pkg: AnalystPackage; onNew: () => void })
                     {m.reason}
                     {(pkg.rating?.drivers[m.company_id] ?? []).length > 0 && <span className="an-drivers"> Drivers: {pkg.rating!.drivers[m.company_id].join(", ")}</span>}
                   </td>
-                  <td className="an-pages">
-                    {m.evidence.length === 0 && <span className="muted">none</span>}
-                    {m.evidence.map((e, i) => <span key={i} className="mono" title={e.quote}>{e.doc_id} p. {e.page}</span>)}
+                  <td>
+                    <div className="an-pages">
+                      {m.evidence.length === 0 && <span className="muted">none</span>}
+                      {m.evidence.map((e, i) => <span key={i} className="mono" title={e.quote}>{e.doc_id} p. {e.page}</span>)}
+                    </div>
                   </td>
                 </tr>
               ))}
