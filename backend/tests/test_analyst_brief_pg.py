@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -130,23 +133,17 @@ def test_language_and_synonym_table():
     assert all(key == key.casefold() for key in GERMAN_SYNONYMS)
 
 
-DEV_QUESTIONS = {  # the 8 dev cases of the eval (lab/analyst-agent/eval/cases.jsonl) -> their catalog theme
-    "Baue mir ein Universum für Netzspeicher und bewerte es": "Grid-scale battery storage",
-    "Baue mir ein Universum für Elektrolyseure und bewerte es": "Electrolysers",
-    "Baue mir ein Universum für Wärmepumpen und bewerte es": "Heat pump installation",
-    "Baue mir ein Universum für Netzausrüstung und bewerte es": "Electricity transmission and distribution",
-    "Baue mir ein Universum für Rechenzentrumskühlung und bewerte es": "Data Centers and Digital Real Estate",
-    "Baue mir ein Universum für Halbleiterausrüstung und bewerte es": "Semiconductors",
-    "Baue mir ein Universum für Windturbinen-Zulieferer (Turbinenhersteller und Komponentenlieferanten) und bewerte es": "Wind Energy",
-    "Baue mir ein Universum für Ladeinfrastruktur und bewerte es": "EV charging",
-}
+CASES = Path(__file__).parents[2] / "lab" / "analyst-agent" / "eval" / "cases.jsonl"  # the eval's dev cases (slice A)
 
 
-def test_every_dev_question_resolves_against_the_real_seed_catalog(api):
+@pytest.mark.skipif(not CASES.exists(), reason="the eval cases arrive with slice A (arp-lab PR #29)")
+def test_every_dev_question_resolves_to_its_cases_catalog_theme_against_the_real_seed(api):
     _, store = api
     real_seed_catalog()
     records = dict(JsonDocumentRepo(get_settings().postgres_dsn, NAMESPACE).list_items())
-    assert {q: match_theme(q, records, store).name for q in DEV_QUESTIONS} == DEV_QUESTIONS
+    cases = [json.loads(line) for line in CASES.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(cases) == 8
+    assert {c["id"]: match_theme(c["question"], records, store).name for c in cases} == {c["id"]: c["catalog_theme"] for c in cases}
 
 
 def test_every_synonym_names_a_catalog_candidate(api):
