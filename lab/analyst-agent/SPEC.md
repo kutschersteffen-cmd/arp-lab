@@ -40,6 +40,8 @@ This is a prototype in arp-lab (see `LAB.md`); after Steffen's verdict it is por
 | G index | M5 (early) | full-text index of the latest annual report for MSCI World companies (data job) | documents in the index |
 | H thread | M1 | Agent-screen thread `#/agent/analyst/<brief_id>`: brief, progress, package (D7) | none |
 
+Slice E rules: the checker is deterministic (no model call). A number counts as quoted if any evidence quote contains it in German or English format; a hyphen after a word character is a range, not a minus; a claim without numbers and with a non-blank quote is `supported` with the reason "quoted, but the claim has no numbers to check".
+
 Interfaces (pydantic, in `backend/arp/analyst/models.py`, written by slice B first and only extended later):
 
 - `AnalystBrief`: `brief_id`, `question`, `language`, `theme` {`catalog_id`, `name`, `taxonomy_id`|null,
