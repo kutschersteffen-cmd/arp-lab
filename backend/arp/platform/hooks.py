@@ -75,7 +75,7 @@ _analyst_deck_builder: AnalystDeckBuilder | None = None
 
 
 def register_analyst_deck_builder(fn: AnalystDeckBuilder) -> None:
-    """Register `async fn(package) -> package`: makes the Present report of an analyst run (sets `report_id`)."""
+    """Register `async fn(package) -> package`: makes the Present report of an analyst run (sets `report_id`; `open_points` are the run's)."""
     global _analyst_deck_builder
     _analyst_deck_builder = fn
 

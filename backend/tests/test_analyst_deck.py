@@ -65,11 +65,12 @@ def test_sources_list_each_cited_document_with_its_pages_but_not_those_of_droppe
     assert source_rows(_package()) == [{"Dokument": "eon_2025", "Seiten": "12, 30"}, {"Dokument": "rwe_2025", "Seiten": "12, 49"}]
 
 
-async def test_ac15_unsupported_claim_is_an_open_point_and_never_reaches_the_deck(tmp_path, fake_llm):
+async def test_ac15_unsupported_claim_never_reaches_the_deck(tmp_path, fake_llm):
     store = ReportingStore(tmp_path / "reports", tmp_path / "tpl")
     llm = fake_llm({"GatherPlan": [GatherPlan(reads=[])], "Storyline": [Storyline(**STORYLINE)]})
-    out = await build_analyst_deck(_package(), llm=llm, store=store)
-    assert UNSUPPORTED in out.open_points and SUPPORTED not in out.open_points
+    point = f"Nicht belegt: {UNSUPPORTED}"  # written by the run (slice C)
+    out = await build_analyst_deck(_package(open_points=[point]), llm=llm, store=store)
+    assert out.open_points == [point]
     request = store.load_request(out.report_id)
     everything = request.qualitative_notes + str([d.rows for d in request.datasets]) + " ".join(llm.prompts)
     assert UNSUPPORTED not in everything and "rwe_2025 S. 77" not in everything

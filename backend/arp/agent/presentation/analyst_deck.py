@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from arp.agent.presentation.gather import PresentationIn, PresentationSource, gather
 from arp.agent.presentation.sources import Source
-from arp.analyst.deck import with_open_points
 from arp.analyst.models import AnalystPackage
 from arp.config import Settings, get_settings
 from arp.core.auth import Principal
@@ -22,11 +21,10 @@ _READER = Principal(user_id="analyst", name="analyst", role="analyst")
 
 async def build_analyst_deck(package: AnalystPackage, *, llm: LLMClient | None = None, store: ReportingStore | None = None,
                              settings: Settings | None = None) -> AnalystPackage:
-    """The package with `open_points` extended by every claim that is not `supported` and `report_id` set to the new deck."""
+    """The package with `report_id` set to the new deck. Claims that are not `supported` stay out of the deck; the run owns their open points."""
     settings = settings or get_settings()
     llm = llm or build_llm_client(settings)
     store = store or get_reporting_store()
-    package = with_open_points(package)
     body = PresentationIn(prompt=package.brief.question, source=PresentationSource(kind="analyst_run", id=package.run_id))
     request, _ = await gather(body, Source("analyst_run", package.run_id, package=package), llm, _READER)
     origin = PresentationOrigin(created_by=_READER.user_id, source_kind="analyst_run", source_id=package.run_id)

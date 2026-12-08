@@ -1,6 +1,6 @@
 """What an analyst package hands to the deck (slice F): the text and tables the Present gatherer reads, and the sources slide's rows.
 
-Only claims with a `supported` verdict reach the deck; every other claim becomes an open point instead (spec AC-15).
+Only claims with a `supported` verdict reach the deck (spec AC-15); the run (slice C) lists the others as open points.
 Pure functions on `AnalystPackage`: no store, no model."""
 from __future__ import annotations
 
@@ -11,13 +11,6 @@ def _split_claims(package: AnalystPackage) -> tuple[list[Claim], list[Claim]]:
     """(claims with a `supported` verdict, all others: unsupported, no evidence or never checked)."""
     ok = {v.claim_id for v in package.verdicts if v.verdict == Verdict.SUPPORTED}
     return [c for c in package.claims if c.claim_id in ok], [c for c in package.claims if c.claim_id not in ok]
-
-
-def with_open_points(package: AnalystPackage) -> AnalystPackage:
-    """The package with the text of each claim that is not `supported` added to `open_points` (once)."""
-    points = list(package.open_points)
-    points += [c.text for c in _split_claims(package)[1] if c.text not in points]
-    return package.model_copy(update={"open_points": points})
 
 
 def source_rows(package: AnalystPackage) -> list[dict[str, str]]:
