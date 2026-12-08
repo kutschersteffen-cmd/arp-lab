@@ -7,11 +7,13 @@ import { apiMessage } from "../lib/apiError";
 import { costText, durationText } from "../lib/argusFlow";
 import { untilCancelled } from "../lib/agent";
 import {
+  BASE_UNIVERSE_LABEL,
   MEMO_EVENT,
   ROLE_LABEL,
   deckHref,
   isFinal,
   loadMemos,
+  offLedgerLine,
   partialReason,
   saveMemo,
   sortedUniverse,
@@ -27,18 +29,35 @@ import { elapsedLabel } from "../lib/progress";
 import "../styles/analyst.css";
 
 const POLL_MS = 2000;
+const LIST_MS = 5000;
 const STATE_LABEL = { done: "Done", running: "Running", failed: "Failed", skipped: "Skipped", stopped: "Stopped", waiting: "Waiting", not_run: "Not run" } as const;
 const THEME_LABEL = { ratified: "Ratified", draft: "Draft", missing: "Not in the catalog" } as const;
 
-/** The analyst threads this browser has opened, for the threads column (re-read when one changes). */
+/** The analyst threads for the threads column: the server's briefs with the status of their newest run, plus the briefs this
+ * browser remembers that the server did not list (the lists are re-read every 5 s; without them the memory carries the rail). */
 export function useAnalystThreads(): AnalystMemo[] {
   const [memos, setMemos] = useState(loadMemos);
+  const [served, setServed] = useState<AnalystMemo[]>([]);
   useEffect(() => {
     const reload = () => setMemos(loadMemos());
     window.addEventListener(MEMO_EVENT, reload);
     return () => window.removeEventListener(MEMO_EVENT, reload);
   }, []);
-  return memos;
+  usePoll(async () => {
+    try {
+      const [briefs, runs] = await Promise.all([api.listAnalystBriefs(), api.listAnalystRuns()]);
+      setServed(briefs.map((b) => {
+        const run = runs.find((r) => r.brief.brief_id === b.brief_id) ?? null; // newest first
+        return { brief_id: b.brief_id, title: b.question.slice(0, 60), run_id: run?.run_id ?? null, status: threadStatus(run?.run_id ?? null, run), created_at: b.created_at };
+      }));
+    } catch {
+      // not served (yet): the browser's memory carries the rail
+    }
+  }, LIST_MS);
+  // A run this browser just started shows before the next list read has it.
+  const started = (m: AnalystMemo) => (m.run_id === null ? memos.find((x) => x.brief_id === m.brief_id && x.run_id !== null) ?? m : m);
+  const known = new Set(served.map((m) => m.brief_id));
+  return [...served.map(started), ...memos.filter((m) => !known.has(m.brief_id))];
 }
 
 export type Analyst = ReturnType<typeof useAnalyst>;
@@ -55,9 +74,20 @@ export function useAnalyst(briefId: string | null) {
     setBrief(null);
     setPkg(null);
     setError(null);
-    setRunId(briefId === null ? null : (loadMemos().find((m) => m.brief_id === briefId)?.run_id ?? null));
+    const remembered = briefId === null ? null : (loadMemos().find((m) => m.brief_id === briefId)?.run_id ?? null);
+    setRunId(remembered);
     if (briefId === null) return;
-    return untilCancelled(api.getAnalystBrief(briefId), setBrief, (e) => setError(apiMessage(e)));
+    // The server knows a brief's newest run; the browser's memory only stands in when the runs cannot be listed.
+    return untilCancelled(
+      Promise.all([api.getAnalystBrief(briefId), api.listAnalystRuns(briefId).catch(() => null)]),
+      ([b, runs]) => {
+        setBrief(b);
+        if (runs === null) return;
+        setRunId(runs[0]?.run_id ?? null);
+        if (runs[0]) setPkg(runs[0]);
+      },
+      (e) => setError(apiMessage(e)),
+    );
   }, [briefId]);
 
   const shown = pkg && pkg.run_id === runId ? pkg : null; // another thread's package stays hidden until this one's loads
@@ -76,12 +106,12 @@ export function useAnalyst(briefId: string | null) {
     if (brief) saveMemo({ brief_id: brief.brief_id, title: brief.question.slice(0, 60), run_id: runId, status });
   }, [brief, runId, status]);
 
-  /** Confirms the brief with the lists as edited, then starts its run. */
+  /** Confirms the brief with the lists as edited (when it is not confirmed yet), then starts its run. */
   async function confirm(edit: { include: string[]; exclude: string[] }) {
     setBusy(true);
     setError(null);
     try {
-      const confirmed = await api.confirmAnalystBrief(brief!.brief_id, edit);
+      const confirmed = brief!.confirmed ? brief! : await api.confirmAnalystBrief(brief!.brief_id, edit);
       setBrief(confirmed);
       setPkg(null);
       setRunId((await api.startAnalystRun(confirmed.brief_id)).run_id);
@@ -109,7 +139,7 @@ export function AnalystStream({ a, canRun }: { a: Analyst; canRun: boolean }) {
           <dt>Theme</dt>
           <dd>{brief.theme.name ?? "No match"} <span className="an-pill" data-state={brief.theme.status}>{THEME_LABEL[brief.theme.status]}</span></dd>
           <dt>Base universe</dt>
-          <dd>{brief.base_universe === "msci_world" ? "MSCI World companies in the ledger" : brief.base_universe}</dd>
+          <dd>{BASE_UNIVERSE_LABEL[brief.base_universe] ?? brief.base_universe}</dd>
           <dt>Language</dt>
           <dd>{brief.language}</dd>
         </dl>
@@ -120,15 +150,22 @@ export function AnalystStream({ a, canRun }: { a: Analyst; canRun: boolean }) {
               : "This theme is still a draft taxonomy. The run returns a preview until it is ratified."}
           </p>
         )}
-        {a.runId === null ? (
+        {!brief.confirmed ? (
           <BriefForm key={brief.brief_id} brief={brief} busy={a.busy} canRun={canRun} onConfirm={(edit) => void a.confirm(edit)} />
         ) : (
-          <dl className="an-facts">
-            <dt>Always include</dt>
-            <dd>{brief.include.join(", ") || "none"}</dd>
-            <dt>Always exclude</dt>
-            <dd>{brief.exclude.join(", ") || "none"}</dd>
-          </dl>
+          <>
+            <dl className="an-facts">
+              <dt>Always include</dt>
+              <dd>{brief.include.join(", ") || "none"}</dd>
+              <dt>Always exclude</dt>
+              <dd>{brief.exclude.join(", ") || "none"}</dd>
+            </dl>
+            {a.runId === null && (
+              <div className="an-actions">
+                <button type="button" disabled={a.busy || !canRun} onClick={() => void a.confirm({ include: brief.include, exclude: brief.exclude })}>{a.busy ? "Starting…" : "Start run"}</button>
+              </div>
+            )}
+          </>
         )}
       </section>
       {a.runId !== null && <Steps a={a} />}
@@ -208,21 +245,22 @@ export function AnalystStage({ a, head }: { a: Analyst; head?: ReactNode }) {
             <div className="table-wrap">
               <table className="data-table" aria-label="Universe">
                 <thead>
-                  <tr><th scope="col">Company</th><th scope="col">Role</th><th scope="col">Band</th><th scope="col">Why</th><th scope="col">Pages</th></tr>
+                  <tr><th scope="col">Company</th><th scope="col">Role</th><th scope="col">Band</th><th scope="col">Why</th></tr>
                 </thead>
                 <tbody>
                   {sortedUniverse(pkg.universe).map((m) => (
-                    <tr key={m.company_id}>
-                      <th scope="row"><a href={`#/companies/${encodeURIComponent(m.company_id)}`}>{m.name}</a></th>
+                    <tr key={m.company_id ?? `${m.name}/${m.isin ?? m.ticker ?? ""}`}>
+                      <th scope="row">
+                        {m.company_id ? <a href={`#/companies/${encodeURIComponent(m.company_id)}`}>{m.name}</a> : m.name}
+                        {offLedgerLine(m) && <span className="an-drivers">{offLedgerLine(m)}</span>}
+                      </th>
                       <td>{ROLE_LABEL[m.role]}</td>
-                      <td className="mono">{pkg.rating?.bands[m.company_id] ?? "–"}</td>
+                      <td className="mono">{(m.company_id && pkg.rating?.bands[m.company_id]) || "–"}</td>
                       <td>
                         {m.reason}
-                        {(pkg.rating?.drivers[m.company_id] ?? []).length > 0 && <span className="an-drivers"> Drivers: {pkg.rating!.drivers[m.company_id].join(", ")}</span>}
-                      </td>
-                      <td>
+                        {m.company_id && (pkg.rating?.drivers[m.company_id] ?? []).length > 0 && <span className="an-drivers">Drivers: {pkg.rating!.drivers[m.company_id].join(", ")}</span>}
                         <div className="an-pages">
-                          {m.evidence.length === 0 && <span className="muted">none</span>}
+                          {m.evidence.length === 0 && <span className="muted">No page cited</span>}
                           {m.evidence.map((e, i) => <span key={i} className="mono" title={e.quote}>{e.doc_id} p. {e.page}</span>)}
                         </div>
                       </td>

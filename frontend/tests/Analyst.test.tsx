@@ -40,15 +40,17 @@ const BRIEF: AnalystBrief = {
   base_universe: "msci_world",
   rating_questions: [],
   confirmed: false,
+  created_at: "2026-12-08T10:00:00Z",
 };
 
+const MEMBER = { in_ledger: true, index: "world" as const, isin: null, ticker: null, country: null };
 const step = (name: string, seconds: number, status = "done") => ({ name, status, seconds, model_calls: 3, cost_usd: 0.02 });
 const DONE: AnalystPackage = {
   run_id: "run_1",
   brief: { ...BRIEF, confirmed: true },
   universe: [
-    { company_id: "c2", name: "Minor Co", role: "minor", reason: "Sells a few inverters.", evidence: [] },
-    { company_id: "c1", name: "Fluence", role: "pure_play", reason: "Builds storage systems.", evidence: [{ doc_id: "doc_a", page: 12, quote: "storage revenue" }] },
+    { ...MEMBER, company_id: "c2", name: "Minor Co", role: "minor", reason: "Sells a few inverters.", evidence: [] },
+    { ...MEMBER, company_id: "c1", name: "Fluence", role: "pure_play", reason: "Builds storage systems.", evidence: [{ doc_id: "doc_a", page: 12, quote: "storage revenue" }] },
   ],
   rating: { scorecard_id: "sc_1", bands: { c1: "AA", c2: "B" }, drivers: { c1: ["order backlog"] } },
   claims: [{ claim_id: "k1", text: "Fluence grew 40%" }],
@@ -70,6 +72,8 @@ function agentRoutes(extra: Record<string, Handler> = {}): Record<string, Handle
     "GET /api/refine/threads": () => [],
     "GET /api/agent/presentations": () => [],
     "GET /api/analyst/briefs/brief_1": () => BRIEF,
+    "GET /api/analyst/briefs": () => [BRIEF],
+    "GET /api/analyst/runs": () => [],
     ...extra,
   };
 }
@@ -183,6 +187,67 @@ describe("Analyst thread", () => {
     await within(stage()).findByRole("table", { name: "Universe" });
     expect(screen.queryByRole("button", { name: "Confirm and run" })).toBeNull();
     expect(screen.getByText("Always include")).toBeTruthy();
+  });
+
+  it("shows a company outside the ledger by name with no link and no band (spec D3)", async () => {
+    const off = { ...MEMBER, company_id: null, in_ledger: false, index: "em" as const, ticker: "ABC", country: "KR", name: "Offshore Storage", role: "pure_play" as const, reason: "Makes cells.", evidence: [] };
+    routeFetch(agentRoutes({
+      "POST /api/analyst/briefs/brief_1/confirm": () => ({ ...BRIEF, confirmed: true }),
+      "POST /api/analyst/runs": () => json({ run_id: "run_1", status: "running" }, 202),
+      "GET /api/analyst/runs/run_1": () => ({ ...DONE, universe: [off, ...DONE.universe] }),
+    }));
+    render(<Screen />);
+    await confirmAndRun();
+    const table = await within(stage()).findByRole("table", { name: "Universe" });
+    const row = within(table).getByText("Offshore Storage").closest("tr")!;
+    expect(within(row).queryByRole("link")).toBeNull();
+    expect(row.textContent).toContain("Off ledger · MSCI EM · ABC · KR");
+    expect(within(row).getAllByRole("cell")[1].textContent).toBe("–");
+    expect(within(table).getByRole("link", { name: "Fluence" }).getAttribute("href")).toBe("#/companies/c1");
+    expect(table.innerHTML).not.toContain("companies/null");
+  });
+
+  it("names the global base universe", async () => {
+    routeFetch(agentRoutes({ "GET /api/analyst/briefs/brief_1": () => ({ ...BRIEF, base_universe: "global" }) }));
+    render(<Screen />);
+    expect(await screen.findByText("Global listed companies incl. small caps")).toBeTruthy();
+  });
+
+  it("finds a confirmed brief's run on the server, so another browser shows no confirm form", async () => {
+    routeFetch(agentRoutes({
+      "GET /api/analyst/briefs/brief_1": () => ({ ...BRIEF, confirmed: true }),
+      "GET /api/analyst/runs?brief_id=brief_1": () => [DONE],
+    }));
+    render(<Screen />);
+    await within(stage()).findByRole("table", { name: "Universe" });
+    expect(screen.queryByRole("button", { name: "Confirm and run" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Start run" })).toBeNull();
+  });
+
+  it("starts the run of a confirmed brief that has none, without confirming again", async () => {
+    const calls = routeFetch(agentRoutes({
+      "GET /api/analyst/briefs/brief_1": () => ({ ...BRIEF, confirmed: true }),
+      "GET /api/analyst/runs?brief_id=brief_1": () => [],
+      "POST /api/analyst/runs": () => json({ run_id: "run_1", status: "running" }, 202),
+      "GET /api/analyst/runs/run_1": () => DONE,
+    }));
+    render(<Screen />);
+    expect(screen.queryByRole("button", { name: "Confirm and run" })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Start run" }));
+    await within(stage()).findByRole("table", { name: "Universe" });
+    expect(calls.some((c) => c.key.endsWith("/confirm"))).toBe(false);
+  });
+
+  it("lists the server's briefs in the rail with the status of their newest run", async () => {
+    const other = { ...BRIEF, brief_id: "brief_2", question: "Universum für Wasserstoff", created_at: "2026-12-08T11:00:00Z" };
+    routeFetch(agentRoutes({
+      "GET /api/analyst/briefs": () => [other, BRIEF],
+      "GET /api/analyst/runs": () => [{ ...DONE, run_id: "run_2", brief: { ...other, confirmed: true }, status: "partial" }],
+    }));
+    render(<Screen />);
+    await within(rail()).findByRole("button", { name: "Universum für Wasserstoff" });
+    expect(within(rail()).getByText("partial")).toBeTruthy();
+    expect(within(rail()).getByRole("button", { name: BRIEF.question.slice(0, 60) })).toBeTruthy();
   });
 
   it("shows the API's message when the brief cannot be loaded", async () => {

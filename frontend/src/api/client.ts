@@ -253,10 +253,13 @@ export const api = {
   cancelPlan: (id: string) => request<Plan>(`/api/plans/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
   getAgentInbox: () => request<InboxRow[]>("/api/agent/inbox"),
   // Analyst agent (lab, spec analyst-agent-lab): the turn router makes a brief from a question, a confirmed brief becomes a run, a run a package.
+  listAnalystBriefs: () => request<AnalystBrief[]>("/api/analyst/briefs"),
   getAnalystBrief: (briefId: string) => request<AnalystBrief>(`/api/analyst/briefs/${encodeURIComponent(briefId)}`),
   confirmAnalystBrief: (briefId: string, edit: { include: string[]; exclude: string[] }) =>
     request<AnalystBrief>(`/api/analyst/briefs/${encodeURIComponent(briefId)}/confirm`, jsonBody("POST", edit)),
   startAnalystRun: (briefId: string) => request<{ run_id: string }>("/api/analyst/runs", jsonBody("POST", { brief_id: briefId })),
+  /** The runs, newest first; `briefId` keeps those of one brief. */
+  listAnalystRuns: (briefId?: string) => request<AnalystPackage[]>(`/api/analyst/runs${briefId ? `?brief_id=${encodeURIComponent(briefId)}` : ""}`),
   getAnalystRun: (runId: string) => request<AnalystPackage>(`/api/analyst/runs/${encodeURIComponent(runId)}`),
   // Present threads (spec presentation-agent): a house-deck report made from a brief, gathered and planned in the background.
   createPresentation: (body: PresentationIn) =>

@@ -1,4 +1,4 @@
-// The analyst agent's lab page (spec analyst-agent-lab, slice H). Types mirror backend/arp/analyst/models.py.
+// The analyst agent's thread on the Agent screen (spec analyst-agent-lab, slice H, D7). Types mirror backend/arp/analyst/models.py.
 
 type ThemeStatus = "ratified" | "draft" | "missing";
 export type Role = "pure_play" | "significant" | "minor";
@@ -15,12 +15,18 @@ export type AnalystBrief = {
   base_universe: string;
   rating_questions: string[];
   confirmed: boolean;
+  created_at: string;
 };
-export type UniverseMember = { company_id: string; name: string; role: Role; reason: string; evidence: Evidence[] };
+/** `company_id` is null for a company outside the ledger (`in_ledger` false): it has no company page and no band (spec D3). */
+export type UniverseMember = {
+  company_id: string | null; name: string; role: Role; reason: string; evidence: Evidence[];
+  in_ledger: boolean; index: "world" | "em" | "other"; isin: string | null; ticker: string | null; country: string | null;
+};
 type ClaimVerdict = { claim_id: string; verdict: Verdict; reason: string };
 export type TraceStep = { name: string; status: string; seconds: number; model_calls: number; cost_usd: number };
 export type AnalystPackage = {
   run_id: string;
+  brief_id?: string; // the list and get endpoints add it
   brief: AnalystBrief;
   universe: UniverseMember[];
   rating: { scorecard_id: string; bands: Record<string, string>; drivers: Record<string, string[]> } | null;
@@ -46,6 +52,13 @@ const STEPS: [name: string, label: string][] = [
 
 const FINAL = new Set<string>(["complete", "partial", "failed"]);
 export const isFinal = (status: string | undefined): boolean => FINAL.has(status ?? "");
+
+export const BASE_UNIVERSE_LABEL: Record<string, string> = { global: "Global listed companies incl. small caps", msci_world: "MSCI World companies in the ledger" };
+const INDEX_LABEL = { world: "MSCI World", em: "MSCI EM", other: "Other index" } as const;
+
+/** What the Company cell says about a company outside the ledger: "Off ledger · MSCI EM · AAA · DE"; nothing for one in it. */
+export const offLedgerLine = (m: UniverseMember): string | null =>
+  m.in_ledger ? null : ["Off ledger", INDEX_LABEL[m.index], m.ticker, m.country].filter(Boolean).join(" · ");
 
 export const ROLE_LABEL: Record<Role, string> = { pure_play: "Pure play", significant: "Significant", minor: "Minor" };
 
