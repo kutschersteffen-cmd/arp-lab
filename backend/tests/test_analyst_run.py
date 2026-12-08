@@ -219,3 +219,34 @@ def test_claim_numbers_use_the_checkers_parser_so_german_and_signed_numbers_surv
     member = analyst_steps.members_from_matches([match("c1", rationale="Umsatz 1.234,5 Mio und -3,2 Prozent. Mehr.")], [])
     numbers = analyst_steps.claims_from_universe(member)[0].numbers
     assert 1234.5 in numbers and -3.2 in numbers
+
+
+def test_a_slow_sync_port_is_cut_by_the_time_budget_and_does_not_block_the_loop(monkeypatch):
+    monkeypatch.setattr(PORTS, "rate", lambda brief, universe: time.sleep(2))
+    result = run(package(RunBudget(time_budget_s=1)), {"rating": analyst_steps.rating}, StandInLLM())
+    assert (result.status, result.partial_reason) == ("partial", "time_budget")
+    assert [(s.name, s.status) for s in result.trace.steps if s.name == "rating"] == [("rating", "time_budget")]
+    assert result.trace.seconds < 1.5
+
+
+def test_a_timeout_the_step_raises_itself_is_an_error_not_the_time_budget():
+    async def slow_service(pkg, llm):
+        raise TimeoutError
+
+    result = run(package(), {"theme_resolve": slow_service}, StandInLLM())
+    assert (result.status, result.partial_reason) == ("failed", "error:theme_resolve")
+    assert result.open_points == ["Schritt theme_resolve fehlgeschlagen: TimeoutError"]
+
+
+def test_a_port_that_swallows_the_budget_stop_still_ends_the_run_before_the_next_step():
+    async def swallowing(pkg, llm):
+        try:
+            await llm.complete_structured(system="s", prompt="p", output_model=Ping)
+            await llm.complete_structured(system="s", prompt="p", output_model=Ping)  # refused: budget spent
+        except Exception:
+            pass
+
+    started: list[str] = []
+    steps = {"theme_resolve": swallowing, "universe": calling("universe", started)}
+    result = run(package(RunBudget(cost_budget_usd=0.01)), steps, StandInLLM(input_tokens=5000))
+    assert result.partial_reason == "cost_budget" and started == []

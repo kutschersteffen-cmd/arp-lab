@@ -89,23 +89,32 @@ async def run_package(
 async def _run_step(package: AnalystPackage, name: str, step: Step, llm: LLMClient, meter: Meter, remaining: float) -> None:
     calls, cost, began = meter.calls, meter.cost_usd, time.monotonic()
     status = "done"
+    limit = asyncio.timeout(remaining)
     try:
-        await asyncio.wait_for(step(package, llm), remaining)
-    except TimeoutError:
-        status = "time_budget"
-        _stop(package, status)
+        async with limit:
+            await step(package, llm)
+    except TimeoutError as exc:
+        if limit.expired():
+            status = "time_budget"
+            _stop(package, status)
+        else:  # a timeout the step raised itself (a slow service) is an error, not the run's budget
+            status = _fail(package, name, exc)
     except StopRun as stop:
         status = stop.reason
         _stop(package, stop.reason)
         if stop.open_point:
             package.open_points.append(stop.open_point)
     except Exception as exc:  # one broken step ends this run as `failed`; the API process and other runs go on
-        status = "error"
-        _stop(package, f"error:{name}")
-        package.open_points.append(f"Schritt {name} fehlgeschlagen: {exc}")
+        status = _fail(package, name, exc)
     package.trace.steps.append(TraceStep(
         name=name, status=status, seconds=round(time.monotonic() - began, 3),
         model_calls=meter.calls - calls, cost_usd=round(meter.cost_usd - cost, 6)))
+
+
+def _fail(package: AnalystPackage, name: str, exc: Exception) -> str:
+    package.open_points.append(f"Schritt {name} fehlgeschlagen: {str(exc) or type(exc).__name__}")
+    _stop(package, f"error:{name}")
+    return "error"
 
 
 def _stop(package: AnalystPackage, reason: str) -> None:

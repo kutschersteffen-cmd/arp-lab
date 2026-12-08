@@ -6,6 +6,7 @@ A port may be sync or async and may declare an `llm` parameter to get the metere
 
 from __future__ import annotations
 
+import asyncio
 import inspect
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -31,7 +32,13 @@ def register_ports(*, rate: Callable | None = None, check: Callable | None = Non
 
 
 async def call_port(fn: Callable[..., Any], *args: Any, llm: LLMClient) -> Any:
-    """Calls a port, passing `llm` only if the function declares it, and awaits the result if it is a coroutine."""
+    """Calls a port: `llm` (the metered client) is passed only if the function declares it, a sync function runs in a
+    thread so the event loop stays free and the run's time budget can cut in, an async one is awaited.
+
+    Model calls count against the cost budget only if they go through that `llm`; a port that builds its own client is
+    not metered, so a port that calls a model must declare `llm`."""
     kwargs = {"llm": llm} if "llm" in inspect.signature(fn).parameters else {}
-    result = fn(*args, **kwargs)
+    if inspect.iscoroutinefunction(fn):
+        return await fn(*args, **kwargs)
+    result = await asyncio.to_thread(fn, *args, **kwargs)
     return await result if inspect.isawaitable(result) else result
