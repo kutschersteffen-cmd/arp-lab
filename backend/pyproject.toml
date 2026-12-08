@@ -11,38 +11,38 @@ dependencies = [
     # deliberately, verifying against the test suite, rather than removing it.
     "anthropic>=1.13,<2.0",
     "google-genai>=1.75,<2.0",  # gemini-* models (arp/llm/gemini_client.py)
-    "langchain-core>=0.3,<2.0",
-    "langgraph>=0.2,<2.0",
+    "langchain-core>=1.9.1,<2.0",
+    "langgraph>=1.2.25,<2.0",
     "llama-index-core>=0.12,<1.0",
     "bm25s>=0.3,<1.0",  # arp/retrieval/index_cache.py
     "pystemmer>=3.0,<4.0",  # its stemmer; 3.x has Python 3.14 wheels, 2.x does not (3.x stems 66 of 355k words differently)
     "pydantic>=2.12,<3.0",  # 2.8: smart-mode unions pick the subclass with the most fields set (value-chain material responses); 2.12: Field(exclude_if=)
-    "pydantic-settings>=2.3,<3.0",
-    "fastapi>=0.111,<1.0",
+    "pydantic-settings>=2.16.4,<3.0",
+    "fastapi>=0.165.1,<1.0",
     "uvicorn[standard]>=0.30,<1.0",
-    "typer>=0.19,<1.0",
+    "typer>=0.29.3,<1.0",
     "httpx>=0.27,<1.0",
     "beautifulsoup4>=4.12,<5.0",
-    "lxml>=5.2,<6.2.1",  # 6.2.1 ships no wheels (sdist only), so it needs libxml2/libxslt headers to build
+    "lxml>=6.2.1,<6.2.2",  # 6.2.1 ships no wheels (sdist only), so it needs libxml2/libxslt headers to build
     "pypdf>=6.19.0,<7.0",
     "cryptography>=42.0,<51.0",
-    "trafilatura==2.3.1",
+    "trafilatura==2.4.0",
     "python-multipart>=0.0.9,<1.0",
     "numpy>=1.26,<3.0",
     "openpyxl==3.1.5",
-    "google-auth>=2.40,<3.0",  # ID tokens for the Cloud Run compute services
+    "google-auth>=2.63.3,<3.0",  # ID tokens for the Cloud Run compute services
     # House-deck images (arp/storage/report_images.py): checks, EXIF rotation, downscaling.
     "Pillow>=10.0,<13.0",
     "python-docx>=1.1,<2.0",
     "jinja2>=3.1,<4.0",
     # Postgres is the system of record (arp/db/): runs, companies, review.
-    "sqlalchemy>=2.0,<3.0",
+    "sqlalchemy>=2.1.10,<3.0",
     "psycopg[binary]>=3.1,<4.0",
     "pgvector>=0.3,<1.0",
     "alembic>=1.14,<2.0",
     # Company site / report identification (arp/discovery/names.py, site checks):
     # fuzzy name match, legal-suffix stripping, host -> registrable domain.
-    "rapidfuzz>=3.14,<4.0",
+    "rapidfuzz>=3.14.7,<4.0",
     "cleanco>=2.3,<3.0",
     "tldextract>=5.4,<6.0",
 ]
@@ -63,10 +63,10 @@ dev = [
 postgres = []
 # Exact: the cloud parser (arp/compute/) must report the same parser_version() as a local install.
 parsing = [
-    "docling==2.140.0",
-    "docling-core==2.101.1",
-    "docling-ibm-models==4.0.3",
-    "docling-parse==7.22.3",
+    "docling==2.156.0",
+    "docling-core==2.109.0",
+    "docling-ibm-models==4.0.5",
+    "docling-parse==7.28.0",
 ]
 # Presentation & Reporting Tool (arp/reporting/): deterministic house-deck pptx/pdf/png/Vega rendering
 # plus reportlab PDFs for `arp compute` and test fixtures.
@@ -74,7 +74,7 @@ reporting = [
     "python-pptx>=1.0,<2.0",
     "reportlab>=4.0,<5.0",
     "vl-convert-python>=1.9,<2",
-    "playwright>=1.45,<2.0",
+    "playwright>=1.65.3,<2.0",
 ]
 # Local dense retrieval embeddings (arp/retrieval/).
 embeddings = [
@@ -114,9 +114,9 @@ replication = [
 ]
 # Shared model layer (arp/models/): NLI zero-shot, fine-tuned taggers, GLiNER spans.
 models = [
-    "transformers>=4.40,<6.0",
+    "transformers>=5.26.0,<6.0",
     "torch>=2.2,<3.0",
-    "gliner>=0.2,<1.0",
+    "gliner>=0.2.30,<1.0",
 ]
 
 [project.scripts]
