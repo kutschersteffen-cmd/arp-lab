@@ -1,0 +1,111 @@
+"""The interfaces of the analyst agent (spec analyst-agent-lab). Slice B wrote them first; later slices only extend them."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from arp.schemas.common import new_id
+
+
+class ThemeStatus(StrEnum):
+    RATIFIED = "ratified"
+    DRAFT = "draft"
+    MISSING = "missing"
+
+
+class Role(StrEnum):
+    PURE_PLAY = "pure_play"
+    SIGNIFICANT = "significant"
+    MINOR = "minor"
+
+
+class Verdict(StrEnum):
+    SUPPORTED = "supported"
+    UNSUPPORTED = "unsupported"
+    NO_EVIDENCE = "no_evidence"
+
+
+class Evidence(BaseModel):
+    doc_id: str
+    page: int
+    quote: str
+
+
+class BriefTheme(BaseModel):
+    """The catalog theme a question resolved to. `missing` means no catalog candidate matched."""
+
+    catalog_id: str | None = None
+    name: str | None = None
+    taxonomy_id: str | None = None
+    taxonomy_version: int | None = None
+    status: ThemeStatus = ThemeStatus.MISSING
+
+
+class AnalystBrief(BaseModel):
+    brief_id: str = Field(default_factory=lambda: new_id("brief"))
+    question: str
+    language: str
+    theme: BriefTheme
+    include: list[str] = Field(default_factory=list)
+    exclude: list[str] = Field(default_factory=list)
+    base_universe: str = "msci_world"
+    rating_questions: list[str] = Field(default_factory=list)
+    confirmed: bool = False
+
+
+class UniverseMember(BaseModel):
+    company_id: str  # ledger UUID
+    name: str
+    role: Role
+    reason: str  # one sentence
+    evidence: list[Evidence] = Field(default_factory=list)
+
+
+class Claim(BaseModel):
+    claim_id: str
+    text: str
+    numbers: list[float] = Field(default_factory=list)
+    evidence: list[Evidence] = Field(default_factory=list)
+
+
+class ClaimVerdict(BaseModel):
+    claim_id: str
+    verdict: Verdict
+    reason: str
+
+
+class Rating(BaseModel):
+    scorecard_id: str
+    bands: dict[str, str] = Field(default_factory=dict)  # company_id -> band
+    drivers: dict[str, list[str]] = Field(default_factory=dict)  # company_id -> drivers
+
+
+class TraceStep(BaseModel):
+    name: str
+    status: str
+    seconds: float
+    model_calls: int
+    cost_usd: float
+
+
+class Trace(BaseModel):
+    steps: list[TraceStep] = Field(default_factory=list)
+    seconds: float = 0.0
+    cost_usd: float = 0.0
+
+
+class AnalystPackage(BaseModel):
+    run_id: str
+    brief: AnalystBrief
+    universe: list[UniverseMember] = Field(default_factory=list)
+    rating: Rating | None = None
+    claims: list[Claim] = Field(default_factory=list)
+    verdicts: list[ClaimVerdict] = Field(default_factory=list)
+    report_id: str | None = None
+    open_points: list[str] = Field(default_factory=list)
+    trace: Trace = Field(default_factory=Trace)
+    status: Literal["complete", "partial", "failed"] = "partial"
+    partial_reason: str | None = None
