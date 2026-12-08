@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
+from typing import Any
 
 CreateExtractionFn = Callable[..., str]
 ExecuteExtractionFn = Callable[..., Awaitable[str]]
@@ -66,6 +67,24 @@ def register_theme_tracker(fn: ThemeTracker) -> None:
 def get_theme_tracker() -> ThemeTracker | None:
     """The registered tracker, or None before `wire()` (no tracking then)."""
     return _theme_tracker
+
+
+AnalystDeckBuilder = Callable[..., Awaitable[Any]]
+
+_analyst_deck_builder: AnalystDeckBuilder | None = None
+
+
+def register_analyst_deck_builder(fn: AnalystDeckBuilder) -> None:
+    """Register `async fn(package) -> package`: makes the Present report of an analyst run (sets `report_id`)."""
+    global _analyst_deck_builder
+    _analyst_deck_builder = fn
+
+
+def get_analyst_deck_builder() -> AnalystDeckBuilder:
+    """The registered deck builder; raises before `wire()`."""
+    if _analyst_deck_builder is None:
+        raise RuntimeError("Analyst deck builder not registered; call arp.runtime.container.wire() at startup.")
+    return _analyst_deck_builder
 
 
 QueryTermsProvider = Callable[..., list[str]]

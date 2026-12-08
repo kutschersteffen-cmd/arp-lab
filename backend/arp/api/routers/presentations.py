@@ -41,7 +41,7 @@ class PresentationRow(BaseModel):
     report_id: str
     title: str
     status: str
-    source_kind: Literal["brief", "ask", "exploration", "plan"]
+    source_kind: Literal["brief", "ask", "exploration", "plan", "analyst_run"]
     source_id: str | None
     has_deck: bool
     deck_edited_since_render: bool

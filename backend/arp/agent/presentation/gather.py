@@ -12,10 +12,13 @@ from pydantic import BaseModel, Field, StringConstraints, ValidationError
 
 from arp.agent import sandbox
 from arp.agent.presentation.sources import Source, SourceKind
+from arp.analyst.deck import deck_notes, source_rows, universe_rows
+from arp.analyst.models import AnalystPackage
 from arp.core.auth import Principal
 from arp.platform.llm.base import LLMClient, LLMUsage
 from arp.reporting.datasets import _build_dataset
 from arp.schemas.reporting import (
+    SOURCES_DATASET,
     DeckSettings,
     LayoutInstructions,
     OutputFormat,
@@ -121,11 +124,20 @@ class _Gathered:
         else:
             self.notes.append(_text(f"Source: board {bid}", source))
 
+    def add_analyst_package(self, package: AnalystPackage) -> None:
+        """Supported claims as notes, the universe and its sources as tables; the `sources` table becomes the closing slide."""
+        self.notes.append(deck_notes(package))
+        for dataset_id, rows in (("universe", universe_rows(package)), (SOURCES_DATASET, source_rows(package))):
+            if rows:
+                self.datasets.append(_dataset(dataset_id, rows))
+
     def add_source(self, source: Source) -> None:
         if source.kind == "ask":
             self.notes.append(_text(f"Source: ask {source.id}", source.answer or ""))
         elif source.kind == "exploration":
             self.add_value(f"exploration_{source.id}", f"Source: exploration {source.id}", source.result)
+        elif source.kind == "analyst_run":
+            self.add_analyst_package(source.package)
         else:
             known = {r.ref_id for r in self.run_refs}
             self.run_refs += [RunRef(kind="run", ref_id=r) for r in dict.fromkeys(source.run_ids) if r not in known]

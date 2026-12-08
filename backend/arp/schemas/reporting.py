@@ -364,11 +364,14 @@ class ReportStatus(StrEnum):
     FAILED = JobStatus.FAILED.value
 
 
+SOURCES_DATASET = "sources"  # a house deck whose request holds this dataset ends with its "Quellen" slides
+
+
 class PresentationOrigin(BaseModel):
     """What made a Present report on the Agent screen (spec presentation-agent, slice 1)."""
 
     created_by: str
-    source_kind: Literal["brief", "ask", "exploration", "plan"]
+    source_kind: Literal["brief", "ask", "exploration", "plan", "analyst_run"]
     source_id: str | None = None
 
 
