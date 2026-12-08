@@ -1,0 +1,112 @@
+{
+  "b1": {
+    "median_lead_months": null,
+    "precision_10": 0.046,
+    "precision_strict": 0.0,
+    "recall_3m": 0.0
+  },
+  "chosen": "g2.0-y1-s1-on-sic2",
+  "commit": "9de3dc4bf804437d7a980c050f2d04264e0020dc",
+  "counted_test_runs_allowed": 3,
+  "go_threshold": {
+    "lift_points": 10.0,
+    "median_lead_months": 6.0,
+    "precision_10": 0.3,
+    "recall_3m": 0.5
+  },
+  "grid": [
+    "g2.0-y1-s1-off-growth",
+    "g2.0-y1-s1-off-sic2",
+    "g2.0-y1-s1-on-growth",
+    "g2.0-y1-s1-on-sic2",
+    "g2.0-y1-s5-off-growth",
+    "g2.0-y1-s5-off-sic2",
+    "g2.0-y1-s5-on-growth",
+    "g2.0-y1-s5-on-sic2",
+    "g2.0-y2-s1-off-growth",
+    "g2.0-y2-s1-off-sic2",
+    "g2.0-y2-s1-on-growth",
+    "g2.0-y2-s1-on-sic2",
+    "g2.0-y2-s5-off-growth",
+    "g2.0-y2-s5-off-sic2",
+    "g2.0-y2-s5-on-growth",
+    "g2.0-y2-s5-on-sic2",
+    "g2.0-y3-s1-off-growth",
+    "g2.0-y3-s1-off-sic2",
+    "g2.0-y3-s1-on-growth",
+    "g2.0-y3-s1-on-sic2",
+    "g2.0-y3-s5-off-growth",
+    "g2.0-y3-s5-off-sic2",
+    "g2.0-y3-s5-on-growth",
+    "g2.0-y3-s5-on-sic2",
+    "g1.5-y1-s1-off-growth",
+    "g1.5-y1-s1-off-sic2",
+    "g1.5-y1-s1-on-growth",
+    "g1.5-y1-s1-on-sic2",
+    "g1.5-y1-s5-off-growth",
+    "g1.5-y1-s5-off-sic2",
+    "g1.5-y1-s5-on-growth",
+    "g1.5-y1-s5-on-sic2",
+    "g1.5-y2-s1-off-growth",
+    "g1.5-y2-s1-off-sic2",
+    "g1.5-y2-s1-on-growth",
+    "g1.5-y2-s1-on-sic2",
+    "g1.5-y2-s5-off-growth",
+    "g1.5-y2-s5-off-sic2",
+    "g1.5-y2-s5-on-growth",
+    "g1.5-y2-s5-on-sic2",
+    "g1.5-y3-s1-off-growth",
+    "g1.5-y3-s1-off-sic2",
+    "g1.5-y3-s1-on-growth",
+    "g1.5-y3-s1-on-sic2",
+    "g1.5-y3-s5-off-growth",
+    "g1.5-y3-s5-off-sic2",
+    "g1.5-y3-s5-on-growth",
+    "g1.5-y3-s5-on-sic2"
+  ],
+  "m2_chosen": {
+    "lift_interval": [
+      7.7,
+      46.2
+    ],
+    "lift_points": 23.1,
+    "median_lead_months": 15.6,
+    "precision_strict": 0.004,
+    "recall_3m": 0.231,
+    "recall_3m_interval": [
+      0.077,
+      0.462
+    ]
+  },
+  "parameters": {
+    "adoption_share": 0.01,
+    "boilerplate_share": 0.2,
+    "budget_per_quarter": 20,
+    "filer_rule": "same published_at and text sha256",
+    "growth_at": 2.0,
+    "legal_tokens_sha256": "7ed1f358921af7ea9e66ea3562a6dbcdeff22bd5e440c92b735cde9f4acc87be",
+    "min_companies": 5,
+    "min_sic2": 1,
+    "rank": "sic2",
+    "stop": "on",
+    "window_days": 364,
+    "years": 1
+  },
+  "terms_sha256": "263f3d078d4de01a10df22ed96f5433c900dec3782091db3a8cf5a8d6689ca12",
+  "themes_sha256": "82af3e2e8943d36bfd589f05c9121f95c09d5f77da31938575bda12633c0e4b1",
+  "tuning": {
+    "lift_interval": [
+      0.0,
+      30.8
+    ],
+    "lift_points": 15.4,
+    "median_lead_months": 52.7,
+    "precision_10": 0.192,
+    "precision_strict": 0.004,
+    "recall_3m": 0.154,
+    "recall_3m_interval": [
+      0.0,
+      0.308
+    ]
+  }
+}
