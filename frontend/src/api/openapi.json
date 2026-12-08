@@ -36711,6 +36711,59 @@
    }
   },
   "/api/analyst/runs": {
+   "get": {
+    "description": "The runs, newest first; `brief_id` keeps those of one brief.",
+    "operationId": "list_runs_api_analyst_runs_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Brief Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Runs Api Analyst Runs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Runs",
+    "tags": [
+     "analyst"
+    ]
+   },
    "post": {
     "operationId": "start_run_api_analyst_runs_post",
     "requestBody": {

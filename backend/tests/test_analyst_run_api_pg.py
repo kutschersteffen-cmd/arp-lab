@@ -140,3 +140,15 @@ def test_a_run_left_running_past_twice_its_budget_reads_as_failed_and_stale(api,
     old, young = api.get("/api/analyst/runs/arun_old").json(), api.get("/api/analyst/runs/arun_young").json()
     assert (old["status"], old["partial_reason"]) == ("failed", "stale")
     assert (young["status"], young["partial_reason"]) == ("running", None)
+
+
+def test_runs_list_filters_by_brief_and_every_run_carries_its_brief_id(api, pg, monkeypatch):
+    fake_steps(monkeypatch, [])
+    first, second = seed_brief(pg), seed_brief(pg)
+    mine = [api.post("/api/analyst/runs", json={"brief_id": first}).json()["run_id"] for _ in range(2)]
+    other = api.post("/api/analyst/runs", json={"brief_id": second}).json()["run_id"]
+    listed = api.get("/api/analyst/runs", params={"brief_id": first}).json()
+    assert [r["run_id"] for r in listed] == mine[::-1] and {r["brief_id"] for r in listed} == {first}  # newest first
+    assert {r["run_id"] for r in api.get("/api/analyst/runs").json()} == {*mine, other}
+    assert api.get(f"/api/analyst/runs/{other}").json()["brief_id"] == second
+    assert api.get("/api/analyst/runs", params={"brief_id": "brief_nope"}).json() == []

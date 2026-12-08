@@ -61,12 +61,21 @@ def get_run(run_id: str, settings: Settings = Depends(settings_dep)) -> dict:
     stored = _runs(settings).get(run_id)
     if stored is None:
         raise HTTPException(404, f"Unknown run: {run_id}")
-    return _as_stale_if_abandoned(stored)
+    return _view(stored)
 
 
-def _as_stale_if_abandoned(stored: dict) -> dict:
-    """A run still `running` after twice its time budget lost its process: shown as failed, not stored (a poller must stop)."""
+@router.get("")
+def list_runs(brief_id: str | None = None, settings: Settings = Depends(settings_dep)) -> list[dict]:
+    """The runs, newest first; `brief_id` keeps those of one brief."""
+    runs = [_view(payload) for _, payload in _runs(settings).list_items()]
+    return sorted((r for r in runs if brief_id in (None, r["brief_id"])), key=lambda r: r["started_at"], reverse=True)
+
+
+def _view(stored: dict) -> dict:
+    """The stored package plus `brief_id`; a run still `running` after twice its time budget lost its process, so it reads as
+    failed (not stored: a poller must stop)."""
+    run = {**stored, "brief_id": stored["brief"]["brief_id"]}
     age = (datetime.now(UTC) - datetime.fromisoformat(stored["started_at"])).total_seconds()
     if stored["status"] == "running" and age > 2 * stored["budget"]["time_budget_s"]:
-        return {**stored, "status": "failed", "partial_reason": "stale"}
-    return stored
+        run |= {"status": "failed", "partial_reason": "stale"}
+    return run
