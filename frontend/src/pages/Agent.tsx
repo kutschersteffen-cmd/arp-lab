@@ -5,6 +5,7 @@ import { AskCard } from "../components/AskCards";
 import { ExplorationCard } from "../components/ExplorationCard";
 import { MiniAppFrame } from "../components/MiniAppFrame";
 import { Orb } from "../components/Orb";
+import { AnalystStage, AnalystStream, useAnalyst, useAnalystThreads } from "../components/AnalystThread";
 import { EMPTY_DRAFT, PresentControls, PresentStage, PresentStream, usePresent, usePresentations, type PresentDraft } from "../components/PresentThread";
 import { RefinePicker, RefineStage, RefineStream, useRefine, useRefineThreads } from "../components/RefineThread";
 import { StepTabs } from "../components/StepTabs";
@@ -125,6 +126,10 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
   const present = usePresent(presentSel, () => loadInbox());
   const presentations = usePresentations();
   const [draft, setDraft] = useState<PresentDraft>(EMPTY_DRAFT);
+  // An analyst thread (spec analyst-agent-lab, D7): its brief and steps in the stream, its package in the stage; no composer.
+  const analystSel = selected?.kind === "analyst" ? selected.id : null;
+  const analyst = useAnalyst(analystSel);
+  const analystThreads = useAnalystThreads();
   const fixed = refine.doc !== null || presentSel !== null; // the composer talks to one document: no mode buttons
   const copy = refine.doc ? REFINE_COPY : presentSel ? PRESENT_TURN_COPY : COMPOSER_COPY[mode];
   // A Present thread that is gathering, building or failed has nothing to chat about: closed, but not sending.
@@ -192,14 +197,14 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
   useLayoutEffect(() => {
     setTab("board");
     if (briefFirst.current !== null && briefFirst.current !== planId) briefFirst.current = null;
-    const picker = refineSel === "";
+    const picker = refineSel === "" || analystSel !== null; // a list or a form, read from its top
     const top = picker || briefFirst.current !== null;
     atEnd.current = !top;
     follow.current = !top;
     setJump(false);
     const el = scroller.current;
     if (el && briefFirst.current === null) el.scrollTop = picker ? 0 : el.scrollHeight;
-  }, [planId, askId, explorationId, refineSel, presentSel]);
+  }, [planId, askId, explorationId, refineSel, presentSel, analystSel]);
   const briefFocus = useRef<string | null>(null); // the drafted plan whose brief has yet to take focus, once
   useEffect(() => {
     if (!shownPlan || shownPlan.id !== briefFocus.current) return;
@@ -417,7 +422,7 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
     loadList();
   }
 
-  const rows = threadRows(plans, askThreads, explorations, refineThreads.threads, presentations.rows);
+  const rows = threadRows(plans, askThreads, explorations, refineThreads.threads, presentations.rows, analystThreads);
   const isSelected = (r: ThreadRow) => r.kind === selected?.kind && r.id === selected.id;
   // `id` keeps the column's and the drawer's ids apart; `close` is set inside a drawer.
   const threads = (id: string, close?: () => void) => (
@@ -468,6 +473,8 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
   const closeButton = (close?: () => void) => close && <button type="button" className="link-button" onClick={close}>Close</button>;
   const stage = (id: string, close?: () => void) => refineSel !== null ? (
     <RefineStage refine={refine} canEdit={refineCtl.undo} idPrefix={id} head={closeButton(close)} />
+  ) : analystSel !== null ? (
+    <AnalystStage a={analyst} head={closeButton(close)} />
   ) : presentSel !== null ? (
     <PresentStage p={present} canEdit={canAsk} idPrefix={id} head={closeButton(close)} onFix={(t) => {
       setText(t);
@@ -537,7 +544,7 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
 
-      <div className={refineSel !== null || presentSel !== null ? "agent-shell agent-shell-refine" : "agent-shell"}>
+      <div className={refineSel !== null || presentSel !== null || analystSel !== null ? "agent-shell agent-shell-refine" : "agent-shell"}>
         <aside className="agent-side agent-threads" aria-labelledby="agent-threads-h">{threads("agent-threads")}</aside>
 
         <section className="agent-stream" aria-label="Stream">
@@ -545,6 +552,8 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
           <div ref={content}>
           {refineSel !== null ? (
             refine.doc ? <RefineStream refine={refine} emptyLine={refineCtl.emptyLine} /> : <RefinePicker />
+          ) : analystSel !== null ? (
+            <AnalystStream a={analyst} canRun={canAsk} />
           ) : presentSel !== null ? (
             <PresentStream p={present} canEdit={canAsk} />
           ) : shownExploration ? (
@@ -587,7 +596,7 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
               <button type="button" className="secondary" onClick={jumpToLatest}>Jump to latest</button>
             </div>
           )}
-          {(refineSel === null || (refine.doc && refineCtl.composer)) && (presentSel === null || canAsk) && (
+          {(refineSel === null || (refine.doc && refineCtl.composer)) && (presentSel === null || canAsk) && analystSel === null && (
           <form className="agent-composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
             {!fixed && (
             <div className="agent-modes" role="group" aria-label="Mode">
@@ -617,7 +626,7 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
         </section>
 
         {/* Below 900 px the stage lives in its drawer only, so the Board polls and draws once. */}
-        <aside className={refineSel !== null || presentSel !== null ? "agent-side agent-stage refine-stage" : "agent-side agent-stage"} aria-label="Stage">{!narrow && stage("agent-stage")}</aside>
+        <aside className={refineSel !== null || presentSel !== null || analystSel !== null ? "agent-side agent-stage refine-stage" : "agent-side agent-stage"} aria-label="Stage">{!narrow && stage("agent-stage")}</aside>
       </div>
       {drawer && (
         <DrawerDialog key={drawer} side={drawer === "threads" ? "left" : "right"} label={drawer === "threads" ? "Threads" : "Stage"} onClose={() => setDrawer(null)}>

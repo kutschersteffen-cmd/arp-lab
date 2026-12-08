@@ -127,6 +127,17 @@ describe("App routing with HashRouter / MemoryRouter", () => {
     expect(await screen.findByText("← All companies")).toBeTruthy();
   });
 
+  it("#/analyst is no page: it opens Start, and an analyst thread opens on the Agent screen (analyst-agent-lab AC-17, AC-24)", async () => {
+    renderEntry(["/analyst"]);
+    await waitFor(() => expect(document.title).toContain("Start"));
+    cleanup();
+
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    renderEntry(["/agent/analyst/brief_1"]);
+    await waitFor(() => expect(document.title).toContain("Runs"));
+    expect(await screen.findByRole("complementary", { name: "Stage" })).toBeTruthy();
+  });
+
   it("redirects retired routes and legacy aliases to their target screens", async () => {
     renderEntry(["/extraction"]);
     await waitFor(() => expect(document.title).toContain("Argus"));
