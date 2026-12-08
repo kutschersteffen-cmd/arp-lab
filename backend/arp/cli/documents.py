@@ -102,7 +102,8 @@ def documents_index(
 
 @documents_app.command("annual-index")
 def documents_annual_index(
-    universe: str = typer.Option("msci_world", "--universe", help="Universe whose companies get their latest annual report indexed."),
+    universe: str = typer.Option("msci_world", "--universe", help="Universe whose companies get their latest annual report indexed; with --universe-file, its label."),
+    universe_file: Path | None = typer.Option(None, "--universe-file", help="Companies from an index holdings .xlsx or a universe .csv/.json instead of a named universe."),
     as_of: str = typer.Option("", "--as-of", help="YYYY-MM-DD; default today. A report counts if published in the year and a half before."),
     fetch: bool = typer.Option(False, "--fetch/--no-fetch", help="First fetch missing reports from the document sources (SEC, ESEF, local files)."),
     limit: int | None = typer.Option(None, "--limit", help="Only the first N companies by name; for a trial run."),
@@ -119,8 +120,8 @@ def documents_annual_index(
     try:
         report = index_latest_annual_reports(
             get_settings(), _document_content_store(), universe, day,
-            registry=_registry() if fetch else None, limit=limit, progress=progress)
-    except UnknownUniverse as exc:
+            universe_file=universe_file, registry=_registry() if fetch else None, limit=limit, progress=progress)
+    except (UnknownUniverse, OSError, ValueError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(2) from exc
     typer.echo(report.summary())
@@ -130,7 +131,8 @@ def documents_annual_index(
 
 @documents_app.command("coverage")
 def documents_coverage(
-    universe: str = typer.Option(..., "--universe", help="Universe name, e.g. msci_world."),
+    universe: str = typer.Option(..., "--universe", help="Universe name, e.g. msci_world; with --universe-file, its label (em, other)."),
+    universe_file: Path | None = typer.Option(None, "--universe-file", help="Companies from an index holdings .xlsx or a universe .csv/.json instead of a named universe."),
     as_of: str = typer.Option("", "--as-of", help="YYYY-MM-DD; default today."),
     missing: Path | None = typer.Option(None, "--missing", help="Write name,isin,country of the companies not covered."),
 ) -> None:
@@ -142,10 +144,10 @@ def documents_coverage(
     day = _day(as_of)
     try:
         with transaction(require_dsn(get_settings())) as session:
-            found = coverage(session, universe, day)
+            found = coverage(session, universe, day, universe_file)
             if missing is not None:
                 write_missing(session, found.missing, missing)
-    except (UnknownUniverse, OSError) as exc:
+    except (UnknownUniverse, OSError, ValueError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(2) from exc
     typer.echo(f"{universe}: {found.indexed}/{found.total} companies with their latest annual report in the full-text index")
@@ -156,7 +158,7 @@ def _day(as_of: str) -> date:
         return date.fromisoformat(as_of) if as_of else date.today()
     except ValueError as exc:
         typer.echo(f"--as-of must be YYYY-MM-DD, got {as_of}", err=True)
-        raise typer.Exit(1) from exc
+        raise typer.Exit(2) from exc
 
 
 @documents_app.command("tree")

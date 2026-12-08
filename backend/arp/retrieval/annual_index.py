@@ -1,9 +1,14 @@
 """The full-text index of every universe company's latest annual report (analyst-agent-lab, slice G).
 
 A data job over the existing stored document index (`arp/retrieval/index.py`): for each company of a named universe
-(today `msci_world`, the ledger companies the STRATA import registered) it picks the latest annual report in the
+(`msci_world`: the ledger companies the STRATA import registered) it picks the latest annual report in the
 documents registry, cuts it into sections and chunks and stores them for full-text search. No vectors: the
 `fulltext` evidence profile ranks by Postgres full-text search alone. Safe to re-run; an indexed report is skipped.
+
+A universe is either a named one (`UNIVERSES`) or a file of companies (`universe_file`: an index holdings .xlsx such as
+`data/holdings/MSCI_EM.xlsx`, or a universe .csv/.json with name, isin, cik, country). File companies are registered in the
+ledger when it does not know them yet, because a registry document needs a company row. File order is kept, so
+`--limit` takes the heaviest holdings first.
 
 `fetch=True` first asks the configured document sources (SEC EDGAR, ESEF, local files) for companies that have no
 recent annual report registered. Companies no source can serve show up in `coverage(...).missing`.
@@ -16,20 +21,23 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
+from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from arp.config import Settings
 from arp.db import models as m
+from arp.db.companies import normalise_identifier, resolve_company
 from arp.db.company_universe import identifiers, recent_annual_filing
 from arp.db.postgres_models import DocumentChunkModel
 from arp.db.session import require_dsn, transaction
 from arp.db.strata_import import CLASSIFICATION_SOURCE
 from arp.retrieval.index import index_rows
 from arp.retrieval.sections import CHUNKER_VERSION
-from arp.schemas.common import CompanyRef, DocType
+from arp.schemas.common import CompanyRef, DocType, SourceDocument
 from arp.storage.document_store import DocumentContentStore
+from arp.universe import load_company_universe
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +85,33 @@ def universe_companies(session: Session, universe: str) -> list[m.Company]:
     return list(session.scalars(select(m.Company).where(m.Company.id.in_(listed)).order_by(m.Company.name, m.Company.id)))
 
 
+def read_universe_file(path: Path) -> list[CompanyRef]:
+    """The companies of an index holdings .xlsx (header row with Name, ISIN, Country) or a universe .csv/.json, in file order."""
+    if path.suffix.lower() != ".xlsx":
+        return load_company_universe(path)
+    import openpyxl
+
+    sheet = openpyxl.load_workbook(path, read_only=True).active
+    rows = sheet.iter_rows(values_only=True)
+    header = next((r for r in rows if r and "ISIN" in r and "Name" in r), None)
+    if header is None:
+        raise ValueError(f"{path.name}: no header row with Name and ISIN")
+    col = {name: i for i, name in enumerate(header)}
+    return [CompanyRef(company_id=str(r[col["ISIN"]]), name=str(r[col["Name"]]), isin=str(r[col["ISIN"]]),
+                       country=str(r[col["Country"]]) if "Country" in col and r[col["Country"]] else None)
+            for r in rows if r and r[col["ISIN"]]]
+
+
+def register_universe_file(session: Session, path: Path) -> list[m.Company]:
+    """The ledger companies of the file's rows, created where the ledger does not know them; file order."""
+    found = []
+    for ref in read_universe_file(path):
+        resolved = resolve_company(session, ref)
+        if resolved.company_id is not None:  # None: the row's identifiers name two different ledger companies
+            found.append(session.get(m.Company, resolved.company_id))
+    return found
+
+
 def latest_annual_reports(session: Session, companies: list[m.Company], as_of: date) -> dict:
     """company id -> the registry row of its latest annual report published within the window before `as_of`."""
     rows = session.scalars(
@@ -95,9 +130,9 @@ def _indexed_doc_ids(session: Session, rows: list[m.Document]) -> set[str]:
             DocumentChunkModel.chunker_version == CHUNKER_VERSION).distinct()))
 
 
-def coverage(session: Session, universe: str, as_of: date) -> Coverage:
+def coverage(session: Session, universe: str, as_of: date, universe_file: Path | None = None) -> Coverage:
     """How many of the universe's companies have their latest annual report in the full-text index."""
-    companies = universe_companies(session, universe)
+    companies = register_universe_file(session, universe_file) if universe_file else universe_companies(session, universe)
     latest = latest_annual_reports(session, companies, as_of)
     indexed = _indexed_doc_ids(session, list(latest.values()))
     done = {cid for cid, row in latest.items() if row.doc_id in indexed}
@@ -106,19 +141,20 @@ def coverage(session: Session, universe: str, as_of: date) -> Coverage:
 
 def index_latest_annual_reports(
     settings: Settings, store: DocumentContentStore, universe: str, as_of: date, *,
-    registry=None, limit: int | None = None, progress: Callable[[int, int], None] | None = None,
+    universe_file: Path | None = None, registry=None, limit: int | None = None,
+    progress: Callable[[int, int], None] | None = None,
 ) -> JobReport:
     """Indexes each universe company's latest annual report; with a `registry`, fetches the missing ones first.
     One company failing never stops the others: it is listed in `JobReport.failed`."""
     dsn, report = require_dsn(settings), JobReport()
     with transaction(dsn) as session:
-        companies = universe_companies(session, universe)[:limit]
+        companies = (register_universe_file(session, universe_file) if universe_file else universe_companies(session, universe))[:limit]
         latest = latest_annual_reports(session, companies, as_of)
         if registry is not None:
             refs = _company_refs(session, [c for c in companies if c.id not in latest])
         session.expunge_all()  # the rows are read after the session closes
     if registry is not None and refs:
-        report.failed += asyncio.run(_fetch(registry, [c for c in companies if c.id in refs], refs))
+        report.failed += asyncio.run(_fetch(dsn, registry, [c for c in companies if c.id in refs], refs))
         with transaction(dsn) as session:
             latest = latest_annual_reports(session, companies, as_of)
             session.expunge_all()
@@ -151,21 +187,58 @@ def _index_company(
     report.unreadable += counts.unreadable
 
 
-async def _fetch(registry, companies: list[m.Company], refs: dict) -> list[str]:
+async def _fetch(dsn: str, registry, companies: list[m.Company], refs: dict) -> list[str]:
     """Asks the sources for each company's annual report (they register what they fetch); returns the failures."""
-    sem = asyncio.Semaphore(FETCH_CONCURRENCY)
+    sem, failed = asyncio.Semaphore(FETCH_CONCURRENCY), []
 
     async def one(company: m.Company) -> None:
         async with sem:
-            await registry.fetch_each(refs[company.id], [DocType.ANNUAL_REPORT_10K])  # fetch_all would also build document trees
+            try:
+                docs, failed_sources = await registry.fetch_each(refs[company.id], [DocType.ANNUAL_REPORT_10K])  # fetch_all would also build document trees
+            except Exception as exc:  # noqa: BLE001 - a source failing for one company is that company's problem only
+                failed.append(f"{company.name}: fetch {exc!r:.200}")
+                return
+        if failed_sources:
+            failed.append(f"{company.name}: sources failed: {', '.join(failed_sources)}")
+        _stamp_published(dsn, docs)
 
-    results = await asyncio.gather(*(one(c) for c in companies), return_exceptions=True)
-    return [f"{c.name}: fetch {r!r:.200}" for c, r in zip(companies, results, strict=True) if isinstance(r, BaseException)]
+    await asyncio.gather(*(one(c) for c in companies))
+    return failed
+
+
+def _stamp_published(dsn: str, docs: list[SourceDocument]) -> None:
+    """EDGAR and ESEF register their documents without `published_at`, which the recency window reads: the filing
+    date (EDGAR) or the period end (ESEF) stands in for it."""
+    with transaction(dsn) as session:
+        for doc in docs:
+            try:
+                day = date.fromisoformat((doc.published_at or doc.fiscal_period or "")[:10])
+            except ValueError:
+                continue
+            session.execute(update(m.Document).where(m.Document.doc_id == doc.doc_id, m.Document.published_at.is_(None))
+                            .values(published_at=day))
 
 
 def _company_refs(session: Session, companies: list[m.Company]) -> dict:
+    """The sources' view of each company. `company_id` is its UNIVERSE id: that is the key `register_document` resolves
+    a document's company by, so a document lands on the ledger company, not on a new one named after the key."""
     ids = identifiers(session, [c.id for c in companies])
     return {c.id: CompanyRef(
-        company_id=str(c.id), entity_id=c.id, name=c.name, country=c.country, sector=c.sector,
+        company_id=_universe_key(session, c), entity_id=c.id, name=c.name, country=c.country, sector=c.sector,
         ticker=ids.get((c.id, "TICKER")) or None, cik=ids.get((c.id, "CIK")) or None,
         lei=ids.get((c.id, "LEI")) or None, isin=ids.get((c.id, "ISIN")) or None) for c in companies}
+
+
+def _universe_key(session: Session, company: m.Company) -> str:
+    """The company's UNIVERSE id; a company without one (a STRATA import registers ISIN, CIK and ticker only) gets its
+    own UUID recorded as that id, so every later fetch files its documents on it."""
+    scheme = str(m.IdScheme.UNIVERSE)
+    current = select(m.CompanyIdentifier.value).where(
+        m.CompanyIdentifier.company_id == company.id, m.CompanyIdentifier.scheme == scheme, m.CompanyIdentifier.valid_to.is_(None))
+    found = session.scalar(current.order_by(m.CompanyIdentifier.value).limit(1))
+    if found is not None:
+        return found
+    key = normalise_identifier(scheme, str(company.id))
+    session.add(m.CompanyIdentifier(company_id=company.id, scheme=scheme, value=key))
+    session.flush()
+    return key
