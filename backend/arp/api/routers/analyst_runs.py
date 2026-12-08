@@ -3,6 +3,8 @@ background task of this process; its package is saved after every step, so a pol
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
@@ -59,4 +61,12 @@ def get_run(run_id: str, settings: Settings = Depends(settings_dep)) -> dict:
     stored = _runs(settings).get(run_id)
     if stored is None:
         raise HTTPException(404, f"Unknown run: {run_id}")
+    return _as_stale_if_abandoned(stored)
+
+
+def _as_stale_if_abandoned(stored: dict) -> dict:
+    """A run still `running` after twice its time budget lost its process: shown as failed, not stored (a poller must stop)."""
+    age = (datetime.now(UTC) - datetime.fromisoformat(stored["started_at"])).total_seconds()
+    if stored["status"] == "running" and age > 2 * stored["budget"]["time_budget_s"]:
+        return {**stored, "status": "failed", "partial_reason": "stale"}
     return stored

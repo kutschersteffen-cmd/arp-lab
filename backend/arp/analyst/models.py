@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from arp.schemas.common import new_id
+from arp.schemas.common import new_id, now_iso
 
 
 class ThemeStatus(StrEnum):
@@ -108,6 +108,7 @@ class AnalystPackage(BaseModel):
     run_id: str
     brief: AnalystBrief
     budget: RunBudget = Field(default_factory=RunBudget)
+    started_at: str = Field(default_factory=now_iso)
     universe: list[UniverseMember] = Field(default_factory=list)
     rating: Rating | None = None
     claims: list[Claim] = Field(default_factory=list)

@@ -1,12 +1,13 @@
 """Analyst runs API, slice C (spec analyst-agent-lab AC-9..12): start, poll, and the universe step on a stored theme run."""
 
 import asyncio
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
 from arp.analyst import steps as analyst_steps
-from arp.analyst.models import AnalystBrief, AnalystPackage, BriefTheme, ThemeStatus
+from arp.analyst.models import AnalystBrief, AnalystPackage, BriefTheme, RunBudget, ThemeStatus
 from arp.analyst.run import STEP_NAMES
 from arp.api.auth import authorize
 from arp.api.deps import get_llm_client
@@ -127,3 +128,15 @@ def test_fill_gaps_adds_one_page_for_members_without_evidence(monkeypatch):
     asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, None))
     assert [(e.doc_id, e.page, len(e.quote)) for e in pkg.universe[0].evidence] == [("d9", 7, 300)]
     assert pkg.open_points == ["Kein Seitenbeleg für Two", "Kein Seitenbeleg für Three"]
+
+
+def test_a_run_left_running_past_twice_its_budget_reads_as_failed_and_stale(api, pg):
+    brief = AnalystBrief(question="q", language="de", theme=BriefTheme(), confirmed=True)
+    runs = JsonDocumentRepo(pg, "analyst_runs")
+    for run_id, minutes_ago in (("arun_old", 21), ("arun_young", 19)):
+        started = (datetime.now(UTC) - timedelta(minutes=minutes_ago)).isoformat()
+        pkg = AnalystPackage(run_id=run_id, brief=brief, status="running", budget=RunBudget(time_budget_s=600), started_at=started)
+        runs.put(run_id, pkg.model_dump(mode="json"))
+    old, young = api.get("/api/analyst/runs/arun_old").json(), api.get("/api/analyst/runs/arun_young").json()
+    assert (old["status"], old["partial_reason"]) == ("failed", "stale")
+    assert (young["status"], young["partial_reason"]) == ("running", None)
