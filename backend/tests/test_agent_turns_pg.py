@@ -13,7 +13,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from arp.agent.explorations import ExplorationStore
-from arp.agent.router import TurnRouting, TurnStore
+from arp.agent.router import TurnRouting, TurnStore, system_prompt
+from arp.agent.skills import skills
+from arp.analyst.brief import BriefStore
 from arp.api.auth import Principal, authorize, current_user
 from arp.api.deps import get_llm_client, settings_dep
 from arp.api.main import app as main_app
@@ -26,6 +28,7 @@ from arp.platform.agent import catalog as cat
 from arp.platform.semantic import query_engine as qe
 from tests.plan_fixtures import planned, ref, step, universe
 from tests.test_agent_explorations_pg import sandbox_service, standins  # noqa: F401  (fixtures)
+from tests.test_analyst_brief_pg import QUESTION, _seed_catalog
 
 FACTS = {"field_ids": ["scope1_emissions"]}
 
@@ -404,3 +407,36 @@ def test_company_ids_the_model_wrote_are_not_translated(client, llm, pg):  # AC-
     llm.routings = [routing(capability="query_facts", args={**FACTS, "company_ids": ["RWE"]})]
     turn = ask(client, context={"workspace": "argus", "company_id": "RWE"}).json()
     assert turn["status"] == "failed" and "Pass a canonical company UUID or typed ID" in turn["error"]
+
+
+# --- The analyst route (spec analyst-agent-lab D7, rows AC-23 and AC-24) -------------------------------------------------
+
+ANALYST_LINE = "analyst: build, screen or rate a universe of companies for a theme"
+
+
+def test_an_analyst_turn_stores_an_unconfirmed_brief_and_returns_its_id(client, llm, pg):  # AC-23
+    _seed_catalog("Grid-scale battery storage")
+    llm.routings = [routing("analyst")]
+    turn = ask(client, QUESTION).json()
+    assert (turn["route"], turn["status"], turn["error"], turn["capability"]) == ("analyst", "done", None, None)
+    brief = BriefStore(pg).get(turn["brief_id"])
+    assert brief is not None and brief.confirmed is False and brief.question == QUESTION
+    assert brief.theme.name == "Grid-scale battery storage"
+    assert client.get(f"/api/agent/turns/{turn['turn_id']}").json()["brief_id"] == turn["brief_id"]
+
+
+def test_other_routes_carry_no_brief_id(client, llm):  # AC-24
+    llm.routings = [routing("code")]
+    assert ask(client).json()["brief_id"] is None
+
+
+def test_the_analyst_route_is_offered_without_a_skill_or_when_the_skill_lists_it(client, llm):
+    assert ANALYST_LINE in system_prompt(False)
+    assert ANALYST_LINE in system_prompt(True) and "Routes: read, code, documents, plan" in system_prompt(False).splitlines()
+    assert ANALYST_LINE not in system_prompt(False, skill=next(s for s in skills() if s.id == "engagement-dossier"))  # lists read and documents only
+
+
+def test_a_skill_that_does_not_list_analyst_refuses_the_route(client, llm):
+    llm.routings = [routing("analyst")]
+    turn = ask(client, skill="engagement-dossier").json()
+    assert (turn["status"], turn["error"], turn["brief_id"]) == ("failed", "route analyst is not allowed by skill engagement-dossier", None)
