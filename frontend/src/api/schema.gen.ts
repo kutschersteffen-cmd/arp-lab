@@ -380,6 +380,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/analyst/briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Brief */
+        post: operations["create_brief_api_analyst_briefs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analyst/briefs/{brief_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Brief */
+        get: operations["get_brief_api_analyst_briefs__brief_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analyst/briefs/{brief_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Brief */
+        post: operations["confirm_brief_api_analyst_briefs__brief_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/argus/flows": {
         parameters: {
             query?: never;
@@ -9687,6 +9738,32 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** AnalystBrief */
+        AnalystBrief: {
+            /**
+             * Base Universe
+             * @default msci_world
+             */
+            base_universe: string;
+            /** Brief Id */
+            brief_id?: string;
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+            /** Exclude */
+            exclude?: string[];
+            /** Include */
+            include?: string[];
+            /** Language */
+            language: string;
+            /** Question */
+            question: string;
+            /** Rating Questions */
+            rating_questions?: string[];
+            theme: components["schemas"]["BriefTheme"];
+        };
         /**
          * AnalyticSpec
          * @description A saved, reusable analytic: filter -> group-by -> aggregation mode.
@@ -10929,6 +11006,11 @@ export interface components {
             /** Rnd Pct Change */
             rnd_pct_change?: number | null;
         };
+        /** BriefIn */
+        BriefIn: {
+            /** Question */
+            question: string;
+        };
         /**
          * BriefQuoteEvidence
          * @description A `quote` or `counter` item of a context brief's evidence pool.
@@ -10973,6 +11055,22 @@ export interface components {
             evidence_ids?: string[];
             /** Text */
             text: string;
+        };
+        /**
+         * BriefTheme
+         * @description The catalog theme a question resolved to. `missing` means no catalog candidate matched.
+         */
+        BriefTheme: {
+            /** Catalog Id */
+            catalog_id?: string | null;
+            /** Name */
+            name?: string | null;
+            /** @default missing */
+            status: components["schemas"]["ThemeStatus"];
+            /** Taxonomy Id */
+            taxonomy_id?: string | null;
+            /** Taxonomy Version */
+            taxonomy_version?: number | null;
         };
         /** BulkAcceptRequest */
         BulkAcceptRequest: {
@@ -12137,6 +12235,18 @@ export interface components {
          * @enum {string}
          */
         Confidence: "high" | "medium" | "low";
+        /**
+         * ConfirmIn
+         * @description Only the fields sent change; `confirmed` becomes true either way.
+         */
+        ConfirmIn: {
+            /** Exclude */
+            exclude?: string[] | null;
+            /** Include */
+            include?: string[] | null;
+            /** Rating Questions */
+            rating_questions?: string[] | null;
+        };
         /** Confirmed */
         Confirmed: {
             /** Confirmed */
@@ -20326,6 +20436,11 @@ export interface components {
             /** Run Id */
             run_id: string;
         };
+        /**
+         * ThemeStatus
+         * @enum {string}
+         */
+        ThemeStatus: "ratified" | "draft" | "missing";
         /** Threshold */
         Threshold: {
             /** Citations */
@@ -22554,6 +22669,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentOut"][];
+                };
+            };
+        };
+    };
+    create_brief_api_analyst_briefs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalystBrief"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_brief_api_analyst_briefs__brief_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalystBrief"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_brief_api_analyst_briefs__brief_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalystBrief"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
