@@ -1,6 +1,6 @@
 # M3: test corpus 2015-2023, registered test terms, counted test run
 
-Status: Draft
+Status: Approved (owner, card 2026-12-08 22:14 UTC)
 Plan: "Themen-Frühwarnung vor dem Markt" (https://claude.ai/artifact/KXxYT9CagXMYzcJ9TbW1kf), milestones M1b and M3, gate G3.
 Builds on: `specs/m1-corpus-replay.md`, `specs/m2-tuning.md`, `specs/m2b-growth.md`, `m0_ground_truth/themes.csv`.
 Folder: `lab/early-warning/m3_test/`. Lab process: short spec, build, own eval; no holdouts.
