@@ -26,9 +26,9 @@ from arp.db.models import AppDocument
 from arp.orchestration.plan_store import PlanStore
 from arp.platform.agent import catalog as cat
 from arp.platform.semantic import query_engine as qe
+from tests.analyst_fixtures import QUESTION, seed_catalog
 from tests.plan_fixtures import planned, ref, step, universe
 from tests.test_agent_explorations_pg import sandbox_service, standins  # noqa: F401  (fixtures)
-from tests.test_analyst_brief_pg import QUESTION, _seed_catalog
 
 FACTS = {"field_ids": ["scope1_emissions"]}
 
@@ -194,8 +194,8 @@ def test_the_edit_route_is_offered_only_with_a_document(client, llm):
     ask(client)
     ask(client, context={"workspace": "home", "document": {"kind": "deck", "id": "d"}})
     first, second = (system.splitlines() for system, _ in llm.calls)
-    assert "Routes: read, code, documents, plan" in first and "Routes: read, code, documents, plan, edit" not in first
-    assert "Routes: read, code, documents, plan, edit" in second
+    assert "Routes: read, code, documents, plan, analyst" in first and "Routes: read, code, documents, plan, analyst, edit" not in first
+    assert "Routes: read, code, documents, plan, analyst, edit" in second
 
 
 def test_the_prompt_lists_read_capabilities_and_the_context(client, llm):
@@ -415,24 +415,25 @@ ANALYST_LINE = "analyst: build, screen or rate a universe of companies for a the
 
 
 def test_an_analyst_turn_stores_an_unconfirmed_brief_and_returns_its_id(client, llm, pg):  # AC-23
-    _seed_catalog("Grid-scale battery storage")
-    llm.routings = [routing("analyst")]
-    turn = ask(client, QUESTION).json()
+    seed_catalog("Grid-scale battery storage")
+    llm.routings = [routing("analyst", standalone=QUESTION)]
+    turn = ask(client, "q").json()
     assert (turn["route"], turn["status"], turn["error"], turn["capability"]) == ("analyst", "done", None, None)
     brief = BriefStore(pg).get(turn["brief_id"])
-    assert brief is not None and brief.confirmed is False and brief.question == QUESTION
+    assert brief is not None and brief.confirmed is False and brief.question == QUESTION  # the router's standalone question
     assert brief.theme.name == "Grid-scale battery storage"
     assert client.get(f"/api/agent/turns/{turn['turn_id']}").json()["brief_id"] == turn["brief_id"]
 
 
-def test_other_routes_carry_no_brief_id(client, llm):  # AC-24
+def test_other_routes_carry_no_brief_id(client, llm):  # AC-24, the backend half: the other routes behave as before
     llm.routings = [routing("code")]
     assert ask(client).json()["brief_id"] is None
 
 
 def test_the_analyst_route_is_offered_without_a_skill_or_when_the_skill_lists_it(client, llm):
     assert ANALYST_LINE in system_prompt(False)
-    assert ANALYST_LINE in system_prompt(True) and "Routes: read, code, documents, plan" in system_prompt(False).splitlines()
+    assert ANALYST_LINE in system_prompt(True) and "Routes: read, code, documents, plan, analyst" in system_prompt(False).splitlines()
+    assert "a universe" not in system_prompt(False).split("plan: ")[1].splitlines()[0]  # the plan line no longer draws it away
     assert ANALYST_LINE not in system_prompt(False, skill=next(s for s in skills() if s.id == "engagement-dossier"))  # lists read and documents only
 
 

@@ -9748,7 +9748,7 @@ export interface components {
         AnalystBrief: {
             /**
              * Base Universe
-             * @default msci_world
+             * @default global
              */
             base_universe: string;
             /** Brief Id */

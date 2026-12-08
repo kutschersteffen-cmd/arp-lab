@@ -1679,7 +1679,7 @@
    "AnalystBrief": {
     "properties": {
      "base_universe": {
-      "default": "msci_world",
+      "default": "global",
       "title": "Base Universe",
       "type": "string"
      },
