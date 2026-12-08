@@ -1,0 +1,143 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from arp.config import Settings
+from arp.discovery.site_finder import WebSearchClient
+from arp.ingestion.registry import DocumentSourceRegistry
+from arp.platform.cost_tracker import combine_usage
+from arp.platform.llm.base import LLMClient, LLMUsage
+from arp.research.indirect_exposure.leontief import LeontiefModel
+from arp.research.rd_exposure.news_scoring import score_news_mentions
+from arp.research.revenue_exposure.resolver import extract_schema_fields, is_sector_relevant
+from arp.research.taxonomy_schema import field_id_for
+from arp.schemas.common import CompanyRef, SourceDocument
+from arp.schemas.datapoints import DataPointSchema
+from arp.schemas.rd_exposure import RDExposureResult
+from arp.schemas.revenue_exposure import MetricExposure
+from arp.schemas.thematic import ActivityDefinition, LifecycleStage
+
+_PRE_REVENUE_STAGES = {LifecycleStage.IDEATION, LifecycleStage.INNOVATION}
+_MAX_NEWS_RESULTS = 8
+
+
+async def resolve_rd_intensity(
+    company: CompanyRef,
+    activity: ActivityDefinition,
+    *,
+    schema: DataPointSchema,
+    documents: list[SourceDocument],
+    registry: DocumentSourceRegistry,
+    llm: LLMClient,
+    settings: Settings,
+) -> tuple[MetricExposure, LLMUsage]:
+    """Extracts this activity's R&D intensity field of the run's released
+    taxonomy schema from the same disclosures already gathered for
+    evidence-gathering -- the same Extractor -> Verifier -> grounding engine
+    revenue_exposure/resolver.py::extract_schema_fields uses, in its own
+    call so the tier works without a catalogue.
+
+    Companies rarely break out R&D spend per thematic activity, so the
+    field's instructions accept a company-wide R&D-as-%-of-revenue figure
+    when it's accompanied by explicit commentary tying R&D effort to this
+    specific activity (see research/taxonomy_schema.py).
+    """
+    field_id = field_id_for(schema, activity.activity_id, "rd")
+    extracted, usage = await extract_schema_fields(
+        company, schema, [field_id], documents=documents, registry=registry, llm=llm, settings=settings
+    )
+    return extracted[field_id], usage
+
+
+async def resolve_news_mentions(
+    company: CompanyRef,
+    activity: ActivityDefinition,
+    *,
+    search_client: WebSearchClient | None,
+    llm: LLMClient,
+) -> tuple[MetricExposure, LLMUsage]:
+    """Web-search-based recency/momentum signal -- unresolved (not zero)
+    when no search client is configured, since absence of a search
+    capability isn't evidence of absence of momentum. A failed search
+    (network error, rate limit) degrades to unresolved the same way,
+    rather than failing the whole company x activity match.
+    """
+    if search_client is None:
+        return MetricExposure(source="unresolved", notes="No search client configured."), LLMUsage()
+
+    query = f"{company.name} {activity.name}"
+    try:
+        results = await search_client.search(query, max_results=_MAX_NEWS_RESULTS)
+    except Exception:  # noqa: BLE001 -- a flaky search shouldn't fail the whole run
+        return MetricExposure(source="unresolved", notes="Search failed."), LLMUsage()
+
+    if not results:
+        return MetricExposure(value_pct=0.0, source="news", notes="No search results found."), LLMUsage()
+
+    score, relevant_results, usage = await score_news_mentions(company.name, activity, results, llm)
+    notes = f"{len(relevant_results)}/{len(results)} search result(s) judged relevant."
+    if relevant_results:
+        notes += " " + "; ".join(r.url for r in relevant_results[:3])
+    return MetricExposure(value_pct=score, source="news", confidence=0.5, notes=notes), usage
+
+
+@dataclass
+class RDResolverContext:
+    """Bundles the run-scoped inputs Method C needs -- None means the
+    tier is off (the default)."""
+
+    registry: DocumentSourceRegistry
+    settings: Settings
+    schema: DataPointSchema
+    """The run's released taxonomy schema: rd_intensity extracts its `rd` field."""
+    isic_model: LeontiefModel | None = None
+    """Used to resolve a company's sector for the sector-relevance gate
+    on rd_intensity extraction, independent of whether the indirect-
+    exposure tier itself is enabled -- see RevenueResolverContext.isic_model
+    for the identical precedent."""
+    search_client: WebSearchClient | None = None
+    """None disables just the news_mentions sub-signal, not the whole
+    tier -- rd_intensity still runs for pre-revenue/emerging activities."""
+    extract_enabled: bool = True
+    """False: rd_intensity stays unresolved; a run's field-request budget asks for it later."""
+
+
+async def resolve_company_activity_rd_exposure(
+    company: CompanyRef,
+    activity: ActivityDefinition,
+    company_sectors: set[str],
+    *,
+    documents: list[SourceDocument],
+    ctx: RDResolverContext,
+    llm: LLMClient,
+) -> tuple[RDExposureResult | None, LLMUsage]:
+    """Method C: R&D-spend-intensity + news-mention scoring for pre-revenue/
+    emerging-stage activities.
+
+    Returns (None, zero usage) entirely unless activity.lifecycle_stage is
+    ideation or innovation -- this tier exists specifically because
+    Method B's revenue-percentage scoring doesn't work for an activity
+    with no meaningful revenue yet; running it for a commercialization/
+    mature activity would just add cost for a signal that activity
+    doesn't need.
+    """
+    if activity.lifecycle_stage not in _PRE_REVENUE_STAGES:
+        return None, LLMUsage()
+
+    relevant = is_sector_relevant(company_sectors, activity.core_sectors)
+    usages: list[LLMUsage] = []
+
+    rd_intensity = MetricExposure(source="unresolved")
+    if relevant and ctx.extract_enabled:
+        rd_intensity, usage = await resolve_rd_intensity(
+            company, activity, schema=ctx.schema, documents=documents, registry=ctx.registry, llm=llm, settings=ctx.settings
+        )
+        usages.append(usage)
+
+    news_mentions, usage = await resolve_news_mentions(company, activity, search_client=ctx.search_client, llm=llm)
+    usages.append(usage)
+
+    result = RDExposureResult(
+        activity_id=activity.activity_id, rd_intensity=rd_intensity, news_mentions=news_mentions, sector_relevant=relevant
+    )
+    return result, combine_usage(*usages)

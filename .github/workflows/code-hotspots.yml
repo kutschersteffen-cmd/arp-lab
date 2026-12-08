@@ -1,0 +1,40 @@
+name: Code hotspots
+
+# Once a month (and by hand) finds the five hardest-to-read functions in backend/arp and keeps one issue
+# per hotspot (label code-hotspot). Report only: it never runs on a PR, is not a required check and fails
+# nothing; a broken step is allowed to fail without anyone being blocked. The rules the issues point to
+# are in docs/CODE_STYLE.md.
+on:
+  schedule:
+    - cron: "41 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write  # to open, update and close the hotspot issues
+
+concurrency:
+  group: code-hotspots
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Report the five worst functions
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Self-test the scanner
+        run: python3 .github/scripts/hotspot_report.py --selftest
+
+      - name: Measure and update the issues
+        shell: bash  # with pipefail, so a failing gh call is not hidden by tee
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/hotspot_report.py --sync | tee -a "$GITHUB_STEP_SUMMARY"

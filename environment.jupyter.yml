@@ -1,0 +1,19 @@
+# Conda environment for ARP in a corporate Jupyter workspace (scripts/launch_jupyter.sh, docs/INSTALLATION.md
+# "Corporate Jupyter (Vertex)"). Everything here comes from conda-forge, through your Artifactory's conda-forge remote:
+#
+#   conda env create -f environment.jupyter.yml
+#   conda activate arp-jupyter
+#   pip install -e "backend[all,postgres,models]"
+#
+# postgresql + pgvector: the database `launch_jupyter.sh up` runs itself with ARP_LAUNCH_POSTGRES=conda.
+# nodejs 22: the exploration sandbox (sandbox/). Only for workspaces that use conda; pip alone works too (docs/INSTALLATION.md).
+# Python 3.14 is the workspace default. With python=3.12 instead, pgserver (pip) is a fallback for postgresql here.
+name: arp-jupyter
+channels:
+  - conda-forge
+dependencies:
+  - python=3.14
+  - pip
+  - nodejs=22
+  - postgresql=16
+  - pgvector

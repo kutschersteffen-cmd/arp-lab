@@ -1,0 +1,110 @@
+/* The app shell in the Linear look (spec app-layout-linear, slice 1): one sidebar and the page.
+   Colours come from the --arp-* palette only: Marine in dark, Schneeweiß in light. */
+/* --pad-x and --pad-y are the page gutter; the shared page head (.wk-head) reaches over it. */
+.app-shell-linear { --pad-x: var(--s-8); --pad-y: var(--s-12); display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+.app-shell-linear .app-main { width: 100%; max-width: none; margin: 0; padding: var(--pad-y) var(--pad-x) 80px; }
+
+.app-sidebar { --row-h: 30px; position: sticky; top: 0; z-index: 40; display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding: 14px 12px 12px; overflow-y: auto; background: var(--arp-rail); border-right: 1px solid var(--arp-line); color: var(--arp-ink2); font-size: 14px; scrollbar-width: thin; scrollbar-color: var(--arp-segEdge) transparent; }
+.app-phonebar, .app-scrim { display: none; }
+
+.app-sidebar-indicator { position: absolute; left: 8px; right: 8px; z-index: 0; height: var(--row-h); border-radius: 5px; background: var(--arp-sel); pointer-events: none; transition: top 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.app-head { display: flex; align-items: center; justify-content: space-between; height: 40px; margin-bottom: 14px; padding: 0 0 14px 4px; box-sizing: content-box; border-bottom: 1px solid var(--arp-line); }
+.app-brand { display: block; overflow: hidden; color: var(--arp-ink); }
+.app-brand svg { display: block; height: 24px; width: auto; }
+.app-search { display: inline-flex; align-items: center; margin: 0; padding: 3px 8px; border: 1px solid var(--arp-ghostEdge); border-radius: 5px; background: var(--arp-ghost); color: var(--arp-ink3); font: 12px var(--font-mono); cursor: pointer; }
+.app-search svg { display: none; }
+
+.app-row { position: relative; }
+.app-row a { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; height: var(--row-h); padding: 0 10px; border-radius: 5px; color: var(--arp-ink2); text-decoration: none; }
+.app-row a:hover { background: var(--arp-hover); }
+.app-row a[aria-current="page"] { background: none; color: var(--arp-ink); font-weight: 500; }
+.app-row a svg { flex: none; }
+.app-row a[aria-current="page"] svg { animation: app-pop 180ms ease-out; }
+@keyframes app-pop { 50% { transform: scale(1.12); } }
+.app-row-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-count { margin-left: auto; font: 13px var(--font-mono); font-variant-numeric: tabular-nums; }
+.app-count-amber { color: var(--arp-amber); }
+.app-count-ink { color: var(--arp-ink3); }
+.app-tip { display: none; }
+
+.app-group { margin-top: 18px; }
+.app-gt { margin: 0 0 4px; padding: 0 10px; color: var(--arp-ink3); font: 11px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+
+.app-foot { margin-top: auto; padding-top: 12px; }
+.app-run { display: block; padding: 10px 8px 6px; border-top: 1px solid var(--arp-line); color: var(--arp-ink2); text-decoration: none; }
+.app-run-line { display: flex; justify-content: space-between; gap: 8px; font: 12px var(--font-mono); }
+.app-run-line > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-run-line > span:last-child { flex: none; white-space: nowrap; }
+.app-run-line > span:first-child::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 9px; background: var(--arp-run); }
+.app-run-line > span:last-child { color: var(--arp-run); }
+.app-run-bar { display: block; height: 3px; margin-top: 8px; background: var(--arp-line); }
+.app-run-bar i { display: block; height: 100%; background: var(--arp-run); }
+.app-account { display: grid; gap: 8px; padding: 8px 8px 0; font-size: 12px; }
+.app-account .reviewer-field { color: var(--arp-ink3); }
+.app-theme { display: grid; place-items: center; justify-self: start; width: 32px; height: 32px; margin: 0; padding: 0; border: 1px solid var(--arp-ghostEdge); border-radius: 5px; background: var(--arp-ghost); color: var(--arp-ink2); cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar-indicator { transition: none; }
+  .app-row a[aria-current="page"] svg { animation: none; }
+}
+
+/* 641 to 1279 px: icons only. A name shows as a tooltip, a count as a dot. */
+@media (min-width: 641px) and (max-width: 1279px) {
+  .app-shell-linear { grid-template-columns: 64px minmax(0, 1fr); }
+  .app-sidebar { padding-inline: 8px; }
+  .app-head { flex-direction: column; justify-content: center; gap: 10px; height: auto; padding: 0 0 12px; }
+  .app-brand { width: 24px; }
+  .app-search kbd { display: none; }
+  .app-search svg { display: block; }
+  .app-row a { justify-content: center; padding: 0; }
+  .app-row-label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .app-count { position: absolute; top: 6px; left: calc(50% + 4px); width: 6px; height: 6px; margin: 0; border-radius: 50%; background: currentColor; font-size: 0; }
+  .app-gt { height: 1px; margin: 10px 8px; padding: 0; background: var(--arp-line); font-size: 0; }
+  /* Fixed with no offsets stays where it would have flowed, so the sidebar's own scrolling cannot clip it. */
+  .app-row:hover .app-tip, .app-row:focus-within .app-tip { position: fixed; left: 72px; z-index: 80; display: block; height: 30px; margin-top: calc(-1 * var(--row-h)); padding: 0 10px; border-radius: 5px; background: var(--arp-ink); color: var(--arp-ground); font-size: 13px; line-height: 30px; white-space: nowrap; pointer-events: none; }
+  .app-run { padding-inline: 0; }
+  .app-run-line { display: none; }
+  .app-account .reviewer-field { display: none; }
+  .app-account { padding-inline: 0; }
+  .app-theme { justify-self: center; }
+}
+
+/* 640 px and less: a bar with a menu button, the sidebar as a drawer over a scrim. */
+@media (max-width: 640px) {
+  :root { --topbar-h: 52px; }
+  .app-shell-linear { --pad-x: var(--s-4); --pad-y: var(--s-8); grid-template-columns: minmax(0, 1fr); }
+  .app-shell-linear .app-main { padding-bottom: 64px; }
+  .app-phonebar { position: sticky; top: 0; z-index: 45; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px; background: var(--arp-rail); border-bottom: 1px solid var(--arp-line); color: var(--arp-ink); font-size: 14px; }
+  .app-phonebar-menu { display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--arp-ink); cursor: pointer; }
+  .app-phonebar-where > span { color: var(--arp-ink2); }
+  .app-sidebar { --row-h: 44px; display: none; position: fixed; top: 0; bottom: 0; left: 0; z-index: 70; width: 240px; }
+  .app-sidebar-open { display: flex; }
+  .app-scrim { position: fixed; inset: 0; z-index: 60; display: block; background: var(--arp-scrim); }
+}
+.app-search:hover:not(:disabled), .app-theme:hover:not(:disabled), .app-phonebar-menu:hover:not(:disabled) { background: var(--arp-hover); color: var(--arp-ink); }
+
+/* Page head shared by the Argus and workspace pages. It spans the page, over the page's own padding. */
+.wk-head { margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x)) 0; padding: 0 40px 16px; }
+.wk-head-crumb { display: flex; align-items: center; gap: 10px; height: 48px; margin: 0 0 36px; border-bottom: 1px solid var(--arp-line); color: var(--arp-ink); font-size: 16px; }
+.wk-head-crumb span { color: var(--arp-ink3); }
+.wk-head-pill { display: inline-flex; align-items: center; gap: 8px; height: 26px; margin: 0 0 20px; padding: 0 10px; border: 1px solid var(--arp-ghostEdge); border-radius: 999px; color: var(--arp-ink2); font-size: 13px; line-height: 1; }
+.wk-head-pill i { flex: none; width: 7px; height: 7px; background: var(--arp-run); }
+.wk-head-main { display: flex; align-items: center; gap: 36px; }
+.wk-head-drawing { flex: none; width: 150px; height: 117px; }
+.wk-head-drawing .ws-drawing { width: 100%; height: 100%; } /* the svg is 190 x 148 by default and overflowed the box */
+.wk-head h1 { margin: 0; color: var(--arp-ink); font: 600 40px/1 var(--font-mono); letter-spacing: -0.02em; }
+.wk-head-purpose { margin: 12px 0 0; color: var(--arp-ink2); font-size: 18px; line-height: 1.4; }
+.wk-head-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+/* The decision panel: one review item decided in place. */
+.decision { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--arp-cardEdge); border-radius: 10px; background: var(--arp-card); box-shadow: var(--arp-shadow); color: var(--arp-ink); }
+.decision-title { margin: 0; font-weight: 500; }
+.decision-value { margin: 0; font: 24px var(--font-mono); }
+.decision-reason { margin: 0; color: var(--arp-ink2); }
+.decision-quote { margin: 0; color: var(--arp-ink2); font-style: italic; }
+.decision-quote cite { display: block; margin-top: 4px; color: var(--arp-ink3); font: 12px var(--font-mono); font-style: normal; }
+.decision-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.decision-actions a { margin-left: auto; color: var(--arp-ink2); }
+.decision-error { margin: 0; color: var(--arp-red); }
+.decision-note { min-height: 1em; margin: 0; color: var(--arp-ink2); font-size: 13px; }

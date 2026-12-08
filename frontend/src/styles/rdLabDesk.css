@@ -1,0 +1,144 @@
+/* Research Desk in the Linear look: stage grid (chats left, ask card and answer right), cards on --arp-ground,
+   10px cards and 6px controls. Colours only through the --arp-* tokens. Scope: .desk-page. */
+
+/* Stage grid */
+.desk-page .desk-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 0; }
+@media (min-width: 1081px) { .desk-page .desk-shell { grid-template-columns: 232px minmax(0, 1fr); } }
+.desk-page .desk-content { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.desk-page .desk-content > * { margin-top: 0; margin-bottom: 0; }
+.desk-page .desk-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.desk-page .desk-main > * { margin-top: 0; margin-bottom: 0; }
+.desk-page .desk-layout { gap: 16px; }
+@media (min-width: 1081px) { .desk-page .desk-layout-panel { grid-template-columns: minmax(0, 1fr) 320px; } }
+
+/* Captions: the small grey label, same as a table head */
+.desk-page :is(.desk-cap, .desk-earlier h2, .desk-chats h2, .desk-kind) { font-family: var(--font-display); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--arp-ink3); }
+.desk-page .muted { color: var(--arp-ink3); }
+
+/* Chats: a narrow column with its own scroll */
+.desk-page .desk-chats { padding: 12px; background: var(--arp-ground); border: 1px solid var(--arp-cardEdge); border-radius: 10px; box-shadow: var(--arp-shadow); }
+@media (min-width: 1081px) { .desk-page .desk-chats { position: sticky; top: 16px; max-height: max(360px, calc(100vh - 220px)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--arp-segEdge) transparent; } }
+.desk-page .desk-chats h2 { margin: 0 0 8px; padding: 0 4px; }
+.desk-page .desk-chats .desk-new-chat { display: flex; align-items: center; justify-content: center; min-height: 32px; margin: 0 0 8px; border: 1px solid var(--arp-ghostEdge); border-radius: 6px; color: var(--arp-ink); font-size: 14px; font-weight: 500; text-decoration: none; }
+.desk-page .desk-chats .desk-new-chat:hover { background: var(--arp-hover); }
+.desk-page .desk-chats > p { margin: 8px 4px 0; font-size: 14px; }
+.desk-page .desk-chats ul { margin: 0; gap: 2px; }
+.desk-page .desk-chats li a { flex-direction: column; gap: 2px; padding: 8px; border-radius: 6px; font-size: 14px; line-height: 1.35; color: var(--arp-ink2); }
+.desk-page .desk-chats li a span:last-child { font-size: 12px; color: var(--arp-ink3); }
+.desk-page .desk-chats li a:hover { background: var(--arp-hover); color: var(--arp-ink); }
+.desk-page .desk-chats li a[aria-current="page"] { background: var(--arp-sel); box-shadow: none; color: var(--arp-ink); }
+@media (max-width: 1080px) { .desk-page .desk-chats { order: 2; max-height: 260px; overflow-y: auto; } }
+
+/* The ask card: Orb stage, ask box, "Try" chips, scope and mode */
+.desk-page .orb-chat { background: var(--arp-ground); border: 1px solid var(--arp-cardEdge); border-radius: 10px; box-shadow: var(--arp-shadow); overflow: hidden; }
+.desk-page .orb-chat-stage { height: 168px; background: var(--arp-wash); border-bottom: 1px solid var(--arp-line); border-radius: 0; }
+.desk-page .hub-ask-cap, .desk-page .orb-chat-phase { font-family: var(--font-display); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--arp-ink3); }
+.desk-page .orb-chat-phase { color: var(--arp-ink2); }
+.desk-page .orb-chat-body { gap: 14px; padding: 16px; }
+.desk-page.scr-page .orb-chat-form input { height: 40px; padding: 0 12px; font-size: 15px; }
+.desk-page.scr-page .orb-chat-form input::placeholder { color: var(--arp-ink3); }
+.desk-page.scr-page .orb-chat-form button { height: 40px; min-width: 80px; }
+.desk-page .desk-try { gap: 6px; }
+.desk-page .desk-try .desk-cap { margin-right: 4px; }
+.desk-page.scr-page .desk-try-chip { min-height: 28px; height: auto; padding: 4px 10px; border-radius: 6px; background: var(--arp-band); border-color: var(--arp-line); color: var(--arp-ink2); font-size: 13px; font-weight: 400; text-align: left; }
+.desk-page.scr-page .desk-try-chip:hover:not(:disabled) { background: var(--arp-hover); border-color: var(--arp-ghostEdge); color: var(--arp-ink); }
+.desk-page .desk-controls { align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid var(--arp-line); }
+.desk-page .desk-scope-row, .desk-page .desk-scope { gap: 8px; }
+.desk-page .desk-chip { gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid var(--arp-line); border-radius: 6px; background: var(--arp-sel); color: var(--arp-ink); font-size: 14px; }
+.desk-page.scr-page .desk-chip-x { min-height: 24px; height: 24px; min-width: 24px; padding: 0; border: 0; background: transparent; color: var(--arp-ink2); }
+.desk-page.scr-page .desk-chip-x:hover:not(:disabled) { background: var(--arp-hover); color: var(--arp-ink); }
+.desk-page.scr-page .desk-add { border-style: dashed; border-radius: 6px; }
+.desk-page.scr-page select.desk-universe { width: 190px; max-width: 100%; min-height: 32px; padding: 0 28px 0 12px; border-style: dashed; border-radius: 6px; background-color: transparent; color: var(--arp-ink); font-size: 14px; }
+.desk-page .desk-search { flex-basis: 100%; max-width: 420px; }
+.desk-page .desk-search ul { max-height: 220px; margin-top: 6px; border: 1px solid var(--arp-line); border-radius: 6px; scrollbar-width: thin; scrollbar-color: var(--arp-segEdge) transparent; }
+.desk-page .desk-search li button { justify-content: flex-start; width: 100%; height: auto; min-height: 32px; padding: 4px 10px; border-radius: 0; color: var(--arp-ink); font-weight: 400; }
+.desk-page .desk-search li button:hover { background: var(--arp-hover); text-decoration: none; }
+
+/* Quick / Thorough: one segmented control */
+.desk-page .desk-mode { display: inline-flex; padding: 2px; border: 1px solid var(--arp-line); border-radius: 8px; background: var(--arp-band); }
+.desk-page.scr-page .desk-mode button { min-height: 28px; height: 28px; margin: 0; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: var(--arp-ink2); font-weight: 400; }
+.desk-page.scr-page .desk-mode button:hover:not(:disabled) { background: var(--arp-hover); color: var(--arp-ink); }
+.desk-page.scr-page .desk-mode button[aria-pressed="true"] { background: var(--arp-sel); color: var(--arp-ink); font-weight: 500; }
+
+/* Your question, the working steps */
+.desk-page .desk-question p { margin: 2px 0 0; font-family: var(--font-display); font-size: 18px; font-weight: 500; line-height: 1.35; color: var(--arp-ink); }
+.desk-page .desk-stages-head { color: var(--arp-ink); font-size: 14px; }
+.desk-page .desk-stages li { padding: 8px 0; border-top-color: var(--arp-line); font-size: 14px; }
+.desk-page .desk-stages li[data-status="pending"] { color: var(--arp-ink3); }
+.desk-page .desk-stage-ms { font-size: 13px; color: var(--arp-ink3); }
+
+/* Saved company data: one card, a fixed-height list under a search that stays put */
+.desk-page .desk-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; padding: 16px; background: var(--arp-ground); border: 1px solid var(--arp-cardEdge); border-radius: 10px; box-shadow: var(--arp-shadow); }
+.desk-page .desk-saved h2 { flex: 1 1 auto; margin: 0; font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--arp-ink); }
+.desk-page .desk-saved > :is(input[type="search"], p, ul) { flex: 1 1 100%; }
+.desk-page .desk-saved > p { margin: 0; font-size: 14px; }
+.desk-page.scr-page .desk-saved input[type="search"] { width: 100%; height: 36px; padding: 0 12px; font-size: 14px; }
+.desk-page .desk-saved ul { margin: 0; gap: 0; height: clamp(240px, calc(100vh - 560px), 440px); min-height: 240px; padding: 0 4px; border: 1px solid var(--arp-line); border-radius: 8px; scrollbar-width: thin; scrollbar-color: var(--arp-segEdge) transparent; }
+.desk-page .desk-saved li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 8px 12px; border-radius: 0; background: transparent; }
+.desk-page .desk-saved li + li { border-top: 1px solid var(--arp-line); }
+.desk-page .desk-saved li:hover { background: var(--arp-hover); }
+.desk-page .desk-saved label { gap: 10px; min-height: 28px; font-size: 14px; color: var(--arp-ink); }
+.desk-page .desk-saved label input { flex: none; width: 16px; height: 16px; accent-color: var(--arp-teal); }
+.desk-page .desk-saved-counts { padding: 0; font-size: 13px; text-align: right; color: var(--arp-ink3); }
+@media (max-width: 640px) {
+  .desk-page .desk-saved li { grid-template-columns: minmax(0, 1fr); }
+  .desk-page .desk-saved-counts { padding-left: 26px; text-align: left; }
+  .desk-page .desk-saved ul { height: 360px; }
+}
+
+/* The answer: one card, its sentences, citations and tables */
+.desk-page :is(.desk-answer, .desk-how) { margin: 0; padding: 20px; background: var(--arp-ground); border: 1px solid var(--arp-cardEdge); border-radius: 10px; box-shadow: var(--arp-shadow); }
+.desk-page .desk-lead { margin: 0 0 16px; font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--arp-ink); }
+.desk-page .desk-how h2 { margin: 12px 0 4px; font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--arp-ink); }
+.desk-page .desk-how h3 { margin: 20px 0 8px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--arp-ink); }
+.desk-page :is(.desk-answer, .desk-how) > p { margin: 0 0 12px; }
+.desk-page :is(.desk-answer, .desk-how) a { color: var(--arp-teal); text-decoration: none; }
+.desk-page :is(.desk-answer, .desk-how) a:hover { text-decoration: underline; }
+.desk-page .desk-sentence { margin: 0 0 10px; font-size: 15px; line-height: 1.65; color: var(--arp-ink); }
+.desk-page .desk-mark { font-family: var(--font-display); font-size: 13px; }
+.desk-page .desk-mark[data-kind="calculated"] { color: var(--arp-run); }
+.desk-page .desk-mark[data-kind="to_check"] { color: var(--arp-amber); }
+.desk-page.scr-page button.desk-cite { display: inline-grid; place-items: center; min-width: 26px; height: 22px; min-height: 22px; margin: 0 0 0 6px; padding: 0 6px; border: 1px solid var(--arp-ghostEdge); border-radius: 6px; background: var(--arp-band); color: var(--arp-ink2); font-family: var(--font-mono); font-size: 12px; font-weight: 400; vertical-align: 1px; }
+.desk-page.scr-page button.desk-cite:hover:not(:disabled), .desk-page.scr-page button.desk-cite[aria-pressed="true"] { background: var(--arp-sel); border-color: var(--arp-navy); color: var(--arp-ink); }
+.desk-page .desk-figurecheck { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--arp-line); border-radius: 8px; background: var(--arp-band); }
+.desk-page .desk-figurecheck strong { color: var(--arp-ink); font-size: 14px; }
+.desk-page .desk-pill { padding: 2px 8px; border: 1px solid var(--arp-line); border-radius: 6px; background: var(--arp-ground); font-family: var(--font-display); font-size: 13px; color: var(--arp-ink2); }
+.desk-page .desk-pill[data-kind="found"] { color: var(--arp-green); }
+.desk-page .desk-pill[data-kind="calculated"] { color: var(--arp-run); }
+.desk-page .desk-pill[data-kind="to_check"] { color: var(--arp-amber); }
+.desk-page .desk-calc { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--arp-line); border-radius: 8px; background: var(--arp-band); font-size: 14px; }
+.desk-page .desk-calc code { color: var(--arp-ink2); }
+.desk-page .desk-checked { gap: 8px; margin-bottom: 8px; }
+
+/* Tables: header sticks, the body scrolls inside the card */
+.desk-page .desk-table-wrap { max-height: 360px; margin: 0 0 16px; overflow: auto; border: 1px solid var(--arp-line); border-radius: 8px; scrollbar-width: thin; scrollbar-color: var(--arp-segEdge) transparent; }
+.desk-page .desk-table-wrap table { width: 100%; margin: 0; border-collapse: collapse; font-size: 14px; }
+.desk-page .desk-table-wrap th { position: sticky; top: 0; z-index: 1; background: var(--arp-ground); font-family: var(--font-display); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--arp-ink3); }
+.desk-page .desk-table-wrap :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--arp-line); text-align: left; vertical-align: top; }
+.desk-page .desk-table-wrap tr:last-child td { border-bottom: 0; }
+.desk-page .desk-table-wrap tbody tr:hover > td { background: var(--arp-hover); }
+.desk-page .desk-time { gap: 6px 24px; }
+.desk-page .desk-time li { font-size: 14px; }
+
+/* The source panel */
+.desk-page .desk-citation { margin: 0; padding: 16px; background: var(--arp-ground); border: 1px solid var(--arp-cardEdge); border-radius: 10px; box-shadow: var(--arp-shadow); }
+@media (min-width: 1081px) { .desk-page .desk-citation { top: 16px; } }
+.desk-page .desk-citation-head { gap: 10px; font-size: 14px; }
+.desk-page.scr-page .desk-citation-head button { min-width: 32px; padding: 0; }
+.desk-page.scr-page .desk-citation-head .desk-cite { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; border: 1px solid var(--arp-ghostEdge); border-radius: 6px; background: var(--arp-band); color: var(--arp-ink2); font-family: var(--font-mono); font-size: 12px; }
+.desk-page .desk-citation blockquote { margin: 12px 0; padding: 12px; border-radius: 6px; background: var(--arp-band); font-size: 14px; line-height: 1.55; color: var(--arp-ink); }
+.desk-page .desk-grounded { padding: 2px 8px; border: 1px solid var(--arp-line); border-radius: 6px; background: var(--arp-band); font-family: var(--font-display); font-size: 13px; color: var(--arp-green); }
+.desk-page .desk-grounded[data-grounded="false"] { color: var(--arp-amber); }
+.desk-page .desk-citation-nav { margin-top: 12px; gap: 8px; flex-wrap: wrap; }
+.desk-page.scr-page .desk-citation-nav button { padding: 0; height: auto; min-height: 28px; }
+
+/* Earlier questions */
+.desk-page .desk-earlier { margin: 0; padding: 16px; background: var(--arp-ground); border: 1px solid var(--arp-cardEdge); border-radius: 10px; box-shadow: var(--arp-shadow); }
+.desk-page .desk-earlier h2 { margin: 0 0 8px; }
+.desk-page .desk-earlier ul { gap: 0; }
+.desk-page .desk-earlier li { padding: 8px 0; border-top: 1px solid var(--arp-line); font-size: 14px; color: var(--arp-ink2); }
+.desk-page .desk-earlier li:first-child { border-top: 0; padding-top: 0; }
+
+/* Errors */
+.desk-page .error-text { margin: 0; color: var(--arp-red); font-size: 14px; }
+@media (max-width: 640px) { .desk-page .desk-figures { min-width: 480px; } }

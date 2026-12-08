@@ -1,0 +1,107 @@
+# Ontology and SHACL rules of `arp theme-graph check` (spec theme-knowledge-graph, slice 7).
+#
+# The check validates the Turtle graph of theme_graph_turtle.py with pyshacl, inference "owlrl". Each rule reports with
+# a message that starts with its name; theme_graph_check.py turns results into output lines. A rule's focus node and
+# `?value` are the nodes the line lists.
+
+@prefix arp:  <urn:arp:ontology:> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+arp:COMPONENT_OF  a owl:TransitiveProperty .
+arp:INPUT_TO      a owl:TransitiveProperty .
+arp:PROCESSED_INTO a owl:TransitiveProperty .
+arp:HAS_SUBTHEME  a owl:TransitiveProperty .
+arp:DISPLACED_BY  a owl:AsymmetricProperty .
+
+# Every relation outside the negative family links two nodes for the distance rule; the negative family has its own
+# super-property. Only these two helper properties are inferred from them.
+arp:links a owl:ObjectProperty .
+arp:negativeLink a owl:ObjectProperty .
+arp:HAS_SUBTHEME rdfs:subPropertyOf arp:links .
+arp:INCLUDES_ACTIVITY rdfs:subPropertyOf arp:links .
+arp:PRODUCES rdfs:subPropertyOf arp:links .
+arp:PROVIDES_SERVICE rdfs:subPropertyOf arp:links .
+arp:USES_TECHNOLOGY rdfs:subPropertyOf arp:links .
+arp:INPUT_TO rdfs:subPropertyOf arp:links .
+arp:COMPONENT_OF rdfs:subPropertyOf arp:links .
+arp:PROCESSED_INTO rdfs:subPropertyOf arp:links .
+arp:USED_IN rdfs:subPropertyOf arp:links .
+arp:ENABLES rdfs:subPropertyOf arp:links .
+arp:CONTRIBUTES_TO rdfs:subPropertyOf arp:links .
+arp:DRIVES_DEMAND_FOR rdfs:subPropertyOf arp:links .
+arp:SUBSTITUTES_FOR rdfs:subPropertyOf arp:negativeLink .
+arp:DISPLACED_BY rdfs:subPropertyOf arp:negativeLink .
+
+# The three violation rules share one shape, which also declares the prefixes that ReachabilityShape reuses.
+arp:ConceptShape
+    a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:severity sh:Violation ;
+    sh:declare [ sh:prefix "arp" ; sh:namespace "urn:arp:ontology:"^^xsd:anyURI ] ,
+               [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] ;
+    # cycle: the node reaches itself over one relation; `?value` lists the nodes of its cycle.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "cycle {?relation}" ;
+        sh:prefixes arp:ConceptShape ;
+        sh:select """
+            SELECT $this ?value ?relation WHERE {
+                $this ?property $this .
+                $this ?property ?value .
+                ?value ?property $this .
+                FILTER(?property IN (arp:COMPONENT_OF, arp:INPUT_TO, arp:PROCESSED_INTO, arp:HAS_SUBTHEME))
+                BIND(STRAFTER(STR(?property), "urn:arp:ontology:") AS ?relation)
+            }""" ;
+    ] ;
+    # mutual: two nodes displace each other.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "mutual DISPLACED_BY" ;
+        sh:prefixes arp:ConceptShape ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this arp:DISPLACED_BY ?value .
+                ?value arp:DISPLACED_BY $this .
+            }""" ;
+    ] ;
+    # contradiction: two nodes joined by a negative edge and by a physical or structural edge, either direction.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "contradiction {?negative} {?other}" ;
+        sh:prefixes arp:ConceptShape ;
+        sh:select """
+            SELECT $this ?value ?negative ?other WHERE {
+                { $this ?negativeProperty ?value } UNION { ?value ?negativeProperty $this }
+                { $this ?otherProperty ?value } UNION { ?value ?otherProperty $this }
+                FILTER(?negativeProperty IN (arp:SUBSTITUTES_FOR, arp:DISPLACED_BY))
+                FILTER(?otherProperty IN (arp:COMPONENT_OF, arp:INPUT_TO, arp:PROCESSED_INTO, arp:HAS_SUBTHEME,
+                                          arp:INCLUDES_ACTIVITY, arp:PRODUCES, arp:PROVIDES_SERVICE))
+                BIND(STRAFTER(STR(?negativeProperty), "urn:arp:ontology:") AS ?negative)
+                BIND(STRAFTER(STR(?otherProperty), "urn:arp:ontology:") AS ?other)
+            }""" ;
+    ] .
+
+# unreachable (a warning, so its own shape): no distance to the theme node, undirected over the non-negative edges,
+# and no negative edge to a node that has one.
+arp:ReachabilityShape
+    a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "unreachable" ;
+        sh:prefixes arp:ConceptShape ;
+        sh:select """
+            SELECT $this WHERE {
+                FILTER NOT EXISTS { ?theme a arp:Theme . $this (arp:links|^arp:links)* ?theme }
+                FILTER NOT EXISTS {
+                    { $this arp:negativeLink ?other } UNION { ?other arp:negativeLink $this }
+                    ?theme a arp:Theme .
+                    ?other (arp:links|^arp:links)* ?theme
+                }
+            }""" ;
+    ] .

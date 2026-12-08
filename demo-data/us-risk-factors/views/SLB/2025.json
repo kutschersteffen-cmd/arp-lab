@@ -1,0 +1,182 @@
+{
+  "company_id": "SLB",
+  "fiscal_year": 2025,
+  "source": "SLB_2025.htm",
+  "status": "ok",
+  "risks": [
+    {
+      "id": "r1",
+      "heading": "Demand for our products and services is substantially dependent on the levels of expenditures by our customers, which can change based on many factors, including fluctuations in oil and gas prices. Oil and gas industry downturns have resulted in reduced demand for oilfield products and services and lower expenditures by our customers, which has in the past had, and may in the future have, a material adverse effect on our financial condition, results of operations and cash flows.",
+      "category": "Business and Operational Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r2",
+      "heading": "Disruptions in the political, regulatory, economic, and social environments of the countries in which we operate or globally could adversely affect our reputation, financial condition, results of operations and cash flows.",
+      "category": "Business and Operational Risks",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "In March 2022 we decided to immediately suspend new investment and technology deployment to our Russia operations.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "In July 2023, we announced that we were halting shipments of products into Russia from all our facilities worldwide in response to the continued expansion of international sanctions.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We continue to actively monitor the dynamic situation in Russia and Ukraine and applicable laws, sanctions and trade control restrictions resulting from the conflict.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "heading": "Our operations are subject to cyber incidents that could have a material adverse effect on our reputation, business, financial condition, results of operations, and cash flows.",
+      "category": "Business and Operational Risks",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r4",
+      "heading": "We may fail to realize the anticipated benefits of the ChampionX acquisition.",
+      "category": "Business and Operational Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r5",
+      "heading": "Failure to effectively and timely address the energy transition could adversely affect our reputation, business, results of operations, and cash flows.",
+      "category": "Business and Operational Risks",
+      "theme": "climate_transition",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r6",
+      "heading": "We operate in a highly competitive environment. If we are unable to maintain technology leadership, this could adversely affect any competitive advantage we hold.",
+      "category": "Business and Operational Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r7",
+      "heading": "Limitations on our ability to obtain, maintain, protect, or enforce our intellectual property rights, including our trade secrets, could cause a loss in revenue and any competitive advantage we hold.",
+      "category": "Business and Operational Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r8",
+      "heading": "Third parties may claim that we have infringed upon or otherwise violated their intellectual property rights.",
+      "category": "Business and Operational Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r9",
+      "heading": "Our operations require us to comply with numerous laws and regulations, violations of which could have a material adverse effect on our reputation, financial condition, results of operations or cash flows.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "The internal controls, policies and procedures, and employee training and compliance programs we have implemented to deter prohibited practices may not be effective in preventing employees, contractors, or agents from violating or circumventing such internal policies or from material violations of applicable laws and regulations.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "heading": "Existing or future laws, regulations, court orders or other public- or private-sector initiatives to limit greenhouse gas emissions or relating to climate change may reduce demand for our products and services.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "climate_transition",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r11",
+      "heading": "Environmental compliance costs and liabilities arising as a result of environmental laws and regulations could have a material adverse effect on our business, financial condition, results of operations, and cash flows.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r12",
+      "heading": "We could be subject to substantial liability claims, including as a result of well incidents, which could adversely affect our reputation, financial condition, results of operations, and cash flows.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Generally, we rely on contractual indemnities, releases, and limitations on liability with our customers and insurance to protect us from potential liability related to such events.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r13",
+      "heading": "Our aspirations, goals, and initiatives related to sustainability and emissions reduction, and our public statements and disclosures regarding them, expose us to numerous risks.",
+      "category": "General Risk Factors",
+      "theme": "climate_transition",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r14",
+      "heading": "Failure to attract and retain qualified personnel could impede our operations.",
+      "category": "General Risk Factors",
+      "theme": "people",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r15",
+      "heading": "Severe weather events, including extreme weather conditions associated with climate change, have in the past and may in the future adversely affect our operations and financial results.",
+      "category": "General Risk Factors",
+      "theme": "climate_physical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    }
+  ],
+  "dropped_quotes": 0
+}

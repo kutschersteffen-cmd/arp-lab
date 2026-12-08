@@ -1,0 +1,6 @@
+{
+  "_comment": "Shrinking baseline of pre-existing architecture & cycle violations. Do not add new entries manually; shrink with `python3 .github/scripts/arch_guard.py --update-allowlist` as PRs 2-5 clean them up.",
+  "layer_violations": [],
+  "module_cycle_edges": [],
+  "package_cycle_edges": []
+}

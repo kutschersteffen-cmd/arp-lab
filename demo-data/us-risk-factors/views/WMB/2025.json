@@ -1,0 +1,415 @@
+{
+  "company_id": "WMB",
+  "fiscal_year": 2025,
+  "source": "WMB_2025.htm",
+  "status": "ok",
+  "risks": [
+    {
+      "id": "r1",
+      "heading": "The business, operating results, and financial condition of Williams’, Transco’s, and NWP’s natural gas transportation and midstream businesses are dependent on the continued availability of natural gas supplies in the supply basins and demand for those supplies in the markets that they serve.",
+      "category": "Risks Related to Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r2",
+      "heading": "Prices for natural gas, NGLs, oil, LNG, and other commodities are volatile, and this volatility has and could continue to adversely affect Williams’ financial condition, results of operations, cash flows, access to capital, and ability to maintain or grow its business.",
+      "category": "Risks Related to Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r3",
+      "heading": "Significant prolonged changes in natural gas prices could affect supply and demand for Transco and NWP and cause a reduction in or termination of their long-term transportation and storage contracts or throughput on their systems.",
+      "category": "Risks Related to Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r4",
+      "heading": "Williams, Transco, and NWP are exposed to the credit risk of customers and counterparties, and credit risk management will not be able to completely eliminate such risk.",
+      "category": "Risks Related to Business",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Generally, Williams’, Transco’s, and NWP’s customers are rated investment grade, are otherwise considered creditworthy, are required to make prepayments or provide security to satisfy credit concerns, or are dependent upon Williams, Transco or NWP, in some cases without a readily available alternative, to provide necessary services.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "heading": "Williams, Transco, and NWP may not be able to grow or effectively manage growth, including the pursuit and operational implementation of power innovation projects.",
+      "category": "Risks Related to Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Williams, Transco, and NWP engage in significant capital projects and have both a project lifecycle process and an investment evaluation process. These are the processes used to identify, evaluate, and execute on capital projects, and the investment evaluation process is used by Williams’ to identify, evaluate, and execute on acquisitions.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "heading": "The energy industry is highly competitive, and increased competitive pressure could adversely affect Williams’, Transco’s, and NWP’s businesses and operating results.",
+      "category": "Risks Related to Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r7",
+      "heading": "Williams does not own 100 percent of the equity interests of certain subsidiaries, including the nonconsolidated entities, which may limit its ability to operate and control these subsidiaries. Certain operations, including the nonconsolidated entities, are conducted through arrangements that may limit Williams’ ability to operate and control these operations.",
+      "category": "Risks Related to Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r8",
+      "heading": "Williams, Transco, and NWP may not be able to replace, extend, or add additional customer contracts or contracted volumes on favorable terms, or at all, as applicable, which could affect Williams’, Transco’s, and NWP’s financial condition and ability to grow, as well as the amount of cash available to Williams to pay dividends.",
+      "category": "Risks Related to Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r9",
+      "heading": "Certain of Williams’, Transco’s, and NWP’s natural gas pipeline services are subject to long-term, fixed-price contracts that are not subject to adjustment, even if the cost to perform such services exceeds the revenues received from such contracts.",
+      "category": "Risks Related to Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r10",
+      "heading": "Some of Williams’, Transco’s, and NWP’s businesses are exposed to supplier concentration risks arising from dependence on a single or a limited number of suppliers.",
+      "category": "Risks Related to Business",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r11",
+      "heading": "Transco and NWP depend on certain key customers for a significant portion of their revenues. The loss of any of these key customers or the loss of any contracted volumes could result in a decline in Transco’s and NWP’s respective businesses.",
+      "category": "Risks Related to Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r12",
+      "heading": "Failure of service providers or disruptions to outsourcing relationships might negatively impact Williams’, Transco’s, and NWP’s ability to conduct their businesses.",
+      "category": "Risks Related to Business",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r13",
+      "heading": "An impairment of Williams’ assets, including property, plant, and equipment, intangible assets, and/or equity-method investments, could reduce Williams’ earnings.",
+      "category": "Risks Related to Business",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r14",
+      "heading": "Williams, Transco, and NWP may face opposition to the operation and expansion of pipelines and facilities from various individuals and groups or face increased scrutiny from various stakeholders with respect to environmental, social and governance practices.",
+      "category": "Risks Related to Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Williams, Transco, and NWP adopted certain practices as highlighted in Williams’ 2024 \nSustainability Report, including with respect to air emissions, biodiversity and land use, climate change, and environmental stewardship.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r15",
+      "heading": "Williams, Transco, and NWP may be subject to physical and financial risks associated with climate change.",
+      "category": "Risks Related to Business",
+      "theme": "climate_physical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r16",
+      "heading": "Williams’, Transco’s, and NWP’s operations are subject to operational risks and hazards that might result in accidents and unforeseen interruptions.",
+      "category": "Risks Related to Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r17",
+      "heading": "Williams’, Transco’s, and NWP’s assets and operations, as well as their customers’ assets and operations, can be adversely affected by weather and other natural phenomena.",
+      "category": "Risks Related to Business",
+      "theme": "climate_physical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r18",
+      "heading": "Williams’, Transco’s, and NWP’s businesses could be negatively impacted by acts of terrorism and related disruptions.",
+      "category": "Risks Related to Business",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r19",
+      "heading": "A breach of information technology infrastructure, including a breach caused by a cybersecurity attack on Williams, Transco, or NWP, or the third parties with whom they are interconnected, may interfere with the safe operation of assets, result in the disclosure of personal or proprietary information, and cause reputational harm.",
+      "category": "Risks Related to Business",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "The Williams Board of Directors has oversight responsibility with regard to cybersecurity risks, and reviews management’s efforts to address and mitigate cybersecurity risks, including the establishment and implementation of policies to address cybersecurity threats.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "Williams has invested, and expects to continue to invest, significant time, manpower, and capital in its information technology infrastructure.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "While Williams believes that it maintains appropriate information security policies, practices, and protocols",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r20",
+      "heading": "If third-party pipelines and other facilities interconnected to Williams’, Transco’s, and NWP’s pipelines and facilities become unavailable to transport natural gas and NGLs or to treat natural gas, as applicable, Williams’, Transco’s, and NWP’s revenues could be adversely affected.",
+      "category": "Risks Related to Business",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r21",
+      "heading": "Williams’ operating results for certain components of its business might fluctuate on a seasonal basis.",
+      "category": "Risks Related to Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r22",
+      "heading": "Williams, Transco, and NWP do not own all of the land on which their pipelines and facilities are located, which could disrupt operations.",
+      "category": "Risks Related to Business",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r23",
+      "heading": "Williams’ business could be negatively impacted as a result of stockholder activism.",
+      "category": "Risks Related to Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r24",
+      "heading": "Williams’ costs and funding obligations for defined benefit pension plans and other postretirement benefit plans, and Transco’s and NWP’s allocations regarding the same, are affected by factors beyond Williams’ control.",
+      "category": "Risks Related to Business",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r25",
+      "heading": "A downgrade of Williams’, Transco’s, and NWP’s credit ratings, which are determined outside of their control by independent third parties, could impact their liquidity, access to capital, and costs of doing business, and the ability of Transco and NWP to obtain credit in the future could be affected by Williams’ credit ratings.",
+      "category": "Risks Related to Financing",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r26",
+      "heading": "Difficult conditions in the global financial markets and the economy in general could negatively affect Williams’, Transco’s, and NWP’s businesses and results of operations.",
+      "category": "Risks Related to Financing",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r27",
+      "heading": "Restrictions in Williams’, Transco’s, and NWP’s debt agreements and the amount of their indebtedness may affect their future financial and operating flexibility.",
+      "category": "Risks Related to Financing",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r28",
+      "heading": "Changes to interest rates or increases in interest rates could adversely impact Williams’, Transco’s, and NWP’s access to credit, share price, and ability to issue securities or incur debt for acquisitions or other purposes, as applicable, and Williams’ ability to make cash dividends at intended levels.",
+      "category": "Risks Related to Financing",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r29",
+      "heading": "Williams’ hedging activities might not be effective and could increase the volatility of Williams’ results.",
+      "category": "Risks Related to Financing",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "In an effort to manage Williams’ financial exposure related to commodity price and market fluctuations, Williams has entered, and may in the future enter into, contracts to hedge certain risks associated with its assets and operations.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "In these hedging activities, Williams has used, and may in the future use, fixed-price, forward, physical purchase, and sales contracts, futures, financial swaps, and option contracts traded in the over-the-counter markets or on exchanges.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "While Williams attempts to manage counterparty credit risk within guidelines established by its credit policy,",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r30",
+      "heading": "Access to capital could be affected by financial institutions’ policies concerning fossil fuel related businesses.",
+      "category": "Risks Related to Financing",
+      "theme": "climate_transition",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r31",
+      "heading": "Williams can exercise substantial control over Transco’s and NWP’s distribution policies, businesses, and operations and may do so in a manner that is adverse to Transco’s and NWP’s interests.",
+      "category": "Risks Related to Financing",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r32",
+      "heading": "The operation of Williams’, Transco’s, and NWP’s businesses might be adversely affected by regulatory proceedings, including FERC proceedings; changes in government regulations or in their interpretation or implementation; or the introduction of new laws or regulations applicable to Williams’, Transco’s, and NWP’s businesses or customers.",
+      "category": "Risks Related to Regulations",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r33",
+      "heading": "Williams’, Transco’s, and NWP’s operations are subject to environmental laws and regulations, including laws and regulations relating to climate change and greenhouse gas emissions, which may expose them to significant costs, liabilities, and expenditures that could exceed expectations.",
+      "category": "Risks Related to Regulations",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Williams, Transco, and NWP continue to monitor legislative and regulatory developments in this area and otherwise take efforts to limit and reduce GHG emissions from their facilities.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r34",
+      "heading": "Williams, Transco, and NWP do not insure against all potential risks and losses and could be seriously harmed by unexpected liabilities or by the inability of their insurers to satisfy their claims.",
+      "category": "General Risk Factors",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r35",
+      "heading": "Failure to attract and retain an appropriately qualified workforce could negatively impact Williams’, Transco’s, and NWP’s results of operations.",
+      "category": "General Risk Factors",
+      "theme": "people",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r36",
+      "heading": "Holders of Williams’ common stock may not receive dividends in the amount expected or any dividends.",
+      "category": "General Risk Factors",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    }
+  ],
+  "dropped_quotes": 0
+}

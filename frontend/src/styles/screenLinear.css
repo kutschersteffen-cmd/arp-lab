@@ -1,0 +1,88 @@
+/* Inner Transition Intel screens in the Linear look (spec transition-intel-linear).
+   Colours only through the --arp-* tokens. Scope: .scr-page. */
+.scr-page { max-width: none; padding-top: 0; color: var(--arp-ink); }
+
+/* Head */
+.scr-head { margin: 0 0 20px; }
+/* argusScreens.css has its own .scr-head (the Argus bar); inside a .scr-page the head is the block below, whatever loads first */
+.scr-page .scr-head { display: block; min-height: 0; margin: 0 0 20px; padding: 0; border-bottom: 0; }
+.scr-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; height: 48px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--arp-ink2); }
+.scr-crumbs li + li::before { content: "/"; margin: 0 8px; color: var(--arp-ink3); }
+.scr-crumbs a { color: var(--arp-ink2); text-decoration: none; }
+.scr-crumbs a:hover { color: var(--arp-ink); }
+.scr-crumbs [aria-current="page"] { color: var(--arp-ink); }
+.scr-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-top: 12px; }
+.scr-title-text { min-width: 0; }
+.scr-page .scr-head h1 { margin: 0; font-family: var(--font-display); font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; color: var(--arp-ink); text-wrap: balance; }
+.scr-id { margin: 8px 0 0; font-family: var(--font-mono); font-size: 13px; color: var(--arp-ink3); }
+.scr-page .scr-lead { margin: 8px 0 0; max-width: 72ch; font-size: 14px; line-height: 1.5; color: var(--arp-ink2); }
+.scr-aside { flex: none; padding-top: 4px; display: flex; align-items: center; gap: 10px; }
+.scr-aside label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--arp-ink2); }
+
+/* KPI strip: free between two hairlines */
+.scr-page .stat-tile-grid { gap: 0; margin: 0 0 20px; border-top: 1px solid var(--arp-line); border-bottom: 1px solid var(--arp-line); }
+.scr-page .stat-tile { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 14px 20px; }
+.scr-page .stat-tile + .stat-tile { border-left: 1px solid var(--arp-line); }
+.scr-page .stat-tile .stat-value { font-family: var(--font-display); font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; color: var(--arp-ink); }
+.scr-page .stat-tile .stat-label { font-family: var(--font-display); font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--arp-ink2); }
+
+/* Boxes */
+.scr-page .card, .scr-page .table-wrap { background: var(--arp-ground); border: 1px solid var(--arp-cardEdge); border-radius: 10px; box-shadow: var(--arp-shadow); }
+
+/* Tables: fixed height, scroll inside */
+.scr-page .table-wrap { max-height: max(360px, calc(100vh - 320px)); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--arp-segEdge) transparent; padding: 0 12px; }
+.scr-page .table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+.scr-page .table-wrap::-webkit-scrollbar-thumb { background: var(--arp-segEdge); border-radius: 4px; }
+.scr-page .table-wrap::-webkit-scrollbar-track { background: transparent; }
+.scr-page .data-table thead th { position: sticky; top: 0; z-index: 1; background: var(--arp-ground); font-family: var(--font-display); font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--arp-ink3); border-bottom: 1px solid var(--arp-line); }
+.scr-page .data-table :is(td, th) { background-color: transparent; }
+.scr-page .data-table thead th { background-color: var(--arp-ground); }
+.scr-page .data-table td { border-bottom: 1px solid var(--arp-line); }
+/* A table inside a box does not get a second frame */
+.scr-page .card .table-wrap { border: 0; border-radius: 0; box-shadow: none; background: none; padding: 0; }
+.scr-page .data-table tbody tr:hover > td { background: var(--arp-hover); }
+.scr-page .card a, .scr-page .data-table a, .scr-page .toolbar a { color: var(--arp-teal); text-decoration: none; }
+.scr-page .card a:hover, .scr-page .data-table a:hover, .scr-page .toolbar a:hover { text-decoration: underline; }
+
+/* Pills */
+.scr-page :is(.nav-tab, [role="tab"], .sub-nav button, .view-toggle button, .ti-ver) { display: inline-flex; align-items: center; min-height: 30px; height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--arp-ink2); font-family: var(--font-display); font-size: 14px; font-weight: 400; text-decoration: none; }
+.scr-page :is(.nav-tab, [role="tab"], .sub-nav button, .view-toggle button, .ti-ver):hover:not(:disabled) { background: var(--arp-hover); color: var(--arp-ink); }
+.scr-page :is(.nav-tab.active, [role="tab"][aria-selected="true"], .sub-nav button[aria-pressed="true"], .view-toggle button[aria-pressed="true"], .view-toggle button.active, .ti-ver[aria-pressed="true"]),
+.scr-page :is(.nav-tab.active, [role="tab"][aria-selected="true"], .sub-nav button[aria-pressed="true"], .view-toggle button[aria-pressed="true"], .view-toggle button.active, .ti-ver[aria-pressed="true"]):hover:not(:disabled) { background: var(--arp-sel); color: var(--arp-ink); font-weight: 500; box-shadow: none; }
+.scr-page .sub-nav { gap: 4px; margin: 0 0 16px; }
+
+/* Buttons */
+.scr-page :is(button, a.button-link):where(:not(.nav-tab, .link-button, .ti-ver, [role="tab"], .sub-nav button, .view-toggle button)) { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; height: 32px; padding: 0 14px; border: 1px solid transparent; border-radius: 6px; background: var(--arp-btn); color: var(--arp-onBtn); font-family: var(--font-display); font-size: 14px; font-weight: 500; text-decoration: none; }
+.scr-page :is(button.secondary, button.danger-outline) { background: transparent; border-color: var(--arp-ghostEdge); color: var(--arp-ink); }
+.scr-page button.danger-outline { color: var(--arp-red); }
+.scr-page :is(button.secondary, button.danger-outline):hover:not(:disabled) { background: var(--arp-hover); border-color: var(--arp-ghostEdge); }
+.scr-page button.link-button { background: transparent; color: var(--arp-teal); }
+.scr-page button:disabled { background: var(--arp-band); color: var(--arp-ink3); border-color: var(--arp-line); }
+.scr-page .data-table button:not(.link-button, .danger, .danger-outline) { background: transparent; color: var(--arp-teal); border-color: var(--arp-ghostEdge); height: auto; min-height: 28px; }
+
+/* Fields */
+.scr-page :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) { background: var(--arp-ground); border: 1px solid var(--arp-ghostEdge); border-radius: 6px; color: var(--arp-ink); font-family: var(--font-display); font-size: 14px; }
+.scr-page :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="number"]), select) { height: 32px; padding-top: 0; padding-bottom: 0; }
+.scr-page :is(input[type="number"]) { height: 32px; }
+.scr-page :is(input, select, textarea):focus { border-color: var(--arp-navy); box-shadow: none; }
+.scr-page :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible { outline: 2px solid var(--arp-navy); outline-offset: 2px; }
+
+@media (max-width: 1024px) { .scr-page :is(.nav-tab, [role="tab"], .sub-nav button, .view-toggle button, .ti-ver) { min-height: 30px; } }
+
+@media (max-width: 640px) {
+  .scr-title { flex-direction: column; gap: 12px; }
+  .scr-page .scr-head h1 { font-size: 28px; }
+  .scr-aside { padding-top: 0; flex-wrap: wrap; }
+  .scr-page .stat-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scr-page .stat-tile:nth-child(odd) { border-left: 0; }
+  .scr-page .stat-tile:nth-child(n+3) { border-top: 1px solid var(--arp-line); }
+  .scr-page .table-wrap { max-width: 100%; }
+}
+
+/* Inner R&D Lab screens: the small workspace drawing left of the title (spec rd-lab-linear) */
+.scr-title:has(> .scr-icon) { justify-content: flex-start; align-items: center; }
+.scr-title:has(> .scr-icon) > .scr-aside { margin-left: auto; }
+.scr-icon { flex: none; display: block; width: 76px; height: 60px; }
+.scr-icon .scr-drawing { display: block; width: 100%; height: 100%; }
+@media (max-width: 640px) { .scr-title:has(> .scr-icon) { flex-direction: row; flex-wrap: wrap; } .scr-title:has(> .scr-icon) > .scr-title-text { flex: 1 1 0; min-width: 0; } .scr-icon { width: 56px; height: 44px; } }
+.scr-icon .ws-drawing { width: 100%; height: 100%; }

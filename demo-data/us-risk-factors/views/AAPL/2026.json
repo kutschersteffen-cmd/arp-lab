@@ -1,0 +1,396 @@
+{
+  "company_id": "AAPL",
+  "fiscal_year": 2026,
+  "source": "AAPL_2026.htm",
+  "status": "ok",
+  "risks": [
+    {
+      "id": "r1",
+      "heading": "The Company’s operations and performance depend significantly on global and regional economic conditions.",
+      "category": "Macroeconomic and Industry Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r2",
+      "heading": "The Company’s business can be impacted by political events, trade and other international disputes, geopolitical tensions, conflict, terrorism, natural disasters, public health issues, industrial accidents and other business interruptions.",
+      "category": "Macroeconomic and Industry Risks",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "While the Company’s suppliers and contract manufacturers are required to maintain safe working environments and operations, an industrial accident could occur and could result in serious injuries or loss of life, disruption to the Company’s business, and harm to the Company’s reputation.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "While the Company maintains insurance coverage for certain types of losses, it may be insufficient to cover all losses that may arise.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "heading": "Global markets for the Company’s products and services are highly competitive and subject to rapid technological change, and the Company may be unable to compete effectively in these markets.",
+      "category": "Macroeconomic and Industry Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "The Company designs and develops nearly the entire solution for its products, including the hardware, operating system, numerous software applications and related services. As a result, the Company must make significant investments in R&D.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "The Company currently holds a significant number of patents, trademarks and copyrights and has registered, and applied to register, additional patents, trademarks and copyrights.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "has made significant investments in building artificial intelligence features and related infrastructure across its products and services.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "heading": "To remain competitive and stimulate customer demand, the Company must successfully manage frequent introductions and transitions of products, services and technologies.",
+      "category": "Business Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r5",
+      "heading": "The Company depends on component and product manufacturing and logistical services provided by outsourcing partners, many of which are located outside of the U.S.",
+      "category": "Business Risks",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r6",
+      "heading": "Future operating results depend upon the Company’s ability to obtain components, compute capacity and storage resources in sufficient quantities and on commercially reasonable terms.",
+      "category": "Business Risks",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r7",
+      "heading": "The Company’s products, services and technologies, including artificial intelligence technologies and features, may be affected from time to time by design and manufacturing defects.",
+      "category": "Business Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r8",
+      "heading": "The Company is exposed to the risk of write-downs on the value of its inventory and other assets, in addition to purchase commitment cancellation risk.",
+      "category": "Business Risks",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "The Company records a write-down for product and component inventories if cost exceeds net realizable value.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "The Company reviews other assets, including capital assets held at its suppliers’ facilities, inventory prepayments and other long-lived assets, for impairment whenever events or circumstances indicate the assets may not be recoverable.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "The Company accrues necessary cancellation fee reserves for orders of excess products and components.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "heading": "The Company relies on access to third-party intellectual property, which may not be available to the Company on commercially reasonable terms, or at all.",
+      "category": "Business Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r10",
+      "heading": "The Company’s future performance depends in part on support from third-party software developers.",
+      "category": "Business Risks",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Despite the Company’s significant investment in review processes, security measures and other controls designed to prevent abuse of its platforms, some third-party developers have engaged, and may in the future engage, in fraudulent activity or other illegal or improper behavior",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "heading": "The Company may be unable to obtain or create digital content that appeals to the Company’s customers or to make such content available on commercially reasonable terms.",
+      "category": "Business Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r12",
+      "heading": "The Company’s success depends largely on the talents and efforts of its team members, the continued service and availability of highly skilled employees, including key personnel, and the Company’s ability to nurture its distinctive and inclusive culture.",
+      "category": "Business Risks",
+      "theme": "people",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Periods of intense competition for talent in particular fields have led and are expected to continue to lead to increased costs as the Company seeks to offer competitive compensation to recruit and retain highly skilled employees.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r13",
+      "heading": "The Company depends on the performance of carriers and other resellers.",
+      "category": "Business Risks",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "The Company has invested and will continue to invest in programs to enhance reseller sales, including staffing selected resellers’ stores with Company employees and contractors, improving product placement displays, and developing and making digital marketing assets available to resellers.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r14",
+      "heading": "The Company’s business and reputation are impacted by information technology system failures and network disruptions.",
+      "category": "Business Risks",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r15",
+      "heading": "The Company experiences cybersecurity incidents and inadvertent losses and unauthorized access to or releases of confidential information, including personal information.",
+      "category": "Business Risks",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "The Company devotes significant resources to systems and data security, including through the use of encryption and other security measures intended to protect its systems and data, and takes steps to secure confidential information provided to or accessible by third parties working on the Company’s behalf.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "To help protect customers and the Company, the Company deploys and makes available technologies like multifactor authentication, monitors its services and systems for unusual activity and may freeze accounts under suspicious circumstances",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "the Company deploys scanning tools in its information technology environment that are designed to identify and track known vulnerabilities",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "While the Company maintains insurance coverage that is intended to address certain aspects of data security risks",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r16",
+      "heading": "Investment in new business strategies, commercial relationships and acquisitions could disrupt the Company’s ongoing business and present risks not originally contemplated.",
+      "category": "Business Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r17",
+      "heading": "Issues related to artificial intelligence may result in reputational, competitive and financial harm to the Company, regulatory action, legal liability, and other adverse effects to the Company’s business.",
+      "category": "Business Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r18",
+      "heading": "The Company is subject to the risks of adverse impacts from legal proceedings and government investigations.",
+      "category": "Legal and Regulatory Compliance Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "In recognition of these considerations, the Company may enter into agreements or other arrangements to settle litigation and resolve such challenges.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "The Company is vigorously defending against infringement actions and related lawsuits in courts in several U.S. jurisdictions, as well as internationally in various countries.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "While the Company maintains insurance coverage for certain types of claims, it may be insufficient to cover all losses or all types of claims that may arise.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r19",
+      "heading": "The Company is subject to the risks and costs of complex and changing laws and regulations worldwide.",
+      "category": "Legal and Regulatory Compliance Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r20",
+      "heading": "Varied stakeholder expectations about social and other issues expose the Company to potential liabilities, increased costs, reputational harm, and other adverse effects on the Company’s business.",
+      "category": "Legal and Regulatory Compliance Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r21",
+      "heading": "The technology industry, including, in some instances, the Company, is subject to intense media, political and regulatory scrutiny, which exposes the Company to increasing regulation, government investigations, legal actions and penalties.",
+      "category": "Legal and Regulatory Compliance Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "For example, in the U.S., the Company has implemented changes to how developers communicate with consumers within applications on the U.S. storefront of the iOS and iPadOS App Store regarding alternative purchasing mechanisms.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "For example, the Company has implemented changes to iOS, iPadOS, the App Store and Safari\n®\n in the EU as it seeks to comply with the Digital Markets Act (“DMA”), including new business terms and alternative fee structures for iOS and iPadOS apps, alternative methods of distribution for iOS and iPadOS apps, alternative payment processing for apps across the Company’s operating systems, and additional tools and application programming interfaces for developers.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "The Company has also continued to make changes to its DMA compliance plan in response to feedback and engagement with the European Commission (“Commission”).",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "While the changes introduced by the Company in the EU are intended to reduce new privacy and security risks that the DMA poses to EU users, many risks will remain.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r22",
+      "heading": "The Company’s business is subject to a variety of U.S. and international laws, rules, policies and other obligations regarding the collection, use, protection and transfer of personal data.",
+      "category": "Legal and Regulatory Compliance Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r23",
+      "heading": "The Company’s net sales, gross margins and results of operations are subject to volatility and downward pressure due to a variety of factors.",
+      "category": "Financial Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r24",
+      "heading": "The Company’s financial performance is subject to risks associated with changes in the value of the U.S. dollar relative to local currencies.",
+      "category": "Financial Risks",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "The Company uses derivative instruments, such as foreign currency forward and option contracts, to hedge certain exposures to fluctuations in foreign exchange rates.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r25",
+      "heading": "The Company is exposed to credit risk and fluctuations in the values of its investment portfolio.",
+      "category": "Financial Risks",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r26",
+      "heading": "The Company is exposed to credit risk on its trade accounts receivable, vendor non-trade receivables and prepayments related to long-term supply agreements, and this risk is heightened during periods when economic conditions worsen.",
+      "category": "Financial Risks",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r27",
+      "heading": "The Company is subject to changes in tax rates, the adoption of new U.S. or international tax legislation and exposure to additional tax liabilities.",
+      "category": "Financial Risks",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "The Company regularly assesses the likelihood of an adverse outcome resulting from these examinations to determine the adequacy of its provision for taxes.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r28",
+      "heading": "The price of the Company’s stock is subject to volatility.",
+      "category": "General Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    }
+  ],
+  "dropped_quotes": 0
+}

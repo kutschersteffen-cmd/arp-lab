@@ -1,0 +1,6 @@
+{"id": "storage_universe_only", "brief": "Build the EU-listed grid-storage universe.", "expected_kinds": ["universe_build"]}
+{"id": "storage_full_report", "brief": "EU grid-storage universe, green capex for the significant names, written up as a report.", "expected_kinds": ["universe_build", "extraction", "report_render"]}
+{"id": "hydrogen_documents_first", "brief": "Green hydrogen, US-listed: find each included company's latest disclosures, then extract green capex.", "expected_kinds": ["universe_build", "document_discovery", "extraction"]}
+{"id": "heat_pumps_xbrl", "brief": "Heat pumps, EU-listed: pull XBRL facts for the companies the theme run includes.", "expected_kinds": ["universe_build", "xbrl_facts"]}
+{"id": "storage_transition_plans", "brief": "Assess the transition plans of EU grid-storage companies with significant exposure.", "expected_kinds": ["universe_build", "extraction"]}
+{"id": "hydrogen_discovery_report", "brief": "Discover documents for US green-hydrogen names and produce a report on what was found.", "expected_kinds": ["universe_build", "document_discovery", "report_render"]}

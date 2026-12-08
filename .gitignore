@@ -1,0 +1,82 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+coverage.xml
+lcov.info
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+backend/.gcp/
+
+# Runtime data (file-based storage) - keep folder structure, not contents
+runs/*
+!runs/.gitkeep
+scorecards/*
+schemas/*
+!schemas/.gitkeep
+taxonomies/*
+!taxonomies/.gitkeep
+portfolios/*
+!portfolios/.gitkeep
+stewardship_streams/
+data/identifier_map.jsonl
+data/documents/*
+!data/documents/.gitkeep
+data/blobs/*
+backend/.cache/
+backend/.discovery_state/
+backend/.document_store/
+
+config/users.json
+
+# OS
+.DS_Store
+
+# graphify output
+graphify-out/
+data/xbrl/
+data/value_chain_recipes/
+
+# mutmut work folder (backend/scripts/mutation_check.py cleans it up)
+backend/mutants/
+# Stryker work folder and report (.github/scripts/mutation_frontend.py)
+frontend/.stryker-tmp/
+frontend/reports/
+
+# Obsidian vault config
+.obsidian/
+
+# Playwright screenshots from local E2E runs
+backend/test-results/
+
+# Showcase demo pack: the owner downloads these reports; they are copyrighted and large
+demo/showcase/documents/*.pdf
+
+# Local engineering playbook execution ledgers (publish redacted evidence separately)
+.engineering-playbook/
+
+# Local screenshots and review captures, not for the repo
+docs/design-shots/
+.impeccable/review/
+.impeccable/config.local.json
+.claude/settings.local.json
+
+# Vendored Pyodide (sandbox/py: deno task fetch-pyodide)
+sandbox/py/pyodide/
+sandbox/py/.fetch-pyodide/

@@ -1,0 +1,497 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T00:00:00Z",
+  "title": "Design System: Agentic Research Platform",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "theme": "dark",
+        "purpose": "All text and structural lines.",
+        "canonical": "#eceef2"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent",
+        "theme": "dark",
+        "purpose": "Primary buttons, links, done steps (ink).",
+        "canonical": "#eceef2"
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Accent Ink",
+        "theme": "dark",
+        "purpose": "Primary button hover.",
+        "canonical": "#ffffff"
+      },
+      "accent-tint": {
+        "role": "primary",
+        "displayName": "Accent Tint",
+        "theme": "dark",
+        "purpose": "Secondary-button hover, pressed filter chip, selected row.",
+        "canonical": "rgb(236 238 242 / 0.08)"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "theme": "dark",
+        "purpose": "The page.",
+        "canonical": "#000000"
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "theme": "dark",
+        "purpose": "Cards, tables, inputs; set off by a hairline, never a shadow.",
+        "canonical": "#0b0c0f"
+      },
+      "panel-2": {
+        "role": "neutral",
+        "displayName": "Panel 2",
+        "theme": "dark",
+        "purpose": "Subtle top stop of start-page and process-panel fills.",
+        "canonical": "#101217"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "theme": "dark",
+        "purpose": "Every border and divider.",
+        "canonical": "rgb(255 255 255 / 0.10)"
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "theme": "dark",
+        "purpose": "Hover border edge.",
+        "canonical": "rgb(255 255 255 / 0.18)"
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border",
+        "theme": "dark",
+        "purpose": "Form field edges only (clears 3:1).",
+        "canonical": "#6d7889"
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "theme": "dark",
+        "purpose": "Recessed areas, disabled controls, hover rows.",
+        "canonical": "#101217"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "theme": "dark",
+        "purpose": "Secondary text and labels.",
+        "canonical": "#9aa3b2"
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Text 2",
+        "theme": "dark",
+        "purpose": "Page intros and process descriptions (80% ink, 20% muted).",
+        "canonical": "color-mix(in oklch, #eceef2 80%, #9aa3b2)"
+      },
+      "signal-amber": {
+        "role": "signal",
+        "displayName": "Signal Amber",
+        "theme": "dark",
+        "purpose": "The one signal: a person must act. Nothing else.",
+        "canonical": "#e0b25a"
+      },
+      "signal-amber-wash": {
+        "role": "signal",
+        "displayName": "Signal Amber Wash",
+        "theme": "dark",
+        "purpose": "Backs waiting tiles and pending banners.",
+        "canonical": "rgb(224 178 90 / 0.14)"
+      },
+      "status-high": {
+        "role": "status",
+        "displayName": "Status High",
+        "theme": "dark",
+        "purpose": "Run done / High rating.",
+        "canonical": "#4fd69c"
+      },
+      "status-mid": {
+        "role": "status",
+        "displayName": "Status Mid",
+        "theme": "dark",
+        "purpose": "Mid rating.",
+        "canonical": "#f2c94c"
+      },
+      "status-low": {
+        "role": "status",
+        "displayName": "Status Low",
+        "theme": "dark",
+        "purpose": "Failed run / Low rating.",
+        "canonical": "#ff6b7a"
+      },
+      "status-run": {
+        "role": "status",
+        "displayName": "Status Run",
+        "theme": "dark",
+        "purpose": "Running.",
+        "canonical": "#5fb0ff"
+      },
+      "status-neutral": {
+        "role": "status",
+        "displayName": "Status Neutral",
+        "theme": "dark",
+        "purpose": "Stopped / unknown status.",
+        "canonical": "#9a9ba0"
+      },
+      "sidebar": {
+        "role": "neutral",
+        "displayName": "Workbench Header Surface",
+        "theme": "dark",
+        "purpose": "Dark workbench panel headers (--sidebar-bg; there is no app sidebar).",
+        "canonical": "#050506"
+      },
+      "paper": {
+        "role": "surface",
+        "displayName": "Paper",
+        "theme": "dark",
+        "purpose": "Evidence paper (light sheet for quoted source text on black ground).",
+        "canonical": "#f5f2ea"
+      },
+      "paper-mark": {
+        "role": "signal",
+        "displayName": "Paper Mark",
+        "theme": "dark",
+        "purpose": "Highlighter on the cited span on evidence paper.",
+        "canonical": "#f6ecd6"
+      },
+      "brand-orange": {
+        "role": "brand",
+        "displayName": "Brand Orange",
+        "theme": "dark",
+        "purpose": "Logo apex and square of the landing caption only; never in the app UI.",
+        "canonical": "#ff6a2b"
+      },
+      "orb-gold": {
+        "role": "orb",
+        "displayName": "Orb Gold",
+        "theme": "dark",
+        "purpose": "Orb canvas and phase label only (not status, not signal).",
+        "canonical": "#ff8f1f"
+      },
+      "orb-ice": {
+        "role": "orb",
+        "displayName": "Orb Ice",
+        "theme": "dark",
+        "purpose": "Orb canvas and phase label only (not status, not signal).",
+        "canonical": "#249eff"
+      },
+      "orb-ember": {
+        "role": "orb",
+        "displayName": "Orb Ember",
+        "theme": "dark",
+        "purpose": "Orb canvas and phase label only (not status, not signal).",
+        "canonical": "#ff451a"
+      },
+      "orb-mint": {
+        "role": "orb",
+        "displayName": "Orb Mint",
+        "theme": "dark",
+        "purpose": "Orb canvas and phase label only (not status, not signal).",
+        "canonical": "#1aeb9e"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Start-page greeting and five workspace titles (Geist Pixel Square)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles and workspace card names."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The big number on stat tiles (tabular)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All running text and controls; help text to about 70ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Counts, run IDs, step labels, chips, table meta. 13px is the floor."
+      },
+      "excerpt": {
+        "displayName": "Excerpt",
+        "purpose": "Quoted source text on evidence paper only (Source Serif 4)."
+      },
+      "landing-headline": {
+        "displayName": "Landing Headline",
+        "purpose": "The landing page headline only (Geist Pixel Square)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 2px 6px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5)",
+        "purpose": "Popovers, menus, hover lift on pipeline and flow cards."
+      },
+      {
+        "name": "overlay",
+        "value": "0 12px 32px rgb(0 0 0 / 0.6)",
+        "purpose": "Modals."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "State changes (--ease)."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+        "purpose": "Bars and panels (--ease-out)."
+      },
+      {
+        "name": "dur-fast",
+        "value": "100ms",
+        "purpose": "Colour hovers (--dur-fast)."
+      },
+      {
+        "name": "dur",
+        "value": "140ms",
+        "purpose": "State changes (--dur)."
+      },
+      {
+        "name": "dur-slow",
+        "value": "240ms",
+        "purpose": "Bars and panels (--dur-slow)."
+      },
+      {
+        "name": "pulse",
+        "value": "1.6s ease-in-out infinite (opacity 1 → 0.3 → 1)",
+        "purpose": "The running step's status square; none under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-narrow",
+        "value": "480px",
+        "purpose": "Start-page workspace cards stack to one per row."
+      },
+      {
+        "name": "phone-cards",
+        "value": "560px",
+        "purpose": "Stacked tables become cards."
+      },
+      {
+        "name": "tile-strip-stack",
+        "value": "640px",
+        "purpose": "The Argus tile strip stacks into one column."
+      },
+      {
+        "name": "phone",
+        "value": "760px",
+        "purpose": "Phone layout: two-row top bar, body-size intros, two start cards per row."
+      },
+      {
+        "name": "flow-stack",
+        "value": "900px",
+        "purpose": "Process flows stack into one column."
+      },
+      {
+        "name": "touch",
+        "value": "1024px",
+        "purpose": "Filter chips grow to 44px."
+      },
+      {
+        "name": "workspace-ask-stack",
+        "value": "1080px",
+        "purpose": "Workspace Ask ARP card moves above the process panels."
+      },
+      {
+        "name": "start-cards-wrap",
+        "value": "1180px",
+        "purpose": "Start-page workspace cards wrap to three per row."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink fill, 8px corners; the one solid action in a group.",
+      "html": "<button class=\"ds-btn-primary\">Run process</button>",
+      "css": ".ds-btn-primary{background:var(--accent,#eceef2);color:var(--on-accent,#000);border:0;border-radius:8px;padding:9px 16px;font:500 15px Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;transition:background 100ms}.ds-btn-primary:hover{background:var(--accent-ink,#fff)}.ds-btn-primary:focus-visible{outline:2px solid var(--accent,#eceef2);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Transparent with a hairline; hover fills with the accent tint.",
+      "html": "<button class=\"ds-btn-secondary\">Export</button>",
+      "css": ".ds-btn-secondary{background:transparent;color:var(--accent,#eceef2);border:1px solid var(--panel-border,rgb(255 255 255 / .10));border-radius:8px;padding:9px 16px;font:500 15px Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;transition:background 100ms}.ds-btn-secondary:hover{background:var(--accent-tint,rgb(236 238 242 / .08))}.ds-btn-secondary:focus-visible{outline:2px solid var(--accent,#eceef2);outline-offset:2px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Panel fill, field border (3:1), 6px corners.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search companies\">",
+      "css": ".ds-input{background:var(--panel,#0b0c0f);color:var(--text,#eceef2);border:1px solid var(--field-border,#6d7889);border-radius:6px;padding:8px 10px;font:400 15px Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;width:240px}.ds-input:focus-visible{outline:2px solid var(--accent,#eceef2);outline-offset:1px}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "filter-chip-pressed",
+      "description": "A list filter: pill buttons with aria-pressed, exactly one pressed.",
+      "html": "<div class=\"ds-chips\" role=\"group\" aria-label=\"Show runs\"><button class=\"ds-chip\" aria-pressed=\"true\">All</button><button class=\"ds-chip\" aria-pressed=\"false\">Only mine</button></div>",
+      "css": ".ds-chips{display:flex;gap:6px}.ds-chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--panel-border,rgb(255 255 255 / .10));background:transparent;color:var(--muted,#9aa3b2);font:500 14px Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer}.ds-chip[aria-pressed=true]{background:var(--accent-tint,rgb(236 238 242 / .08));color:var(--text,#eceef2)}.ds-chip:focus-visible{outline:2px solid var(--accent,#eceef2);outline-offset:2px}"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "description": "An 8px square in the status colour, then the word; no border. Pending is outlined, unknown dashed.",
+      "html": "<span class=\"ds-pill ds-run\">running</span> <span class=\"ds-pill ds-done\">completed</span> <span class=\"ds-pill ds-fail\">failed</span> <span class=\"ds-pill ds-pending\">pending</span>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;gap:6px;font:500 13px Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;margin-right:12px}.ds-pill::before{content:'';width:8px;height:8px;background:currentColor;flex:none}.ds-run{color:var(--run,#5fb0ff)}.ds-done{color:var(--high,#4fd69c)}.ds-fail{color:var(--low,#ff6b7a)}.ds-pending{color:var(--muted,#9aa3b2)}.ds-pending::before{background:transparent;box-shadow:inset 0 0 0 1px currentColor}"
+    },
+    {
+      "name": "Needs-you Count",
+      "kind": "chip",
+      "refersTo": "badge-needs-you",
+      "description": "The one amber count: square (2px), on the top bar's Review Queue link.",
+      "html": "<a class=\"ds-rq\">Review Queue <span class=\"ds-count\">15</span></a>",
+      "css": ".ds-rq{display:inline-flex;align-items:center;gap:6px;font:500 15px Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text,#eceef2);text-decoration:none}.ds-count{background:var(--hi,#e0b25a);color:var(--on-hi,#000);border-radius:2px;padding:2px 6px;font:500 13px 'Geist Mono',ui-monospace,monospace}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat panel set off by a hairline; never a shadow, never a card on a card.",
+      "html": "<div class=\"ds-card\"><h3>Proxy season</h3><p>Voting intentions published, votes cast checked against policy.</p></div>",
+      "css": ".ds-card{background:var(--panel,#0b0c0f);border:1px solid var(--panel-border,rgb(255 255 255 / .10));border-radius:12px;padding:18px 20px;font:400 15px Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text,#eceef2);max-width:360px}.ds-card h3{margin:0 0 6px;font-weight:500;font-size:20px;letter-spacing:-.015em}.ds-card p{margin:0;color:var(--text-2,#d8dce4)}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "description": "One bar on every page but landing: lockup, search, Ask ARP, Workspaces, Review Queue with its count, Reports, user menu.",
+      "html": "<nav class=\"ds-top\"><b>ARP</b><span class=\"ds-search\">Search or jump to… <kbd>⌘K</kbd></span><a>Workspaces ▾</a><a>Review Queue <span class=\"ds-n\">15</span></a><a aria-current=\"page\">Reports</a><span class=\"ds-me\">D</span></nav>",
+      "css": ".ds-top{display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--bg,#000);border-bottom:1px solid var(--panel-border,rgb(255 255 255 / .10));font:500 15px Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text,#eceef2)}.ds-top b{font:600 18px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em}.ds-search{flex:1;padding:6px 12px;border:1px solid var(--panel-border,rgb(255 255 255 / .10));border-radius:999px;color:var(--muted,#9aa3b2)}.ds-search kbd{float:right;font:13px 'Geist Mono',ui-monospace,monospace}.ds-top a{color:inherit;text-decoration:none;padding-bottom:2px}.ds-top a[aria-current]{border-bottom:2px solid var(--text,#eceef2)}.ds-n{background:var(--hi,#e0b25a);color:var(--on-hi,#000);border-radius:2px;padding:1px 6px;font:500 13px 'Geist Mono',ui-monospace,monospace}.ds-me{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--panel-border,rgb(255 255 255 / .10));border-radius:999px}"
+    },
+    {
+      "name": "Process Step Card",
+      "kind": "custom",
+      "description": "A step in a workspace's process flow: a button that opens its details panel. Running: --run edge, soft ring, pulsing square. Waiting: amber edge, inset ring and banner.",
+      "html": "<div class=\"ds-flow\"><button class=\"ds-step ds-step-now\" aria-expanded=\"true\"><span class=\"ds-h\"><span class=\"ds-num\">1</span>PROXY VOTING</span><span class=\"ds-st\">Running</span><span class=\"ds-about\">The policy drafts a vote per resolution.</span></button><button class=\"ds-step ds-step-wait\" aria-expanded=\"false\"><span class=\"ds-h\"><span class=\"ds-num\">2</span>CHECKPOINT</span><span class=\"ds-banner\">15 decisions open</span><span class=\"ds-about\">Review every vote against policy.</span></button></div>",
+      "css": ".ds-flow{display:flex;gap:18px;font:400 13px Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}.ds-step{display:flex;flex-direction:column;gap:6px;width:220px;padding:8px 12px;text-align:left;background:var(--panel,#0b0c0f);color:var(--text,#eceef2);border:1px solid var(--panel-border,rgb(255 255 255 / .10));border-radius:8px;font:inherit;cursor:pointer}.ds-step:hover{border-color:var(--text,#eceef2)}.ds-step[aria-expanded=true]{outline:1px solid var(--text,#eceef2);outline-offset:3px}.ds-step:focus-visible{outline:2px solid var(--accent,#eceef2);outline-offset:2px}.ds-h{display:flex;align-items:center;gap:8px;font:600 13px 'Geist Mono',ui-monospace,monospace;letter-spacing:.05em}.ds-num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--well,#101217);color:var(--muted,#9aa3b2)}.ds-st{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--run,#5fb0ff)}.ds-st::before{content:'';width:8px;height:8px;background:currentColor;animation:ds-pulse 1.6s ease-in-out infinite}@keyframes ds-pulse{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.ds-st::before{animation:none}}.ds-step-now,.ds-step-now:hover{border-color:var(--run,#5fb0ff);box-shadow:0 0 0 3px color-mix(in srgb,var(--run,#5fb0ff) 18%,transparent)}.ds-step-wait,.ds-step-wait:hover{border-color:var(--await-edge,#e0b25a);box-shadow:inset 0 0 0 1px var(--await-edge,#e0b25a)}.ds-banner{padding:4px 8px;border-radius:6px;background:var(--await,rgb(224 178 90 / .14));border:1px solid var(--await-edge,#e0b25a);font-weight:600;text-align:center}.ds-about{color:var(--muted,#9aa3b2)}"
+    },
+    {
+      "name": "Process Card",
+      "kind": "custom",
+      "description": "Signature start-page card: drawing area with a mono caption, name, purpose, and a status rail of 10px segments (ink done, blue running, amber waiting, red failed, outlined idle).",
+      "html": "<a class=\"ds-proc\"><span class=\"ds-cap\">3 processes</span><b>StewardIQ</b><span class=\"ds-p\">Engage companies, vote, and track what they commit to.</span><span class=\"ds-line\"><i class=\"d\"></i><i class=\"w\"></i><i></i> Waiting on you · Proxy season</span></a>",
+      "css": ".ds-proc{display:flex;flex-direction:column;gap:8px;width:280px;padding:28px 24px;border:1px solid var(--await-edge,#e0b25a);border-radius:12px;background:linear-gradient(180deg,var(--panel-2,#101217),var(--panel,#0b0c0f));color:var(--text,#eceef2);font:400 15px Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-decoration:none}.ds-cap{font:500 13px 'Geist Mono',ui-monospace,monospace;color:var(--muted,#9aa3b2)}.ds-proc b{font-weight:500;font-size:20px;letter-spacing:-.015em}.ds-p{color:var(--text-2,#d8dce4)}.ds-line{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--hi,#e0b25a)}.ds-line i{width:10px;height:4px;box-shadow:inset 0 0 0 1px var(--muted,#9aa3b2)}.ds-line i.d{background:var(--text,#eceef2);box-shadow:none}.ds-line i.w{background:var(--hi,#e0b25a);box-shadow:none}.ds-proc:focus-visible{outline:2px solid var(--accent,#eceef2);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Annotated Report",
+    "overview": "ARP is a calm instrument panel for teams that run long agent pipelines and ratify what the agents propose. It reads like a well-kept research report: ink on a black ground, titles and figures in one engineered sans, and every number traceable to the page it came from. One colour, amber, is reserved for one reason only: a person must act. When nothing waits on anyone, no amber appears.\n\nThe system is precise and quiet. Cards are flat panels set off by a hairline; Geist carries titles, figures, text and controls, Geist Mono carries IDs and state, and a serif appears only where text is quoted from a source. Density is high enough for tables of thousands of companies while staying legible on a projector. There is one theme: black. Every component reads its colours from the same tokens.",
+    "keyCharacteristics": [
+      "Black ground, ink accent for controls, amber reserved for 'waiting on a person'.",
+      "Status colours (green / yellow / red / blue) describe runs and ratings, never the person-must-act state.",
+      "Cards are flat: a panel fill and a hairline, no shadow.",
+      "Geist for titles, figures and reading; Geist Mono for IDs, labels and state; a serif only for quoted source text.",
+      "Five signature elements carry the identity: the Pixel mark language, the needs-you shape, evidence paper, the Orb and the status rail.",
+      "The start page leads with the five workspaces; everything else is reached from them.",
+      "The Orb, a gold hologram, stands for the agents; it is the only place where colour is spectacle."
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "Amber means one thing only: a person must act. Never use it for branding, decoration, hover, focus of a normal control, or \"running\". When nothing waits, no amber appears anywhere on the screen. The Orb's gold is not amber and is exempt (see The Orb Colour Rule). Keyboard focus is an accent outline. A proposed item's box is neutral; only its \"Proposed\" tag and the needs-you shape carry the signal, so a queue never turns into a wall of amber. The flagged vote that needs a second person takes the signal border.",
+        "section": "colors"
+      },
+      {
+        "name": "The Brand Colour Rule",
+        "body": "Brand orange (#ff6a2b) appears in two places only: the logo apex and the square of the landing caption. It never appears elsewhere in the interface, so it cannot be mistaken for the amber signal.",
+        "section": "colors"
+      },
+      {
+        "name": "The Orb Colour Rule",
+        "body": "The Orb is gold and morphs through ice, ember and mint. These four colours live only inside the Orb's canvas and its phase label. They carry no meaning: they are not status and not the signal. Nothing outside the Orb may use them, and the Orb never uses `--hi`.",
+        "section": "colors"
+      },
+      {
+        "name": "Provenance Is Not Status",
+        "body": "Where a number came from (live, synthetic sample, portfolio holdings, not built) is shown with neutral marks: filled, half, ring, dashed ring. Metric numbers are ink. Green, yellow and red stay for status.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Is Not The Signal Rule",
+        "body": "Status colours describe runs and ratings. Red marks a failed run and also a Low (L) rating on Transition Barriers; that second use is a deliberate, confirmed exception, because the matrix reads as a traffic light. It never marks something waiting on a person.",
+        "section": "colors"
+      },
+      {
+        "name": "Chart Colours",
+        "body": "Charts with categories use four slots, `--cat-1` to `--cat-4` (blue, magenta, gold, violet; `lib/palette.ts` explains the validation). They are neither status nor signal. Board diagrams colour up to four flowchart groups with `--cat-1`, `--cat-4`, `--cat-2`, then `--muted`, never gold or amber, because amber means a person must act.",
+        "section": "colors"
+      },
+      {
+        "name": "The Arcade Exception",
+        "body": "The hidden arcade games draw in their own neon palette. They sit outside the product and are the only place where neon is decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Icon Accent Rule",
+        "body": "Each workspace drawing has exactly one element that can light up: in the signal colour (`--hi`) when the workspace waits on someone, in the running colour (`--run`) when it runs. Otherwise the whole drawing is a quiet wireframe. The lit element is out of place while lit (lifted or taller) and moves once, in 850ms, when the status changes. Nothing else in a drawing moves.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serif Means Source Rule",
+        "body": "The serif is for text quoted from a source document (the evidence paper). Nothing else uses it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Pixel Means Presence Rule",
+        "body": "Pixel type marks the three places where ARP presents itself: the landing headline, the greeting and a workspace's title. Never set running text, tables or controls in it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Means Data Rule",
+        "body": "Mono is for IDs, labels and state. Never set a sentence of prose in mono for a \"technical\" feel.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Card Rule",
+        "body": "Cards and stat tiles take a hairline, never a shadow. Nothing inside a card takes a shadow. Never stack a card on a card. Glows are status light, not elevation: a start card or process panel that runs or waits, its figure area and the lit part of its drawing glow in the status colour. Nothing else glows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "read every colour from the tokens (`var(--hi)`, `var(--accent)`, `var(--text)`, …); the theme depends on it.",
+      "use amber for exactly one meaning: a person must act (see The One Signal Rule).",
+      "give anything that waits on a person the needs-you shape as well as the colour.",
+      "keep text at 13px or larger and at ≥4.5:1 contrast.",
+      "set titles and figures in Geist, IDs and state in the mono face, and keep the serif for quoted source text.",
+      "let wide tables scroll inside their frame, with the edge shadow cue."
+    ],
+    "donts": [
+      "use amber for anything that doesn't wait on a person: not branding, not \"running\", not hover.",
+      "use brand orange anywhere but the logo apex and the landing caption.",
+      "use the Orb's colours outside the Orb.",
+      "animate a drawing while its status is unchanged.",
+      "put shadows on cards, tables, wells or inputs, or stack cards.",
+      "round markers: dots, steps and segments are square.",
+      "use emoji as icons or status markers; draw icons in the shared stroke family. (The ✎ on \"Proposed\" is a text glyph, not an icon.)",
+      "hard-code colours or fonts in components (third-party editors included); follow the live theme.",
+      "fade disabled or switched-off items with opacity; mark them with the well fill or a dashed edge and keep text legible."
+    ]
+  }
+}

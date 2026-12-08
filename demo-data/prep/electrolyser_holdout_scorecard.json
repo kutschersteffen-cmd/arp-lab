@@ -1,0 +1,318 @@
+{
+  "set_id": "electrolyser_makers",
+  "taxonomy_id": "tax_electrolyser_makers",
+  "taxonomy_version": 1,
+  "created_at": "2026-11-29T15:47:03.386340+00:00",
+  "splits": {
+    "holdout": {
+      "companies": 33,
+      "labels": {
+        "core": 9,
+        "peripheral": 10,
+        "not": 14
+      },
+      "not_assessed": 7,
+      "put_in": 9,
+      "precision": 1.0,
+      "recall_core": 0.667,
+      "recall_peripheral": 0.3,
+      "quotes_found": 1.0,
+      "confidence": [
+        {
+          "low": 0.9,
+          "high": 1.0,
+          "calls": 7,
+          "correct": 6,
+          "rate": 0.857
+        },
+        {
+          "low": 0.7,
+          "high": 0.9,
+          "calls": 10,
+          "correct": 9,
+          "rate": 0.9
+        },
+        {
+          "low": 0.5,
+          "high": 0.7,
+          "calls": 1,
+          "correct": 1,
+          "rate": 1.0
+        },
+        {
+          "low": 0.0,
+          "high": 0.5,
+          "calls": 0,
+          "correct": 0,
+          "rate": null
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "nel",
+          "label": "core",
+          "assessed": true,
+          "put_in": true,
+          "confidence": 0.93,
+          "correct": true
+        },
+        {
+          "case_id": "hydrogenpro",
+          "label": "core",
+          "assessed": true,
+          "put_in": true,
+          "confidence": 0.85,
+          "correct": true
+        },
+        {
+          "case_id": "green_hydrogen_systems",
+          "label": "core",
+          "assessed": true,
+          "put_in": true,
+          "confidence": 0.8,
+          "correct": true
+        },
+        {
+          "case_id": "longi_green_energy",
+          "label": "peripheral",
+          "assessed": true,
+          "put_in": true,
+          "confidence": 0.65,
+          "correct": true
+        },
+        {
+          "case_id": "sungrow_power",
+          "label": "peripheral",
+          "assessed": true,
+          "put_in": true,
+          "confidence": 0.8,
+          "correct": true
+        },
+        {
+          "case_id": "ceres_power",
+          "label": "peripheral",
+          "assessed": true,
+          "put_in": false,
+          "confidence": 0.7,
+          "correct": false
+        },
+        {
+          "case_id": "fusion_fuel",
+          "label": "peripheral",
+          "assessed": true,
+          "put_in": false,
+          "confidence": 0.95,
+          "correct": false
+        },
+        {
+          "case_id": "shuangliang_eco_energy",
+          "label": "peripheral",
+          "assessed": true,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "asahi_kasei",
+          "label": "peripheral",
+          "assessed": true,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "kanadevia",
+          "label": "peripheral",
+          "assessed": false,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "guofu_hydrogen",
+          "label": "peripheral",
+          "assessed": true,
+          "put_in": true,
+          "confidence": 0.8,
+          "correct": true
+        },
+        {
+          "case_id": "sany_heavy_industry",
+          "label": "peripheral",
+          "assessed": true,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "thyssenkrupp",
+          "label": "peripheral",
+          "assessed": false,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "cummins",
+          "label": "not",
+          "assessed": true,
+          "put_in": false,
+          "confidence": 0.8,
+          "correct": true
+        },
+        {
+          "case_id": "burckhardt_compression",
+          "label": "not",
+          "assessed": true,
+          "put_in": false,
+          "confidence": 0.95,
+          "correct": true
+        },
+        {
+          "case_id": "linde",
+          "label": "not",
+          "assessed": true,
+          "put_in": false,
+          "confidence": 0.8,
+          "correct": true
+        },
+        {
+          "case_id": "air_products",
+          "label": "not",
+          "assessed": true,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "rwe",
+          "label": "not",
+          "assessed": true,
+          "put_in": false,
+          "confidence": 0.96,
+          "correct": true
+        },
+        {
+          "case_id": "shell",
+          "label": "not",
+          "assessed": true,
+          "put_in": false,
+          "confidence": 0.93,
+          "correct": true
+        },
+        {
+          "case_id": "heidelberg_materials",
+          "label": "not",
+          "assessed": true,
+          "put_in": false,
+          "confidence": 0.96,
+          "correct": true
+        },
+        {
+          "case_id": "fortescue",
+          "label": "not",
+          "assessed": false,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "umicore",
+          "label": "not",
+          "assessed": false,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "atlas_copco",
+          "label": "not",
+          "assessed": true,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "iberdrola",
+          "label": "not",
+          "assessed": false,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "powercell",
+          "label": "not",
+          "assessed": true,
+          "put_in": false,
+          "confidence": 0.95,
+          "correct": true
+        },
+        {
+          "case_id": "afc_energy",
+          "label": "not",
+          "assessed": true,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "kawasaki_heavy_industries",
+          "label": "not",
+          "assessed": true,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "sunfire",
+          "label": "core",
+          "assessed": true,
+          "put_in": true,
+          "confidence": 0.88,
+          "correct": true
+        },
+        {
+          "case_id": "john_cockerill_hydrogen",
+          "label": "core",
+          "assessed": true,
+          "put_in": true,
+          "confidence": 0.82,
+          "correct": true
+        },
+        {
+          "case_id": "quest_one",
+          "label": "core",
+          "assessed": true,
+          "put_in": true,
+          "confidence": 0.8,
+          "correct": true
+        },
+        {
+          "case_id": "electric_hydrogen",
+          "label": "core",
+          "assessed": true,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "hystar",
+          "label": "core",
+          "assessed": false,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        },
+        {
+          "case_id": "ohmium",
+          "label": "core",
+          "assessed": false,
+          "put_in": false,
+          "confidence": null,
+          "correct": null
+        }
+      ]
+    }
+  }
+}

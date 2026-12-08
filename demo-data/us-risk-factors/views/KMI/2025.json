@@ -1,0 +1,402 @@
+{
+  "company_id": "KMI",
+  "fiscal_year": 2025,
+  "source": "KMI_2025.htm",
+  "status": "ok",
+  "risks": [
+    {
+      "id": "r1",
+      "heading": "Our businesses are dependent on the supply of and demand for the products we handle.",
+      "category": "Risks Related to our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r2",
+      "heading": "Expanding our existing assets and constructing new assets is part of our growth strategy. Our ability to begin and complete expansion and new-build projects may be inhibited by difficulties in obtaining permits and rights-of-way, public opposition, increases in costs of construction materials, cost overruns, inclement weather, and other delays. If we pursue projects through joint ventures with others, we will share control of and any benefits from those projects.",
+      "category": "Risks Related to our Business",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r3",
+      "heading": "We face competition from other pipelines and terminals, as well as other forms of transportation and storage.",
+      "category": "Risks Related to our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r4",
+      "heading": "The volatility of crude oil, NGL, and natural gas prices could adversely affect our business.",
+      "category": "Risks Related to our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We use hedging arrangements to partially mitigate our exposure to commodity prices, but these arrangements also are subject to inherent risks.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "heading": "Commodity transportation and storage activities involve numerous risks that may result in accidents or otherwise adversely affect our operations.",
+      "category": "Risks Related to our Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r6",
+      "heading": "Our operating results may be adversely affected by unfavorable economic and market conditions.",
+      "category": "Risks Related to our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r7",
+      "heading": "Financial distress experienced by our customers or other counterparties could have an adverse impact on us in the event they are unable to pay us for the products or services we provide or otherwise fulfill their obligations to us.",
+      "category": "Risks Related to our Business",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r8",
+      "heading": "We are subject to reputational risks and risks relating to public opinion.",
+      "category": "Risks Related to our Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We believe that reputational risk cannot be managed in isolation from other forms of risk and that credit, market, operational, insurance, regulatory, and legal risks, among others, must all be managed effectively to safeguard our reputation.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "heading": "Our use of hedging arrangements does not eliminate our exposure to commodity price risks and could result in financial losses or volatility in our income.",
+      "category": "Risks Related to our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We engage in hedging arrangements to reduce our direct exposure to fluctuations in the prices of crude oil, natural gas, and NGL, including differentials between regional markets.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "As our existing hedges expire, we will seek to replace them.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "When we engage in hedging transactions (for example, to mitigate our exposure to fluctuations in commodity prices or currency exchange rates or to balance our exposure to fixed and variable interest rates) that we believe are effective economically",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "heading": "A breach of information security or the failure of one or more key IT or operational (OT) systems, or those of third parties, may adversely affect our business, results of operations, or business reputation.",
+      "category": "Risks Related to our Business",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "In accordance with government mandates, we have implemented and maintain a cybersecurity program—both internal and incorporating industry expertise—designed to protect our IT, OT, and data systems from attacks",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "While we have taken additional steps to secure our networks and systems to specifically respond to new and elevated risks associated with remote work",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "Efforts by us and our vendors to develop, implement and maintain security measures, including malware and anti-virus software and controls",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "heading": "Attacks, including acts of terrorism or cyber sabotage, or the threat of such attacks, may adversely affect our business or reputation.",
+      "category": "Risks Related to our Business",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "In the event of such an incident, we may need to retain cybersecurity experts to assist us in stopping, diagnosing, and recovering from the attack.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "heading": "Development of new technologies could create additional risk, or we may not have sufficient resources to manage our technology.",
+      "category": "Risks Related to our Business",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r13",
+      "heading": "The acquisition of additional businesses and assets is part of our growth strategy. We may experience difficulties completing acquisitions or integrating new businesses and properties, and we may be unable to achieve the benefits we expect from any future acquisitions.",
+      "category": "Risks Related to our Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r14",
+      "heading": "Hurricanes, earthquakes, flooding, and other natural disasters, as well as subsidence and coastal erosion and climate-related physical risks, could have an adverse effect on our business, financial condition, and results of operations.",
+      "category": "Risks Related to our Business",
+      "theme": "climate_physical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r15",
+      "heading": "Our insurance policies do not cover all losses, costs or liabilities that we may experience, and insurance companies that currently insure companies in the energy industry may cease to do so or substantially increase premiums.",
+      "category": "Risks Related to our Business",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r16",
+      "heading": "Substantially all of the land on which our pipelines are located is owned by third parties. If we are unable to procure and maintain access to land owned by third parties, our revenue and operating costs, and our ability to complete construction projects, could be adversely affected.",
+      "category": "Risks Related to our Business",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r17",
+      "heading": "The future success of our oil and gas development and production operations depends in part upon our ability to develop additional oil and gas reserves that are economically recoverable, which involves risks that may result in a total loss of investment.",
+      "category": "Risks Related to our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r18",
+      "heading": "Our business requires the retention and recruitment of a skilled executive team and workforce, and difficulties recruiting and retaining executives and other key personnel could impair our ability to develop and implement our business strategy.",
+      "category": "Risks Related to our Business",
+      "theme": "people",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r19",
+      "heading": "Our substantial debt could adversely affect our financial health and make us more vulnerable to adverse economic conditions.",
+      "category": "Risks Related to Financing Our Business",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "If our consolidated cash flow is not sufficient to service our consolidated debt, and any future indebtedness that we incur, we will be forced to take actions such as reducing dividends, reducing or delaying our business activities, acquisitions, investments or capital expenditures, selling assets, or seeking additional equity capital.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We may also take such actions to reduce our indebtedness if we determine that our earnings (or consolidated EBITDA, as calculated in accordance with our revolving credit facility) may not be sufficient to meet our consolidated leverage targets or to comply with consolidated leverage ratios required under certain of our debt agreements.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r20",
+      "heading": "Our business, financial condition and operating results may be affected adversely by adverse changes in the availability, terms, and cost of capital or a reduction in the availability of credit.",
+      "category": "Risks Related to Financing Our Business",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r21",
+      "heading": "Our large amount of debt makes us vulnerable to increases in interest rates to the extent we have variable-rate debt and maturing fixed-rate debt.",
+      "category": "Risks Related to Financing Our Business",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r22",
+      "heading": "Our debt instruments may limit our financial flexibility and increase our financing costs.",
+      "category": "Risks Related to Financing Our Business",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r23",
+      "heading": "The FERC or state public utility commissions, such as the CPUC, may establish pipeline tariff rates that have a negative impact on us. In addition, the FERC, state public utility commissions, or our customers could initiate proceedings or file complaints challenging the tariff rates charged by our pipelines, which could have an adverse impact on us.",
+      "category": "Risks Related to Regulation",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r24",
+      "heading": "New or amended laws, policies, regulations and oversight requirements, and compliance complexity resulting from disparities in requirements imposed by federal, state, and local authorities, could adversely impact our earnings, cash flows, and operations.",
+      "category": "Risks Related to Regulation",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r25",
+      "heading": "Environmental, health, and safety laws and regulations could expose us to significant costs and liabilities.",
+      "category": "Risks Related to Regulation",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "While we believe we have utilized operating, handling, and disposal practices that were consistent with industry practices at the time",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r26",
+      "heading": "Increased regulatory requirements relating to the safety and integrity of our pipelines may require us to incur significant capital and operating expenses.",
+      "category": "Risks Related to Regulation",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r27",
+      "heading": "Changes in U.S. trade policy and the impact of tariffs may have a material adverse effect on our business and results of operations.",
+      "category": "Risks Related to Regulation",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r28",
+      "heading": "Climate-related risks and related regulation could result in significantly increased operating, capital, and other costs for us and could reduce demand for our products and services.",
+      "category": "Risks Related to Regulation",
+      "theme": "climate_transition",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r29",
+      "heading": "Increased regulation of exploration and production activities, including activity on public lands, could result in reductions or delays in drilling and completing new oil and natural gas wells, as well as reductions in production from existing wells, which could adversely impact the volumes of natural gas transported on our natural gas pipelines and our own oil and gas development and production activities.",
+      "category": "Risks Related to Regulation",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r30",
+      "heading": "The Jones Act includes restrictions on ownership by non-U.S. citizens of our U.S. point-to-point maritime shipping vessels, and failure to comply with the Jones Act, or changes to or a repeal of the Jones Act, could limit our ability to operate our vessels in the U.S. coastwise trade, result in the forfeiture of our vessels or otherwise adversely impact our earnings, cash flows, and operations.",
+      "category": "Risks Related to Regulation",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r31",
+      "heading": "The guidance we provide for our anticipated dividends is based on estimates. Circumstances may arise that lead to conflicts between using funds to pay anticipated dividends or to invest in our business.",
+      "category": "Risks Related to Ownership of Our Capital Stock",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Conversely, a decision to address such business needs might lead to the payment of dividends below the anticipated levels.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "As events present themselves or become reasonably foreseeable, our Board which determines our business strategy and our dividends, may decide to address those matters by reducing our anticipated dividends.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "Alternatively, because nothing in our governing documents or credit agreements prohibits us from borrowing to pay dividends, we could choose to incur debt to enable us to pay our anticipated dividends.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r32",
+      "heading": "Our certificate of incorporation restricts the ownership of our common stock by non-U.S. citizens within the meaning of the Jones Act. These restrictions may affect the liquidity of our common stock and may result in non-U.S. citizens being required to sell their shares at a loss.",
+      "category": "Risks Related to Ownership of Our Capital Stock",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "our certificate of incorporation provides that, if the number of shares of our common stock owned by non-U.S. citizens exceeds 22%, we have the ability to redeem shares owned by non-U.S. citizens to reduce the percentage of shares owned by non-U.S. citizens to 22%",
+          "section": "Item 1A"
+        }
+      ]
+    }
+  ],
+  "dropped_quotes": 0
+}

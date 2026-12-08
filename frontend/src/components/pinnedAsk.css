@@ -1,0 +1,65 @@
+/* Argus Start: the page content on the left, Ask ARP pinned on the right (final layout U). */
+.argus-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: var(--s-6); align-items: start; }
+.argus-layout > :first-child { min-width: 0; }
+@media (min-width: 1920px) { .argus-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); } }
+@media (max-width: 1100px) { .argus-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Waiting for you: one strip above the runs instead of a side card, so the runs table gets the width. */
+.argus-layout .argus-body { display: flex; flex-direction: column; gap: var(--s-4); }
+.argus-layout .argus-waiting { order: -1; align-self: stretch; width: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-6); padding: var(--s-3) var(--s-4); }
+.argus-layout .argus-waiting h2 { margin: 0; font-size: var(--text-md); }
+.argus-layout .argus-waiting-total { margin: 0; font-size: var(--text-xl); }
+.argus-layout .argus-waiting ul { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: 0; padding: 0; list-style: none; }
+.argus-layout .argus-waiting > a { margin-left: auto; }
+
+.argus-head-icon { flex: none; width: 112px; height: 96px; position: relative; } /* the workspace's drawing, left of the title as on every workspace page */
+.argus-head-icon svg { display: block; width: 100%; height: 100%; }
+
+.ask-panel {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--s-4)); /* under the top bar; the workspace row scrolls away */
+  display: flex;
+  flex-direction: column;
+  /* The panel starts ~330px down on load, so the question box must fit in the first screen from there. */
+  height: clamp(420px, calc(100vh - 360px), 820px);
+  background: var(--panel);
+  border: 1px solid var(--panel-border-strong);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+@media (max-width: 1100px) { .ask-panel { position: static; height: 520px; } }
+.ask-panel-head { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--panel-border); }
+.ask-panel-head > div { flex: 1; min-width: 0; }
+.ask-panel-head h2 { margin: 0; font-size: var(--text-md); }
+.ask-panel-head p { margin: 0; font-size: var(--text-xs); }
+.ask-panel-dot { flex: none; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8ed2d4, var(--accent) 45%, #14303a 90%); }
+.ask-panel-window { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); overflow-y: auto; background: var(--bg); }
+.ask-panel-window:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ask-panel-empty { margin: auto 0; }
+.ask-panel-empty ul { display: grid; gap: var(--s-2); margin: var(--s-3) 0 0; padding: 0; list-style: none; }
+.ask-panel-empty button { width: 100%; text-align: left; }
+.ask-panel-form { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-top: 1px solid var(--panel-border); }
+.ask-panel-skill { flex: 1 1 100%; display: flex; align-items: center; gap: var(--s-2); color: var(--muted); font-size: var(--text-xs); }
+.ask-panel-skill select { flex: 1; min-width: 0; margin: 0; }
+.ask-panel .ask-card .data-table :is(th, td, td:first-child) { white-space: nowrap; overflow-wrap: normal; text-transform: none; } /* a wide answer table scrolls inside its card instead of breaking words, headers read as the result's keys; beats .argus-start .data-table td:first-child */
+.ask-panel-form input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid var(--field-border); border-radius: var(--r-md); background: var(--bg); color: var(--text); font: inherit; }
+.ask-panel-form input:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.ask-panel-form button { height: 38px; margin: 0; }
+
+/* A page head with the workspace drawing (Argus Start's, and components/RdLabHead.tsx): the drawing (as tall as the title's capitals, its top on theirs) starts on the content edge, 24px before the title; the subtitle lines up with the title. */
+.argus-start, .ws-head { --head-fs: clamp(48px, 6.4vw, 92px); --cap: calc(var(--head-fs) * 0.72); --cap-top: calc(var(--head-fs) * 0.1); --head-icon-w: calc(var(--cap) * 1.5); }
+:is(.argus-start, .ws-head) .argus-head { justify-content: flex-start; align-items: flex-start; gap: var(--s-6); }
+:is(.argus-start, .ws-head) .argus-head-icon { width: var(--head-icon-w); height: var(--cap); margin-top: var(--cap-top); }
+.ws-head .argus-head h1 { flex: 1 1 0; min-width: 0; }
+:is(.argus-start, .ws-head) .argus-head-actions { margin-left: auto; align-self: center; gap: var(--s-3); } /* the actions on the right, centred on the head */
+:is(.argus-start, .ws-head) .argus-head-actions > * { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 40px; margin: 0; padding-block: 0; line-height: 1; }
+@media (min-width: 1101px) { :is(.argus-start, .ws-head) .argus-head + .help-text, .argus-start .argus-head + .help-text + .help-text { margin-left: calc(var(--head-icon-w) + var(--s-6)); } }
+@media (max-width: 760px) { :is(.argus-start, .ws-head) .argus-head { gap: var(--s-4); } } /* the drawing keeps the capitals' height on phones too */
+@media (max-width: 600px) { :is(.argus-start, .ws-head) .argus-head-actions { flex: 1 1 100%; margin-left: 0; flex-direction: column; align-items: stretch; } }
+/* Ask ARP starts level with the step boxes (below the one-line sentence above them) and is shorter by that much, so its question box stays on the first screen. */
+@media (min-width: 1101px) { .argus-tiles-help { height: var(--s-6); line-height: var(--s-6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+@media (min-width: 1101px) { .argus-start .argus-layout > .ask-panel { margin-top: calc(var(--s-6) + var(--s-6) + var(--s-3)); height: clamp(380px, calc(100vh - 420px), 820px); } }
+.argus-layout .argus-body > div { align-self: stretch; } /* the runs list takes the column; align-items: start had shrunk it to its content */
+.argus-start .table-wrap, .argus-start .data-table { width: 100%; }
+.argus-head-actions a.button-link.secondary { background: transparent; color: var(--accent); border: 1px solid var(--panel-border-strong); }
+.argus-head-actions a.button-link.secondary:hover { background: var(--accent-tint); }

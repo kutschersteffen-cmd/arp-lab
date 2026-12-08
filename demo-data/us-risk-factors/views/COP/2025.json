@@ -1,0 +1,217 @@
+{
+  "company_id": "COP",
+  "fiscal_year": 2025,
+  "source": "COP_2025.htm",
+  "status": "ok",
+  "risks": [
+    {
+      "id": "r1",
+      "heading": "Our operating results, our ability to execute on our strategy and the carrying value of our assets are exposed to the effects of volatile commodity prices or prolonged periods of low commodity prices.",
+      "category": "Risks Related to Our Industry",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r2",
+      "heading": "If we do not successfully develop resources, the scope of our business will decline, and our financial condition and results of operations may be adversely affected.",
+      "category": "Risks Related to Our Industry",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r3",
+      "heading": "The exploration and production of oil and gas is a highly competitive industry.",
+      "category": "Risks Related to Our Industry",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r4",
+      "heading": "Our ability to successfully execute on our plans to reduce operational GHG emissions intensity is subject to a number of risks and uncertainties and such reductions may be costly and challenging to achieve.",
+      "category": "Risks Related to Our Industry",
+      "theme": "climate_transition",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Our framework for managing climate-related business risk is set out in our Climate-related Risk Strategy, which describes our strategic flexibility, approach to reducing Scope 1 and 2 emissions intensity, technology choices and engagement efforts.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "Among other things, we have set near- and medium-term GHG intensity reduction targets, as well as targets around flaring and methane.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We continue to evaluate low carbon opportunities for potential future investment in support of our operational emission reduction targets.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "heading": "Estimates of crude oil, bitumen, natural gas and NGL reserves are imprecise and may be subject to revision, and any material change in the factors and assumptions underlying our estimates of crude oil, bitumen, natural gas and NGL reserves could impair the quantity and value of those reserves.",
+      "category": "Risks Related to Our Industry",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r6",
+      "heading": "Our business may be adversely affected by price controls; government-imposed limitations on production or exports of crude oil, bitumen, LNG, natural gas and NGLs; or the unavailability of adequate gathering, processing, compression, transportation, and pipeline facilities and equipment for our production of crude oil, bitumen, natural gas and NGLs.",
+      "category": "Risks Related to Our Industry",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r7",
+      "heading": "Our ability to manage risk or influence outcomes in joint ventures may be constrained.",
+      "category": "Risks Related to Our Industry",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r8",
+      "heading": "Our operations are subject to hazards and risks that require significant and continuous oversight.",
+      "category": "Risks Related to Our Industry",
+      "theme": "people",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "although we design and operate our business operations to accommodate expected climatic conditions",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "heading": "We expect to continue to incur substantial capital expenditures and operating costs as a result of our compliance with existing and future environmental laws and regulations.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r10",
+      "heading": "Existing and future laws, regulations and internal initiatives relating to global climate change, such as limitations on GHG emissions or provisions aimed at reducing such emissions, may impact or limit our business plans, result in significant expenditures, promote alternative uses of energy or reduce demand for our products.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "climate_transition",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r11",
+      "heading": "Broader investor and societal attention to and efforts to address global climate change may limit who can do business with us or our access to financial markets and could subject us to litigation.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "climate_transition",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r12",
+      "heading": "Political and economic developments could damage our operations and materially reduce our profitability and cash flows.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r13",
+      "heading": "Political and economic factors in international markets could have a material adverse effect on us.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r14",
+      "heading": "We may need additional capital in the future, and it may not be available on acceptable terms or at all.",
+      "category": "Other Risk Factors Facing our Business or Operations",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r15",
+      "heading": "Our business may be adversely affected by deterioration in the credit quality of, or defaults under our contracts with, third parties with whom we do business.",
+      "category": "Other Risk Factors Facing our Business or Operations",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r16",
+      "heading": "Our ability to execute our capital return program is subject to certain considerations.",
+      "category": "Other Risk Factors Facing our Business or Operations",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r17",
+      "heading": "There are substantial risks with any acquisitions or divestitures we have completed or that we may choose to undertake.",
+      "category": "Other Risk Factors Facing our Business or Operations",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We regularly review our portfolio and pursue growth through acquisitions and seek to divest noncore assets or businesses.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r18",
+      "heading": "Our technologies, systems and networks are subject to cybersecurity threats.",
+      "category": "Other Risk Factors Facing our Business or Operations",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Although we have business continuity plans in place, our operations may be adversely affected by significant and widespread disruption to our systems and infrastructure that support our business.",
+          "section": "Item 1A"
+        }
+      ]
+    }
+  ],
+  "dropped_quotes": 0
+}

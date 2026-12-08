@@ -1,0 +1,96 @@
+/* A workspace's page (spec app-layout-linear, slice 4). Colours come from the --arp-* palette only. */
+.wsp { --inset: 40px; --side: 380px; }
+.wsp > :not(.wk-head, .wsp-ask-wrap) { margin-inline: calc(var(--inset) - var(--pad-x)); }
+
+/* Head buttons */
+.wsp-btn { display: inline-flex; align-items: center; height: 36px; margin: 0; padding: 0 16px; border: 1px solid var(--arp-btn); border-radius: 6px; background: var(--arp-btn); color: var(--arp-onBtn); font: 500 14px/1 inherit; text-decoration: none; cursor: pointer; }
+.wsp-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.wsp-ghost, .wsp-ghost:hover:not(:disabled) { border-color: var(--arp-ghostEdge); background: var(--arp-ghost); color: var(--arp-ink); }
+.wsp-ghost:hover:not(:disabled) { background: var(--arp-hover); }
+
+/* Ask ARP: a popover under the head */
+.wsp-ask-wrap { position: relative; height: 0; z-index: 30; }
+.wsp-ask { position: absolute; top: 8px; left: var(--inset); width: min(520px, calc(100% - 2 * var(--inset))); box-shadow: var(--arp-shadow); }
+.wsp-ask .ask-panel { position: static; height: 440px; }
+
+/* Pills */
+.wsp-pills, .wsp-kinds { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 8px 0; }
+.wsp-pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; margin: 0; padding: 0 14px; border: 1px solid var(--arp-ghostEdge); border-radius: 999px; background: var(--arp-ghost); color: var(--arp-ink); font: 14px/1 inherit; cursor: pointer; }
+.wsp-pill span { color: var(--arp-ink2); font: 14px var(--font-mono); font-variant-numeric: tabular-nums; }
+.wsp-pill:hover:not(:disabled) { background: var(--arp-hover); }
+.wsp-pill[aria-pressed="true"], .wsp-pill[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--arp-btn); background: var(--arp-btn); color: var(--arp-onBtn); }
+.wsp-pill[aria-pressed="true"] span { color: inherit; }
+.wsp-pill-small { height: 28px; padding: 0 10px; font-size: 13px; }
+.wsp-pill-small span { font-size: 13px; }
+.wsp-kinds { margin-block: 12px; gap: 8px; }
+
+/* The pressed pill's box */
+.wsp-box { margin-block: 16px 0; padding: 16px 20px 14px; border-radius: 12px; background: var(--arp-wash); }
+.wsp-box-head { display: flex; align-items: baseline; justify-content: space-between; }
+.wsp-box h2, .wsp-needs h2, .wsp-activity h2, .wsp-band h2 { margin: 0; color: var(--arp-ink); font-size: 17px; font-weight: 600; }
+.wsp-box h2 span, .wsp-needs h2 span { margin-left: 6px; color: var(--arp-ink2); font-size: 14px; font-weight: 400; }
+.wsp-box-head a { color: var(--arp-teal); text-decoration: none; }
+.wsp-box ul, .wsp-activity ul, .wsp-steps { margin: 0; padding: 0; list-style: none; }
+.wsp-box li { border-top: 1px solid var(--arp-line); }
+.wsp-box li:first-child { margin-top: 12px; }
+.wsp-box li a { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; color: var(--arp-ink); text-decoration: none; }
+.wsp-note { color: var(--arp-ink3); font: 13px var(--font-mono); }
+.wsp-count { margin: 10px 0 0; color: var(--arp-ink3); font: 13px var(--font-mono); }
+
+/* Bands and step cards, with the right column beside them */
+.wsp-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: 24px; align-items: start; margin-top: 24px; }
+.wsp-bands { display: grid; gap: 20px; min-width: 0; }
+.wsp-band { padding: 20px 22px 22px; border-radius: 12px; background: var(--arp-wash); }
+.wsp-band-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.wsp-band-head .hub-run { margin: 0 0 0 auto; }
+.wsp-band-head .hub-run a, .wsp-band-head .hub-run button { min-height: 0; padding: 7px 18px; border-radius: 6px; background: var(--arp-btn); color: var(--arp-onBtn); }
+.wsp-done { margin: 10px 0 16px; color: var(--arp-ink2); }
+.wsp-done strong { color: var(--arp-ink); font-weight: 500; }
+.wsp-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.wsp-step { display: grid; align-content: start; gap: 8px; height: 100%; padding: 14px; border: 1px solid var(--arp-cardEdge); border-radius: 10px; background: var(--arp-ghost); box-shadow: var(--arp-shadow); color: var(--arp-ink); text-decoration: none; }
+a.wsp-step:hover { background: var(--arp-hover); }
+.wsp-step-wait { border-color: var(--arp-amber); }
+.wsp-planned { color: var(--arp-ink3); box-shadow: none; }
+.wsp-step-top { display: flex; align-items: center; gap: 8px; color: var(--arp-ink2); font-size: 13px; }
+.wsp-step-num { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: var(--arp-tint); font: 13px var(--font-mono); }
+.wsp-step-line.wsp-wait { color: var(--arp-amber); }
+.wsp-step-line.wsp-now { color: var(--arp-run); }
+.wsp-step-line.wsp-failed { color: var(--arp-red); }
+.wsp-step-title { font-size: 17px; font-weight: 600; }
+.wsp-step-does { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--arp-ink2); font-size: 14px; line-height: 1.45; }
+
+/* Right column */
+.wsp-side { display: grid; gap: 20px; min-width: 0; }
+.wsp-needs { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--arp-cardEdge); border-radius: 12px; background: var(--arp-ground); }
+.wsp-needs .wsp-kinds { margin-block: 0; }
+.wsp-needs .wsp-count { margin: 0; }
+.wsp-needs .decision { background: var(--arp-sel); box-shadow: none; }
+.wsp-activity { padding: 18px; border: 1px solid var(--arp-line); border-radius: 12px; }
+.wsp-activity ul { display: grid; gap: 14px; margin-top: 12px; }
+.wsp-run { display: grid; gap: 6px; }
+.wsp-run-line { display: flex; justify-content: space-between; color: var(--arp-ink2); font: 13px var(--font-mono); }
+.wsp-run-line span:last-child { color: var(--arp-run); }
+.wsp-bar { display: block; height: 3px; background: var(--arp-line); }
+.wsp-bar i { display: block; height: 100%; background: var(--arp-run); }
+.wsp-failed, .wsp-finished { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--arp-ink2); }
+.wsp-failed span { color: var(--arp-red); }
+
+/* 641 to 1279 px */
+@media (min-width: 641px) and (max-width: 1279px) {
+  .wsp { --side: 320px; }
+  .wsp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 640 px and less: the head stacks, what needs you comes before the bands, one column of cards */
+@media (max-width: 640px) {
+  .wsp { --inset: 0px; }
+  .wsp .wk-head { padding-inline: 0; }
+  .wsp .wk-head-crumb { display: none; } /* the phone bar names the page */
+  .wsp .wk-head-main { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .wsp .wk-head > :not(.wk-head-crumb) { margin-inline: var(--pad-x); }
+  .wsp > :not(.wk-head, .wsp-ask-wrap) { margin-inline: 0; }
+  .wsp-ask { left: 0; width: 100%; }
+  .wsp-grid { grid-template-columns: minmax(0, 1fr); }
+  .wsp-side { order: -1; }
+  .wsp-steps { grid-template-columns: minmax(0, 1fr); }
+}

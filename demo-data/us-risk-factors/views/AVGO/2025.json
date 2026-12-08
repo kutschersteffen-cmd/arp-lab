@@ -1,0 +1,471 @@
+{
+  "company_id": "AVGO",
+  "fiscal_year": 2025,
+  "source": "AVGO_2025.htm",
+  "status": "ok",
+  "risks": [
+    {
+      "id": "r1",
+      "heading": "Adverse global economic conditions could have a negative effect on our business, results of operations and financial condition and liquidity.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r2",
+      "heading": "Our business is subject to various governmental regulations. Compliance with these regulations may cause us to incur significant expense and failure to maintain compliance with applicable regulations could adversely affect our business.",
+      "category": "Risks Related to Our Business",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r3",
+      "heading": "Global political and economic conditions and other factors related to our international operations could adversely affect our business, financial condition and results of operations.",
+      "category": "Risks Related to Our Business",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We continuously manage product availability and costs in our supply chain to mitigate the direct and indirect impact of tariffs and other macroeconomic impacts.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "Although our policies and procedures prohibit us, our employees and our agents from engaging in unethical business practices and are designed to satisfy regulatory requirements",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "heading": "We operate in a highly cyclical semiconductor industry that is undergoing profound change due to AI.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r5",
+      "heading": "A significant reduction in demand from certain customers or loss of one or more of our significant customers may adversely affect our business.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r6",
+      "heading": "A slow or the unsuccessful return on our investments in research and development, expansion of our business strategy or adoption of new business models could materially adversely affect our business, financial condition, cash flows and margins.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r7",
+      "heading": "Winning business in the semiconductor solutions industry is an unpredictable process that is often lengthy in time and requires us to incur significant expenses, evolve our business strategy or adopt a new business model, which may negatively impact our results of operations, gross margin or cash flows.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r8",
+      "heading": "Dependence on contract manufacturing and suppliers of critical components within our supply chain may adversely affect our ability to bring products to market, damage our reputation and adversely affect our results of operations.",
+      "category": "Risks Related to Our Business",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r9",
+      "heading": "Failure to adjust our manufacturing and supply chain to meet customer demand could adversely affect our results of operations.",
+      "category": "Risks Related to Our Business",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r10",
+      "heading": "We purchase a significant amount of the materials, including components, used in our products from a limited number of suppliers.",
+      "category": "Risks Related to Our Business",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r11",
+      "heading": "Our business would be adversely affected by the departure of existing members of our senior management team.",
+      "category": "Risks Related to Our Business",
+      "theme": "people",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r12",
+      "heading": "Our gross margin is dependent on a number of factors, including our product mix, adoption of a new business model, price erosion, level of capacity utilization and commodity prices.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r13",
+      "heading": "Cybersecurity threats or other security breaches, or any other impairment of the confidentiality, integrity or availability of our IT systems, or those of one or more of our corporate infrastructure vendors, could have a material adverse effect on our business.",
+      "category": "Risks Related to Our Business",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Although these systems are designed to protect and secure our customers’, suppliers’ and employees’ confidential information, as well as our own proprietary information, we are, out of necessity, dependent on our vendors and third-party data centers to adequately address cybersecurity threats to their own systems and infrastructure, and timely deploy necessary mitigations.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "we continue to devote resources to protect our systems and data from unauthorized access or misuse",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r14",
+      "heading": "If we are unable to attract and retain qualified personnel, especially our engineering and technical personnel, we may not be able to execute our business strategy effectively.",
+      "category": "Risks Related to Our Business",
+      "theme": "people",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r15",
+      "heading": "A prolonged disruption of our or our customers’ or suppliers’ facilities or other significant operations could have a material adverse effect on our business, financial condition and results of operations.",
+      "category": "Risks Related to Our Business",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r16",
+      "heading": "We may be unable to maintain appropriate manufacturing capacity or product yields at our own manufacturing facilities, which could adversely affect our relationships with our customers, and our business, financial condition and results of operations.",
+      "category": "Risks Related to Our Business",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "From time to time, this requires us to invest in expansion or improvements of those facilities",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r17",
+      "heading": "We are subject to risks associated with our distributors and other channel partners, including product inventory levels and product sell-through.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r18",
+      "heading": "Failure of our software portfolio to manage and secure IT infrastructures and environments could have a material adverse effect on our business.",
+      "category": "Risks Related to Our Business",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Although we continually seek to improve our countermeasures to prevent such incidents",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r19",
+      "heading": "The growth of our software business depends on demand for our data center virtualization portfolio, as well as customer acceptance of our software, services and business strategy.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r20",
+      "heading": "If our software does not remain compatible with ever-changing operating environments, platforms, or third-party products, demand for our software and services could decrease, which could materially adversely affect our business.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r21",
+      "heading": "Failure to enter into software license agreements on a satisfactory basis could materially adversely affect our business.",
+      "category": "Risks Related to Our Business",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r22",
+      "heading": "Our use of open source software in certain software and services could materially adversely affect our business, financial condition, operating results and cash flow.",
+      "category": "Risks Related to Our Business",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Although we monitor our use of open source software to avoid subjecting our software to unintended conditions and security vulnerabilities",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r23",
+      "heading": "Our sales to government customers subject us to uncertainties and governmental regulations, which could have a material adverse effect on our business.",
+      "category": "Risks Related to Our Business",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r24",
+      "heading": "Failure to effectively manage our software solutions and services lifecycles could harm our business.",
+      "category": "Risks Related to Our Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "customers are informed when the software or services will be reaching their end of life or end of availability and will no longer be supported or receive updates and security patches",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "If these software solutions or services remain subject to a service contract, the customer may transition to alternative software or services.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r25",
+      "heading": "Competition in our industries could prevent us from growing our revenue.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "To remain competitive, we seek to evolve our business strategy or adopt new business models from time to time, such as the sale or leasing of AI racks or systems based on our XPUs",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r26",
+      "heading": "Our operating results are subject to substantial quarterly and annual fluctuations.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r27",
+      "heading": "We have pursued, and may in the future pursue, mergers, acquisitions, investments, joint ventures and dispositions, which could adversely affect our results of operations.",
+      "category": "Risks Related to Our Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r28",
+      "heading": "We may be involved in legal proceedings, including IP, securities litigation, and employee-related claims, which could, among other things, divert efforts of management and result in significant expense and loss of our IP rights.",
+      "category": "Risks Related to Our Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r29",
+      "heading": "We utilize a significant amount of IP in our business. Failure to protect the IP utilized in our business could adversely affect our business.",
+      "category": "Risks Related to Our Business",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r30",
+      "heading": "We are subject to warranty claims, product recalls and product liability.",
+      "category": "Risks Related to Our Business",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Although we maintain self-insured retentions for reasonably estimable liabilities, our reserves may be inadequate to cover such claims.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r31",
+      "heading": "The complexity of our products could result in unforeseen delays or expense or undetected defects or bugs, which could adversely affect the market acceptance of new products, damage our reputation with current or prospective customers, and materially and adversely affect our operating costs.",
+      "category": "Risks Related to Our Business",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r32",
+      "heading": "We collect, use, store, or otherwise process personal information, which subjects us to privacy and data security laws and contractual commitments, and our actual or perceived failure to comply with such laws and commitments could harm our business.",
+      "category": "Risks Related to Our Business",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r33",
+      "heading": "Corporate responsibility matters may adversely affect our relationships with customers and investors and increase compliance costs.",
+      "category": "Risks Related to Our Business",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r34",
+      "heading": "We must comply with technical standards and a variety of domestic and international laws and regulations in the manufacture and distribution of our semiconductors, the costs of which could have a material adverse effect on our business, financial condition and results of operations.",
+      "category": "Risks Related to Our Business",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r35",
+      "heading": "Our income taxes and overall cash tax costs are affected by a number of factors that could have a material, adverse effect on our financial results.",
+      "category": "Risks Related to Our Taxes",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r36",
+      "heading": "If our tax incentives or tax holiday arrangements change or cease to be in effect or applicable, our corporate income taxes could significantly increase.",
+      "category": "Risks Related to Our Taxes",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r37",
+      "heading": "We have potential tax liabilities as a result of VMware’s former controlling ownership by Dell, which could have an adverse effect on our financial condition and operating results.",
+      "category": "Risks Related to Our Taxes",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r38",
+      "heading": "Our substantial indebtedness could adversely affect our financial health and our ability to execute our business strategy.",
+      "category": "Risks Related to Our Indebtedness",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r39",
+      "heading": "Our stock price has been, and may in the future be, volatile and your investment could lose value.",
+      "category": "Risks Related to Owning Our Common Stock",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r40",
+      "heading": "The amount and frequency of our stock repurchases may fluctuate.",
+      "category": "Risks Related to Owning Our Common Stock",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r41",
+      "heading": "There can be no assurance that we will continue to declare cash dividends.",
+      "category": "Risks Related to Owning Our Common Stock",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    }
+  ],
+  "dropped_quotes": 0
+}

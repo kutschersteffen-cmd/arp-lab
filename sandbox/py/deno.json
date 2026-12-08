@@ -1,0 +1,5 @@
+{
+  "tasks": {
+    "fetch-pyodide": "deno run --allow-net=github.com,release-assets.githubusercontent.com,objects.githubusercontent.com --allow-read=. --allow-write=. --allow-run=tar fetch_pyodide.ts"
+  }
+}

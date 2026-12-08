@@ -1,0 +1,64 @@
+/* Theme Radar (spec theme-radar-screen): chart, filters and side panel. Colours and radii come from the tokens in index.css. */
+.radar-card { padding-inline: 0; }
+.radar-card > h2, .radar-card > .radar-filters, .radar-card > p, .radar-card > .radar-head { margin-inline: 20px; }
+.radar-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.radar-head h2 { margin: 0 0 var(--s-2); }
+
+.radar-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+.radar-layout[data-open] { grid-template-columns: minmax(0, 1fr) minmax(300px, 468px); }
+@media (max-width: 1000px) { .radar-layout[data-open] { grid-template-columns: minmax(0, 1fr); } }
+
+.radar-filters { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; margin-bottom: var(--s-3); }
+.radar-filters [role="group"] { display: flex; flex-wrap: wrap; gap: var(--s-1_5); align-items: center; }
+.radar-filters .radar-group-name { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.radar-filters button { background: transparent; color: var(--text); border: 1px solid var(--panel-border); border-radius: var(--r-sm); padding: var(--s-1) var(--s-3); font-size: var(--text-sm); font-weight: 500; }
+.radar-filters button:hover:not(:disabled) { background: var(--hover-fill); }
+.radar-filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-tint); }
+.radar-filters button .radar-count { font-family: var(--font-mono); font-size: var(--text-xs); margin-left: var(--s-1); }
+
+.radar-chart { display: block; width: 100%; height: auto; }
+.radar-grid { stroke: var(--panel-border); stroke-opacity: 0.55; }
+.radar-threshold { stroke: var(--field-border); stroke-dasharray: 4 4; stroke-opacity: 0.8; }
+.radar-tick, .radar-axis, .radar-threshold-text { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.radar-label { fill: var(--text); font-family: var(--font-display); font-size: 11.5px; pointer-events: none; }
+
+/* A flag's colour reaches its dot and its tail. Amber stays for what waits on a person, so accelerating takes the status yellow. */
+.radar-theme { --radar-colour: var(--neutral); }
+.radar-theme[data-tone="accelerating"] { --radar-colour: var(--mid); }
+.radar-theme[data-tone="rising"] { --radar-colour: var(--accent); }
+.radar-theme[data-tone="new"] { --radar-colour: var(--run); }
+.radar-theme[data-tone="cooling"] { --radar-colour: color-mix(in srgb, var(--accent) 45%, var(--neutral)); }
+.radar-tail { fill: none; stroke: var(--radar-colour); stroke-opacity: 0.5; stroke-width: 1.5; }
+.radar-dot { fill: var(--radar-colour); fill-opacity: 0.85; stroke: var(--bg); stroke-width: 1.5; cursor: pointer; }
+.radar-dot:hover { stroke: var(--text); }
+.radar-dot[data-selected] { stroke: var(--text); stroke-width: 2; }
+@media (max-width: 640px) { .radar-label { display: none; } }
+
+/* A fixed window onto the themes: a long scan scrolls inside it, the header stays put. */
+.radar-table-wrap { overflow: auto; max-height: 440px; margin: var(--s-3) 20px 0; overscroll-behavior: contain; }
+.radar-table thead th { position: sticky; top: 0; z-index: 1; background: var(--radar-table-bg, var(--bg)); }
+.radar-table tr[data-selected] td { background: var(--accent-tint); }
+.radar-table th, .radar-table td { padding-inline: var(--s-2); }
+.radar-table td:first-child { font-weight: 600; min-width: 11rem; }
+.radar-table td.radar-history { white-space: nowrap; }
+.radar-table th:nth-child(n+4), .radar-table td:nth-child(n+4) { text-align: right; }
+.radar-flag { font-family: var(--font-mono); font-size: var(--text-xs); }
+.radar-flag::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--radar-colour, var(--neutral)); }
+.radar-flag[data-tone="accelerating"] { --radar-colour: var(--mid); color: var(--mid); }
+.radar-flag[data-tone="rising"] { --radar-colour: var(--accent); }
+.radar-flag[data-tone="new"] { --radar-colour: var(--run); }
+.radar-flag[data-tone="cooling"] { --radar-colour: color-mix(in srgb, var(--accent) 45%, var(--neutral)); }
+.radar-review { color: var(--text); font-weight: 600; }
+
+.radar-panel { background: var(--panel); border: 1px solid var(--panel-border-strong); border-radius: var(--r-lg); padding: var(--s-4); min-width: 0; overflow-wrap: anywhere; }
+.radar-panel-head { display: flex; align-items: flex-start; gap: var(--s-3); }
+.radar-panel-head h2 { flex: 1; margin: 0; font-size: 1.1rem; }
+.radar-panel .radar-flagline { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); margin: var(--s-1) 0 var(--s-3); }
+.radar-panel h3 { margin: var(--s-4) 0 var(--s-1_5); font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.radar-panel table { width: 100%; font-family: var(--font-mono); font-size: var(--text-xs); border-collapse: collapse; }
+.radar-panel th { text-align: left; color: var(--muted); font-weight: 400; padding: var(--s-1) var(--s-1) var(--s-1) 0; }
+.radar-panel td { padding: var(--s-1) var(--s-1) var(--s-1) 0; border-top: 1px solid var(--panel-border); }
+.radar-panel .toolbar input { min-width: 0; flex: 1 1 140px; }
+.radar-panel-detail { font-size: var(--text-sm); line-height: 1.5; }
+.radar-panel-detail p, .radar-panel-detail li { overflow-wrap: anywhere; }
+.radar-panel-detail details { max-width: 100%; overflow-x: auto; }

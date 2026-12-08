@@ -1,0 +1,84 @@
+/* Theme graph page (spec theme-graph-view): toolbar, trace canvas, node cards, side panel. App tokens only. */
+.tg-crumb { margin: 0 0 var(--s-3); color: var(--muted); font-size: var(--text-sm); }
+.tg-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-3); }
+.tg-counts { margin-left: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-xs); color: var(--muted); }
+.tg-seg { display: inline-flex; border: 1px solid var(--field-border); border-radius: var(--r-sm); overflow: hidden; }
+.tg-seg button { border: 0; border-radius: 0; background: transparent; color: var(--text); padding: var(--s-1_5) var(--s-3); }
+.tg-seg button + button { border-left: 1px solid var(--field-border); }
+.tg-seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.tg-depth { display: inline-flex; align-items: center; gap: var(--s-2); }
+.tg-search { position: relative; }
+.tg-search ul { position: absolute; z-index: 5; margin: var(--s-1) 0 0; padding: var(--s-1); list-style: none; min-width: 100%; background: var(--panel); border: 1px solid var(--panel-border-strong); border-radius: var(--r-md); }
+.tg-search li button { display: block; width: 100%; text-align: left; background: transparent; color: var(--text); border: 0; padding: var(--s-1_5) var(--s-2); }
+.tg-search li button:hover { background: var(--hover-fill); }
+
+.tg-body { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: flex-start; }
+.tg-stage { flex: 1 1 560px; min-width: 0; overflow-x: auto; background: var(--well); border: 1px solid var(--panel-border); border-radius: var(--r-lg); padding: var(--s-4); }
+.tg-canvas { position: relative; }
+.tg-canvas svg { position: absolute; inset: 0; }
+.tg-edge { fill: none; stroke: var(--neutral); stroke-width: 1.4; }
+.tg-edge[data-proposed] { stroke: var(--hi); stroke-dasharray: 5 4; }
+.tg-edge[data-focus] { stroke: var(--accent-ink); stroke-width: 2; }
+.tg-edge-label { position: absolute; z-index: 1; border-radius: var(--r-sm); transform: translate(-50%, -50%); background: var(--well); padding: 0 var(--s-1); white-space: nowrap; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-xs); color: var(--accent-ink); }
+.tg-col-head, .tg-col-head-static { position: absolute; top: 0; margin: 0; font-size: var(--text-xs); font-weight: 400; color: var(--muted); }
+.tg-col-head-static { position: static; padding: var(--s-1_5) 0; }
+.tg-more-at { position: absolute; } /* width: CARD.w, set inline */
+.tg-more, .tg-list .tg-more { margin: 0; color: var(--muted); font-size: var(--text-xs); }
+
+.tg-card { position: absolute; min-height: 56px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: var(--s-0_5); text-align: left; padding: var(--s-1_5) var(--s-2); background: var(--panel); color: var(--text); border: 1px solid var(--panel-border); border-radius: var(--r-lg); }
+.tg-card:hover:not(:disabled) { background: var(--hover-fill); }
+.tg-card[data-proposed] { border: 1px dashed var(--hi); }
+.tg-card[aria-current="true"] { border: 2px solid var(--accent); background: var(--accent-tint); }
+.tg-card-meta { display: flex; align-items: center; gap: var(--s-1_5); font-size: var(--text-xs); color: var(--muted); line-height: 1.25; white-space: nowrap; overflow: hidden; }
+.tg-dot { flex: none; width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; background: var(--high); }
+.tg-dot[data-proposed] { background: transparent; border: 1.5px solid var(--hi); }
+.tg-card-kind { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tg-dist { flex: none; margin-left: auto; font-weight: 400; font-size: var(--text-xs); color: var(--muted); font-family: var(--font-mono, ui-monospace, monospace); }
+.tg-card-title { min-width: 0; font-weight: 500; font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tg-list { display: flex; flex-direction: column; gap: var(--s-2); }
+.tg-list .tg-card { position: static; min-height: 48px; height: auto; margin-bottom: var(--s-1_5); }
+
+.tg-panel { flex: 0 1 340px; min-width: 240px; }
+.tg-links { margin: 0; padding: 0; list-style: none; }
+.tg-links li { display: flex; align-items: baseline; gap: var(--s-2); padding: var(--s-1_5) 0; }
+.tg-links code { flex: none; min-width: 112px; font-size: var(--text-xs); color: var(--accent-ink); background: transparent; padding: 0; }
+.tg-links li > span:nth-child(2) { flex: 1; min-width: 0; }
+.tg-link-status { flex: none; font-size: var(--text-xs); color: var(--high); }
+.tg-link-status[data-status="proposed"] { color: var(--hi-ink); }
+.tg-tabs { display: flex; align-items: stretch; gap: var(--s-4); border-bottom: 1px solid var(--panel-border); margin-bottom: var(--s-3); }
+.tg-tabs span { display: flex; align-items: center; color: var(--muted); }
+.tg-tabs button { display: flex; align-items: center; margin: 0; border: 0; border-radius: 0; background: transparent; padding: var(--s-2) 0; color: var(--muted); }
+.tg-tabs button:hover:not(:disabled) { background: transparent; color: var(--text); }
+.tg-tabs button[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.tg-schema { flex: 1 1 520px; min-width: 0; max-width: 860px; }
+.tg-schema h2 { margin: 0; font-size: var(--text-lg); }
+.tg-schema > p { max-width: 640px; color: var(--muted); }
+.tg-banner { display: flex; gap: var(--s-2); align-items: center; padding: var(--s-2) var(--s-3); border: 1px solid var(--panel-border); border-radius: var(--r-md); background: var(--panel); color: var(--text); }
+.tg-table { width: 100%; border-collapse: collapse; }
+.tg-table th { text-align: left; font-weight: 400; color: var(--muted); font-size: var(--text-sm); padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--panel-border); }
+.tg-table td { vertical-align: middle; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--panel-border); font-family: var(--font-mono, ui-monospace, monospace); }
+.tg-table td:first-child { font-family: inherit; }
+.tg-table td button { background: transparent; border: 0; padding: 0; color: var(--text); font-weight: 500; text-align: left; }
+.tg-table td button:hover:not(:disabled) { background: transparent; text-decoration: underline; }
+.tg-table tr[data-selected] { background: var(--accent-tint); }
+.tg-workbench { display: flex; gap: var(--s-3); align-items: center; }
+.tg-workbench span { color: var(--muted); font-size: var(--text-sm); }
+.tg-fields { margin: 0; padding: 0; list-style: none; }
+.tg-fields li { display: flex; justify-content: space-between; gap: var(--s-3); padding: var(--s-1_5) 0; border-bottom: 1px solid var(--panel-border); }
+.tg-fields li span:last-child { color: var(--muted); font-size: var(--text-sm); white-space: nowrap; }
+.tg-words { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-xs); line-height: 1.7; }
+.tg-panel h2 { margin-top: 0; }
+.tg-panel-kind { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.tg-status { margin-left: var(--s-2); padding: 0 var(--s-2); border: 1px solid var(--high); border-radius: var(--r-sm); color: var(--high); font-size: var(--text-xs); }
+.tg-status[data-status="proposed"] { border-color: var(--hi); color: var(--hi-ink); }
+.tg-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--s-1_5) var(--s-4); }
+.tg-facts dt { color: var(--muted); }
+.tg-facts dd { margin: 0; }
+@media (max-width: 760px) { .tg-panel { flex-basis: 100%; } .tg-stage { padding: var(--s-3); } }
+
+.tg-review { display: flex; flex-direction: column; gap: var(--s-2); margin: var(--s-3) 0; }
+.tg-review label { display: flex; flex-direction: column; gap: var(--s-1); color: var(--muted); font-size: var(--text-sm); }
+.tg-review-actions { display: flex; gap: var(--s-2); }
+.tg-link-review { flex-direction: column; align-items: stretch; }
+.tg-link-open { display: flex; align-items: baseline; gap: var(--s-2); width: 100%; text-align: left; background: transparent; border: 0; padding: 0; color: var(--text); }
+.tg-link-open:hover:not(:disabled) { background: var(--hover-fill); }

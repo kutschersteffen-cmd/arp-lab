@@ -1,0 +1,106 @@
+/* The setup steps Companies, Documents and Schema in the board layout (spec app-layout-linear, 5.3 to 5.5):
+   a 40 px chain under the head, the work on the left, a 300 px column on the right behind a 1 px line.
+   Colours come from the --arp-* palette only. */
+.argus-flow .setup-chain { height: 40px; line-height: 39px; margin: 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-x); border-bottom: 1px solid var(--arp-line); font-size: 13px; }
+.argus-flow .setup-chain a { padding-bottom: 2px; }
+.argus-flow .set-wrap { margin-top: 20px; }
+
+.stp { display: grid; grid-template-columns: minmax(0, 1fr) 300px; margin: 0 calc(-1 * var(--pad-x)) -80px; min-height: calc(100vh - 88px); }
+.stp-main { display: grid; align-content: start; gap: 14px; min-width: 0; padding: 14px var(--pad-x) 24px; }
+.stp-rail { display: grid; align-content: start; gap: 14px; min-width: 0; padding: 16px var(--pad-x) 24px 20px; border-left: 1px solid var(--arp-line); }
+.stp-rail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.stp-rail-head h2 { margin: 0; color: var(--arp-ink); font-size: 15px; font-weight: 500; }
+.stp-rail-head .mono { color: var(--arp-ink); font-size: 15px; }
+.stp-strip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; margin: 0; color: var(--arp-ink2); font-size: 13px; }
+.stp-strip b { color: var(--arp-ink); font: 500 13px var(--font-mono); }
+.stp-strip .stp-strip-end { margin-left: auto; color: var(--arp-ink3); font-family: var(--font-mono); }
+.stp-chip { display: inline-block; padding: 1px 9px; border: 1px solid var(--arp-segEdge); border-radius: 999px; color: var(--arp-ink2); font: 12px var(--font-mono); white-space: nowrap; }
+.stp-chip.ok { border-color: var(--arp-green); color: var(--arp-green); }
+.stp-chip.warn { border-color: var(--arp-amber); color: var(--arp-amber); }
+
+/* Tables in the board's look: mono column heads, 1 px lines, no card. */
+.argus-flow :is(.stp, .stp-docs) .table-wrap { border: 0; border-radius: 0; background: none; box-shadow: none; overflow-x: auto; }
+.argus-flow :is(.stp, .stp-docs) .data-table { width: 100%; border-collapse: collapse; background: none; }
+.argus-flow :is(.stp, .stp-docs) .data-table th { padding: 8px; border-bottom: 1px solid var(--arp-line); background: none; color: var(--arp-ink3); font: 400 12px var(--font-mono); letter-spacing: 0; text-transform: none; }
+.argus-flow :is(.stp, .stp-docs) .data-table td { padding: 10px 8px; border-bottom: 1px solid var(--arp-line); color: var(--arp-ink2); font-size: 14px; vertical-align: middle; }
+.argus-flow :is(.stp, .stp-docs) .data-table :is(th, td):first-child { padding-left: 0; }
+.argus-flow .stp .data-table td[data-label="Company"] { min-width: 8rem; }
+.argus-flow .stp .data-table td[data-label="Company"] .xbrl-sub { display: block; margin: 2px 0 0; overflow-wrap: anywhere; }
+/* Next to the 300 px column the companies table has about 860 px at 1440: identifiers one per line and the
+   long columns in 13 px, so every column fits without sideways scrolling. */
+.argus-flow .stp .data-table td[data-label="Identifiers"] .xbrl-sub { display: block; margin: 0; white-space: nowrap; }
+.argus-flow .stp .data-table td:is([data-label="Extracted before"], [data-label="Documents on file"], [data-label="Matched"]) { font-size: 13px; }
+.argus-flow .stp .data-table td[data-label="Extracted before"] { min-width: 9rem; }
+.argus-flow .stp .data-table :is(th, td) { padding-left: 6px; padding-right: 6px; }
+.argus-flow .stp .data-table td:last-child .row-actions { flex-direction: column; align-items: flex-start; gap: 4px; }
+.argus-flow :is(.stp, .stp-docs) .data-table tbody tr:hover { background: var(--arp-hover); }
+.argus-flow :is(.stp, .stp-docs) .data-table .xbrl-name { display: block; color: var(--arp-ink); font-size: 15px; }
+.argus-flow :is(.stp, .stp-docs) .data-table .xbrl-sub { display: inline; margin-right: 10px; color: var(--arp-ink3); font: 12px var(--font-mono); }
+.argus-flow :is(.stp, .stp-docs) .data-table .await-text { color: var(--arp-amber); }
+.argus-flow :is(.stp, .stp-docs) .row-actions { gap: 12px; }
+
+/* The right column: the decisions (Ask ARP) and the way to bring companies in. */
+.stp-rail .card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.stp-rail .argus-ask { display: grid; gap: 10px; }
+.stp-rail .argus-ask-head { margin: 0; color: var(--arp-ink3); font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.stp-rail .argus-ask > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; color: var(--arp-ink2); font-size: 13px; }
+.stp-rail .argus-ask .row-actions { display: grid; gap: 8px; }
+.stp-rail .argus-ask .row-actions button.secondary { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0; padding: 9px 12px; border: 1px solid var(--arp-amber); border-radius: 6px; background: none; color: var(--arp-ink); font-size: 14px; font-weight: 400; text-align: left; }
+.stp-rail .argus-ask .row-actions button.secondary:hover:not(:disabled) { background: var(--arp-hover); }
+.stp-rail .argus-add { display: grid; gap: 10px; padding: 14px; border: 1px dashed var(--arp-ghostEdge); border-radius: 6px; }
+.stp-rail .argus-add > * { margin: 0; }
+.stp-rail .argus-add .help-text { color: var(--arp-ink3); font: 12px var(--font-mono); }
+.stp-rail .argus-add input[type="file"] { width: 100%; }
+.stp-rail .argus-one fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.stp-rail .argus-one legend { padding: 0; color: var(--arp-ink); font-size: 14px; font-weight: 500; }
+.stp-rail .argus-one .field-label { margin: 0; }
+.stp-rail .argus-one input { width: 100%; }
+.stp-rail .argus-flow-actions { display: grid; gap: 8px; justify-content: stretch; }
+.stp-rail .argus-flow-actions:empty { display: none; }
+
+/* Documents: the strip of counts, a quiet box for where the files come from, the files as lines. */
+.stp-docs .argus-docs-main { display: grid; align-content: start; gap: 14px; margin-top: 14px; }
+.stp-docs .argus-docs-setup { margin: 0; padding: 14px 18px; border: 1px solid var(--arp-cardEdge); border-radius: 10px; background: var(--arp-card); box-shadow: none; }
+.stp-docs .argus-docs-setup { grid-template-columns: max-content minmax(0, 1fr); align-items: end; column-gap: 32px; }
+.stp-docs .argus-docs-setup > :is(.argus-uploads, .row-actions) { grid-column: 1 / -1; }
+.stp-docs .argus-sources { align-self: end; gap: 6px 24px; }
+.stp-docs .argus-sources legend { margin-bottom: 6px; color: var(--arp-ink3); font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.stp-docs .argus-year { color: var(--arp-ink3); }
+.stp-docs .argus-year input { width: 6rem; }
+.stp-docs .argus-upload-row { padding: 4px 2px; border-color: var(--arp-line); }
+.stp-docs .argus-upload-rows { border-color: var(--arp-line); }
+.stp-docs .argus-upload-co { color: var(--arp-ink); font-size: 14px; }
+.stp-docs .argus-upload-row button { margin: 0; padding: 3px 12px; font-size: 13px; }
+.stp-docs .argus-ask-row { gap: 14px; }
+.stp-docs .argus-ask, .stp-docs .argus-ask-first { margin: 0; padding: 12px 16px; border: 1px solid var(--arp-cardEdge); border-radius: 10px; background: none; box-shadow: none; }
+.stp-docs .argus-ask-head { margin: 0; color: var(--arp-ink3); font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.stp-docs .argus-ask-row .muted { margin: 0; }
+.stp-docs .argus-state { font: 500 12px var(--font-mono); }
+.stp-docs .argus-state-kept { color: var(--arp-green); }
+
+/* Below the board's 1440 px the right column goes under the table, its parts side by side: next to it the
+   eight-column companies table would scroll sideways. */
+@media (max-width: 1439px) {
+  .stp { grid-template-columns: minmax(0, 1fr); margin-bottom: 0; min-height: 0; }
+  .stp-rail { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; padding: 16px var(--pad-x); border-left: 0; border-top: 1px solid var(--arp-line); }
+  .stp-rail > .stp-rail-head { grid-column: 1 / -1; }
+}
+
+/* Schema: what to extract on the left, the chosen schema's fields behind a 1 px line on the right. */
+.argus-flow .argus-schema-cols { gap: 0; align-items: stretch; margin: 0 calc(-1 * var(--pad-x)) 24px; border-bottom: 1px solid var(--arp-line); }
+.argus-flow .argus-schema-pick { align-content: start; padding: 18px 20px 24px var(--pad-x); border: 0; border-right: 1px solid var(--arp-line); border-radius: 0; background: none; box-shadow: none; }
+.argus-flow .argus-schema-pick h2 { color: var(--arp-ink3); font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.argus-flow .argus-schema-pick h2:first-child { color: var(--arp-ink); font: 600 18px var(--font-display, inherit); text-transform: none; letter-spacing: normal; }
+.argus-flow .argus-schema-fields { align-content: start; padding: 18px var(--pad-x) 24px 24px; }
+.argus-flow .argus-schema-fields h2 { font-size: 18px; }
+.argus-flow .argus-schema-fields .table-wrap { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.argus-flow .argus-schema-fields .data-table { width: 100%; border-collapse: collapse; background: none; }
+.argus-flow .argus-schema-fields .data-table th { padding: 8px 10px; border-bottom: 1px solid var(--arp-line); background: none; color: var(--arp-ink3); font: 400 12px var(--font-mono); letter-spacing: 0; text-transform: none; }
+.argus-flow .argus-schema-fields .data-table td { padding: 10px; border-bottom: 1px solid var(--arp-line); color: var(--arp-ink2); font-size: 14px; }
+.argus-flow .argus-schema-fields .data-table td:first-child { color: var(--arp-ink); }
+.argus-flow .argus-settings, .argus-flow .argus-run-list { margin-top: 0; }
+@media (max-width: 900px) {
+  .argus-flow .argus-schema-cols { grid-template-columns: minmax(0, 1fr); }
+  .argus-flow .argus-schema-pick { border-right: 0; border-bottom: 1px solid var(--arp-line); padding-right: var(--pad-x); }
+  .argus-flow .argus-schema-fields { padding-left: var(--pad-x); }
+}

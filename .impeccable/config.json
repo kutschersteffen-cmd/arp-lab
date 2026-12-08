@@ -1,0 +1,51 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "ibm plex mono",
+        "files": [
+          "scripts/atlas/**"
+        ],
+        "createdAt": "2026-10-18T13:24:53.022Z",
+        "reason": "Controller: Atlas page follows approved mockup A (IBM Plex Sans + Mono), separate from the React app's DESIGN.md"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ibm plex sans",
+        "files": [
+          "scripts/atlas/**"
+        ],
+        "createdAt": "2026-10-18T13:24:53.034Z",
+        "reason": "Controller: Atlas page follows approved mockup A (IBM Plex Sans + Mono), separate from the React app's DESIGN.md"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "scripts/atlas/index.html"
+        ],
+        "createdAt": "2026-10-18T13:24:53.046Z",
+        "reason": "Agent: verified false positive; detector reads #000 text on dark tokens, but no rendered element in dark mode computes rgb(0,0,0) (Playwright check)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-10-27T05:27:40.840Z"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-10-27T05:27:40.853Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "source serif 4",
+        "createdAt": "2026-11-08T11:44:25.507Z",
+        "reason": "Evidence paper source-excerpt serif defined in DESIGN.md (The Serif Means Source Rule)"
+      }
+    ]
+  }
+}

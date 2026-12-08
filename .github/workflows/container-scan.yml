@@ -1,0 +1,100 @@
+name: Container scan (nightly)
+
+# Scans the images that images.yml published (ghcr.io, tag main) every night, without a Docker daemon: Trivy reads them
+# straight from the registry. CI's Container image scan (ci.yml) only runs on a PR that changes a Dockerfile or
+# dependencies; this run catches the CVEs that appear later in an unchanged image (the 2026-12-05 openssl case).
+# Policy: no HIGH/CRITICAL with a fix available (the allow-list .github/allowlists/trivy.ignore holds the reviewed
+# exceptions). A failing image opens, or comments on, one issue per image. A second, advisory step lists the HIGH/CRITICAL
+# findings that have no fix yet, which a scanner such as Artifactory Xray would still flag.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  packages: read
+
+env:
+  REGISTRY: ghcr.io/kutschersteffen-cmd
+  TRIVY_IMAGE_SRC: remote
+
+jobs:
+  scan:
+    name: Scan ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [arp-backend, arp-frontend, arp-compute]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # Trivy reads the registry credentials from this login; they reach ghcr.io only.
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Free disk space
+        if: matrix.image == 'arp-compute'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Fixable HIGH/CRITICAL (fails the run)
+        id: fixable
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ matrix.image }}:main
+          severity: "CRITICAL,HIGH"
+          ignore-unfixed: true
+          scanners: vuln
+          exit-code: "1"
+          trivyignores: .github/allowlists/trivy.ignore
+          output: ${{ runner.temp }}/fixable.txt
+
+      - name: HIGH/CRITICAL without a fix (advisory)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        continue-on-error: true
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ matrix.image }}:main
+          severity: "CRITICAL,HIGH"
+          ignore-unfixed: false
+          scanners: vuln
+          exit-code: "0"
+          output: ${{ runner.temp }}/all.txt
+
+      - name: Put both reports in the run summary and the log
+        if: always()
+        run: |
+          cat "$RUNNER_TEMP/fixable.txt" 2>/dev/null | head -c 20000
+          {
+            echo "### ${{ matrix.image }}:main"
+            echo "#### Fixable HIGH/CRITICAL (after the allow-list)"
+            echo '```'; head -c 20000 "$RUNNER_TEMP/fixable.txt" 2>/dev/null || echo "no report"; echo '```'
+            echo "#### All HIGH/CRITICAL, fixed or not (advisory)"
+            echo '```'; head -c 20000 "$RUNNER_TEMP/all.txt" 2>/dev/null || echo "no report"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update the issue
+        if: steps.fixable.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Nightly scan: ${{ matrix.image }}:main has fixable HIGH/CRITICAL vulnerabilities"
+        run: |
+          # A scan that failed without a findings table (registry or network error) fails the run below but opens no issue.
+          grep -q "Total: [1-9]" "$RUNNER_TEMP/fixable.txt" || { echo "no findings table: not opening an issue"; exit 0; }
+          body="Found by the nightly container scan: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+
+          $(head -c 6000 "$RUNNER_TEMP/fixable.txt")
+
+          Fix: rebuild with the patched base image (merge the Dependabot digest PR) or upgrade the package; an accepted exception goes in .github/allowlists/trivy.ignore with an expiry."
+          n=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$TITLE" --body "$body"; fi
+
+      - name: Fail the run when fixable findings exist
+        if: steps.fixable.outcome == 'failure'
+        run: exit 1

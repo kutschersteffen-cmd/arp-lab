@@ -1,0 +1,23 @@
+/* Argus run review (#/argus/<flow>/review): head, three tiles, the summary box and the list to look at. Colours and radii come from the tokens in index.css. */
+.argus-rr-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--s-3) var(--s-6); margin-bottom: var(--s-4); }
+.argus-rr-kicker { font: var(--text-sm) var(--font-mono); color: var(--muted); }
+.argus-rr-head h1 { margin: var(--s-1) 0 0; }
+.argus-rr-sub { margin: var(--s-2) 0 0; font: var(--text-sm) var(--font-mono); color: var(--muted); }
+.argus-rr-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.argus-rr-actions > * { margin: 0; }
+.argus-rr-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin-bottom: var(--s-4); }
+.argus-rr-tile, .argus-rr-box, .argus-rr-summary, .argus-rr-table { border: 1px solid var(--panel-border); border-radius: var(--r-lg); background: var(--panel); }
+.argus-rr-tile { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-3) var(--s-4); }
+.argus-rr-tile span { font: var(--text-xs) var(--font-mono); letter-spacing: 0.04em; color: var(--muted); }
+.argus-rr-tile b { font: 600 1.375rem var(--font-mono); font-variant-numeric: tabular-nums; }
+.argus-rr-clean { color: var(--high); }
+.argus-rr-box { padding: var(--s-4); margin-bottom: var(--s-4); }
+.argus-rr-summary { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3) var(--s-4); margin-bottom: var(--s-4); border-color: var(--panel-border-strong); }
+.argus-rr-summary h2 { margin: 0; font-size: var(--text-base); }
+.argus-rr-summary p { margin: var(--s-2) 0 0; line-height: 1.55; max-width: 80ch; }
+.argus-rr-orb { flex: none; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8ed2d4, var(--accent) 45%, #14303a 90%); }
+.argus-rr-table { overflow: hidden; margin-bottom: var(--s-4); }
+.argus-rr-table h2 { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--panel-border); font-size: var(--text-base); }
+.argus-rr-table h2 span { font: var(--text-xs) var(--font-mono); font-weight: 400; color: var(--muted); }
+.argus-rr-table .table-wrap { margin: 0; }
+@media (max-width: 760px) { .argus-rr-tiles { grid-template-columns: 1fr; } .argus-rr-table h2 { flex-direction: column; align-items: flex-start; gap: var(--s-1); } }

@@ -1,0 +1,250 @@
+/* Argus results list and review detail: component styles. Colours and radii come from the tokens in index.css. */
+
+/* CheckList: one line per applied check. Green passed, yellow warning, red blocking; amber only for "your decision". */
+.check-list { margin: var(--s-2) 0; }
+.check-list-head { margin: 0 0 var(--s-1_5); font: var(--text-xs) var(--font-mono); color: var(--muted); }
+.check-count-pass { color: var(--high); }
+.check-count-warn { color: var(--mid); }
+.check-count-block { color: var(--low); }
+.check-list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.check-step { margin: 0; }
+.check-step-body, .check-step-button {
+  display: grid; grid-template-columns: 1.25rem 7.5rem minmax(0, 1fr); gap: var(--s-2); align-items: baseline;
+  width: 100%; margin: 0; padding: var(--s-1) var(--s-2); border: 0; border-radius: var(--r-sm);
+  background: transparent; color: var(--text); font: inherit; font-size: var(--text-sm); text-align: left;
+}
+.check-step-button { cursor: pointer; }
+.check-step-button:hover { background: var(--hover-fill); }
+.check-step[aria-current="true"] > :is(.check-step-button, .check-step-body) { background: var(--accent-tint); }
+.check-mark { text-align: center; }
+.check-category { font: var(--text-xs) var(--font-mono); color: var(--muted); letter-spacing: 0.04em; }
+.check-text { min-width: 0; overflow-wrap: anywhere; }
+.check-step-pass .check-mark { color: var(--high); }
+.check-step-warn .check-mark { color: var(--mid); }
+.check-step-block .check-mark { color: var(--low); }
+@media (max-width: 560px) {
+  .check-step-body, .check-step-button { grid-template-columns: 1.25rem minmax(0, 1fr); }
+  .check-category { grid-column: 2; }
+  .check-text { grid-column: 2; }
+}
+
+/* Results list, final layout: one 44 px line per value, one primary action, the rest behind "Review →" and "⋯". */
+.argus-results-head { align-items: flex-start; flex-wrap: nowrap; gap: var(--s-4); }
+.argus-results-head .argus-head-actions { flex: none; display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.argus-toolbar { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.argus-toolbar .argus-mine { margin: 0; height: 32px; padding: 0 var(--s-3); border: 1px solid var(--panel-border-strong); border-radius: var(--r-sm); }
+.argus-mine:has(input:checked) { border-color: var(--accent); }
+.argus-mine-n { font: 500 var(--text-sm) var(--font-mono); }
+.argus-toolbar-rule { width: 1px; height: 20px; margin: 0 var(--s-1); background: var(--panel-border); }
+.argus-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.argus-chip { height: 32px; margin: 0; padding: 0 var(--s-3); border: 1px solid var(--panel-border); border-radius: var(--r-sm); background: transparent; color: var(--muted); font: 500 var(--text-sm) var(--font-sans, inherit); cursor: pointer; }
+.argus-chip:hover { background: var(--hover-fill); }
+.argus-chip[aria-pressed="true"] { background: var(--panel-2); border-color: var(--panel-border-strong); color: var(--text); }
+.argus-chip-n { font-family: var(--font-mono); }
+.argus-filter { position: relative; margin-left: 0; width: 16rem; max-width: 100%; }
+.argus-filter input { width: 100%; height: 32px; padding: 0 2.25rem 0 var(--s-3); border: 1px solid var(--panel-border-strong); border-radius: var(--r-sm); background: transparent; color: var(--text); font: inherit; font-size: var(--text-sm); }
+.argus-filter kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 0 5px; border: 1px solid var(--panel-border-strong); border-radius: 3px; font: var(--text-xs) var(--font-mono); color: var(--muted); pointer-events: none; }
+.argus-filter input:not(:placeholder-shown) + kbd { display: none; }
+
+@media (min-width: 900px) {
+  .argus-table { table-layout: fixed; }
+  .argus-table th, .argus-table td { padding: 0 var(--s-2); vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .argus-table tr:not(.argus-group-head):not(.argus-row-more) { height: 44px; }
+  .argus-table th { height: 32px; font: var(--text-xs) var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
+  .argus-table th:nth-child(1), .argus-table td:nth-child(1) { width: 14px; padding: 0; }
+  .argus-table th:nth-child(2) { width: auto; }
+  .argus-table th:nth-child(3) { width: 7.5rem; }
+  .argus-table th:nth-child(4) { width: 11rem; }
+  .argus-table th:nth-child(5) { width: 3.5rem; }
+  .argus-table th:nth-child(6) { width: 9.5rem; }
+  .argus-table th:nth-child(7) { width: 11.5rem; }
+  .argus-table th:nth-child(8) { width: 20rem; text-align: right; }
+  .argus-table td.argus-decision { text-align: right; overflow: visible; }
+}
+.argus-conf, .argus-period, .argus-src, .argus-st { font-family: var(--font-mono); font-size: var(--text-sm); }
+.argus-st .argus-mark { margin-right: var(--s-2); }
+.argus-st > span:not(.argus-mark):not(.await-text) { color: var(--muted); }
+.argus-ungrounded { color: var(--low); }
+.argus-row-await[data-cursor], .argus-table tr[data-cursor] { background: var(--accent-tint); }
+.argus-group-head th { height: 40px; background: var(--panel); border-top: 1px solid var(--panel-border); vertical-align: middle; }
+.argus-fold { width: 22px; height: 22px; min-height: 0; margin: 0 var(--s-2) 0 0; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: var(--text-sm); cursor: pointer; }
+.argus-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--s-2); }
+.data-table .argus-actions button.argus-primary { height: 32px; margin: 0; padding: 0 var(--s-3); border: 1px solid var(--accent); border-radius: var(--r-sm); background: transparent; color: var(--accent); font: 500 var(--text-sm) var(--font-sans, inherit); white-space: nowrap; cursor: pointer; }
+.argus-actions .argus-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.argus-review-link { display: inline-flex; align-items: center; height: 32px; padding: 0 var(--s-3); border: 1px solid var(--panel-border-strong); border-radius: var(--r-sm); color: var(--text); font-size: var(--text-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
+tr[data-cursor] .argus-review-link { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.argus-actions .argus-more { width: 32px; height: 32px; margin: 0; padding: 0; border: 1px solid var(--panel-border-strong); border-radius: var(--r-sm); background: transparent; color: var(--text); cursor: pointer; }
+.argus-actions-error { display: block; font-size: var(--text-xs); white-space: normal; }
+.argus-row-more td { padding: var(--s-2) var(--s-3); background: var(--panel); white-space: normal; }
+.argus-row-more .review-controls { margin: 0; max-width: 56rem; }
+.argus-keys { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-4); margin: var(--s-3) 0 0; padding: var(--s-1_5) var(--s-3); border-top: 1px solid var(--panel-border); background: var(--panel); font: var(--text-xs) var(--font-mono); color: var(--muted); }
+@media (max-width: 899px) { .argus-results-head { flex-wrap: wrap; } .argus-toolbar { flex-basis: 100%; } .argus-filter { width: 100%; } .argus-keys > span:last-child { display: none; } }
+
+/* Results list (Argus step 5): rows grouped per company, a small square marks what waits, the open source sits beside the list. */
+.argus-results-split .source-panel { flex-basis: min(36%, 30rem); }
+.argus-group + .argus-group { border-top: 1px solid var(--panel-border); }
+.argus-group-head th {
+  padding: var(--s-3) var(--s-3) var(--s-1_5); background: transparent; text-align: left; font-weight: 500; border: 0; text-transform: none;
+}
+.argus-group-name { font-weight: 600; }
+.argus-group-ticker { margin-left: var(--s-2); font: var(--text-xs) var(--font-mono); color: var(--muted); }
+.argus-group-count { margin-left: var(--s-3); font: var(--text-xs) var(--font-mono); color: var(--muted); }
+.argus-mark {
+  display: inline-block; width: 8px; height: 8px; margin-right: var(--s-2); vertical-align: baseline;
+  background: currentColor; border-radius: 0;
+}
+/* the amber of a waiting row is the existing .await-text colour, set in the markup */
+.argus-mark:not(.await-text) { color: var(--high); }
+.argus-mark-rejected:not(.await-text) { color: var(--low); }
+@media (max-width: 640px) {
+  /* the group header names the company; a row names it only to say it is kept from an earlier run */
+  .argus-results td[data-label="Company"]:not(:has(.xbrl-sub)) { display: none; }
+  .data-table.stack-on-phone .argus-group-head { padding: 0; border: 0; background: none; }
+  .data-table.stack-on-phone .argus-group-head th { display: flex; justify-content: space-between; padding: var(--s-1_5) 0 0; }
+  .argus-group-count { margin-left: var(--s-2); }
+}
+
+/* Argus detail: company rail | the flow with its review dock | the source document. */
+.argus-detail-bar { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--panel-border); margin-bottom: var(--s-3); }
+.argus-detail-back { font-weight: 500; }
+.argus-detail-crumb { flex: 1; min-width: 0; color: var(--muted); overflow-wrap: anywhere; }
+.argus-detail-crumb strong { color: var(--text); font-weight: 500; }
+.argus-detail-pos { font: var(--text-xs) var(--font-mono); color: var(--muted); white-space: nowrap; }
+.argus-detail-bar button { width: 32px; height: 32px; min-height: 0; padding: 0; }
+.argus-detail-link { font-size: var(--text-sm); }
+.argus-detail-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3); align-items: start; }
+.argus-detail-grid-source { grid-template-columns: auto minmax(0, 1fr) 20px min(var(--panel-w, 460px), 55vw); gap: var(--s-3) 0; }
+.argus-detail-grid-source > .company-rail { margin-right: var(--s-3); }
+.panel-handle { align-self: stretch; }
+.panel-handle .resize-grip { height: 100%; background: var(--panel-border); }
+.argus-detail-grid .source-panel { flex-basis: auto; position: sticky; top: 5rem; max-height: calc(100vh - 6rem); overflow: auto; }
+.argus-detail-main { min-width: 0; display: flex; flex-direction: column; gap: var(--s-3); }
+
+.company-rail { width: 4rem; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--panel-border); border-radius: var(--r-lg); overflow: hidden; }
+.company-rail-open { width: 12rem; }
+.company-rail ul { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow-y: auto; }
+.company-rail-toggle { align-self: center; width: 32px; height: 28px; min-height: 0; margin: var(--s-2) 0; padding: 0; }
+.company-rail-item { display: flex; justify-content: space-between; gap: var(--s-2); width: 100%; min-height: 40px; margin: 0; padding: 0 var(--s-2); border: 0; border-top: 1px solid var(--panel-border); border-radius: 0; background: transparent; color: var(--muted); font: var(--text-xs) var(--font-mono); text-align: left; align-items: center; cursor: pointer; }
+.company-rail:not(.company-rail-open) .company-rail-item { justify-content: center; }
+.company-rail-item:hover { background: var(--hover-fill); }
+.company-rail-item[aria-current="true"] { background: var(--accent-tint); color: var(--text); font-weight: 600; }
+.company-rail-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.company-rail-total { margin: 0; padding: var(--s-2); border-top: 1px solid var(--panel-border); text-align: center; font: var(--text-xs) var(--font-mono); color: var(--muted); }
+
+/* Each value and its passage are one card: the value on the left, a strip to move the split, the passage on the right. */
+:root { --pair-ground: var(--well); }
+:root[data-theme="light"] { --pair-ground: #FAFBFD; }
+.field-flow { display: grid; gap: var(--s-3); --pair-cols: minmax(0, var(--split-value, 46fr)) 20px minmax(0, var(--split-passage, 54fr)); }
+.pair-head { display: grid; grid-template-columns: var(--pair-cols); align-items: end; min-height: 20px; font: 500 var(--text-xs) var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.field-flow-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.pair { display: grid; grid-template-columns: var(--pair-cols); background: var(--panel); border: 1px solid var(--panel-border); border-radius: var(--r-lg); overflow: hidden; }
+.pair-bad:not([aria-current]) { border-color: var(--low-fill, var(--low)); }
+/* the frame is the whole card's: an outline drawn over both halves, so the tinted passage cannot cover it */
+.pair[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (prefers-reduced-motion: no-preference) { .pair { transition: outline-color var(--dur-fast) var(--ease); } }
+/* the card clips what overflows it, so a keyboard focus ring sits inside the control */
+.pair-value:focus-visible, .pair-handle:focus-visible, .pair-passage-head .link-button:focus-visible { outline-offset: -4px; }
+button.pair-value, button.pair-value:hover:not(:disabled) {
+  display: flex; flex-direction: column; gap: var(--s-2); margin: 0; padding: var(--s-3) var(--s-4); border: 0; border-radius: 0;
+  background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+button.pair-value:hover:not(:disabled) { background: var(--hover-fill); }
+.pair-code { font: var(--text-xs) var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.pair-question { font-weight: 500; line-height: 1.35; }
+.pair-topic { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); font-size: var(--text-xs); }
+.pair-field { color: var(--accent-ink); }
+.pair-schema { padding-left: var(--s-3); border-left: 1px solid var(--panel-border-strong); color: var(--muted); }
+.pair-foot, .pair-foot-line { margin-top: auto; padding-top: var(--s-2); border-top: 1px solid var(--panel-border); }
+.pair-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); font: var(--text-xs) var(--font-display); color: var(--muted); }
+.pair-verdict { font: 600 1.125rem/1.2 var(--font-display); letter-spacing: -0.01em; color: var(--text); overflow-wrap: anywhere; }
+.pair-foot .argus-mark { margin-right: var(--s-1_5); }
+.resize-handle, .resize-handle:hover:not(:disabled) { display: flex; justify-content: center; align-items: center; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: col-resize; touch-action: none; }
+.resize-grip { width: 2px; height: 28px; border-radius: 2px; background: var(--panel-border-strong); }
+.resize-handle:hover .resize-grip, .resize-handle:focus-visible .resize-grip { background: var(--accent); }
+.pair-handle, .pair-handle:hover:not(:disabled) { background: var(--bg); box-shadow: inset 1px 0 0 var(--panel-border); }
+.pair-passage { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3) var(--s-4); background: var(--pair-ground); }
+.pair-passage-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); font: 500 var(--text-xs) var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.pair-passage-head .link-button { margin: 0; padding: 0; border: 0; font-size: var(--text-xs); letter-spacing: 0; text-transform: none; }
+.pair-quote { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; margin: 0; font: 1rem/1.55 "Source Serif 4", Georgia, serif; color: var(--text); }
+.pair-foot-line { display: flex; align-items: center; gap: var(--s-2); margin-bottom: 0; font-size: var(--text-xs); color: var(--muted); }
+.pair-dot { flex: none; width: 8px; height: 8px; background: var(--high-fill, var(--high)); }
+.pair-bad .pair-foot-line { color: var(--low); }
+.pair-bad .pair-dot { background: var(--low-fill, var(--low)); }
+
+/* the opaque backing keeps the flow from showing through the dock's tinted NEEDS YOU state */
+.review-dock-sticky { position: sticky; bottom: 0; z-index: 5; border-radius: var(--r-lg); background: var(--panel); }
+.review-dock { border-width: 1px; border-style: solid; border-radius: var(--r-lg); background: var(--panel); }
+.review-dock:not(.argus-tile-await) { border-color: var(--panel-border); }
+.argus-detail .pair { scroll-margin-bottom: 13rem; }
+.review-dock-bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-3); min-height: 52px; padding: var(--s-1_5) var(--s-3); }
+.review-dock-toggle { width: 28px; height: 28px; min-height: 0; padding: 0; }
+.review-dock-question { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.review-dock-kicker { font: var(--text-xs) var(--font-mono); margin-right: var(--s-2); }
+.review-dock-counts { font: var(--text-xs) var(--font-mono); color: var(--muted); white-space: nowrap; }
+.review-dock-actions .review-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.review-dock-actions .review-quiet { flex-basis: 100%; }
+.review-dock-body { max-height: 22rem; overflow-y: auto; padding: var(--s-2) var(--s-3) var(--s-3); border-top: 1px solid var(--panel-border); }
+.review-dock-why { margin: 0 0 var(--s-2); color: var(--muted); font-size: var(--text-sm); }
+.review-dock-body .check-list ol { grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); column-gap: var(--s-4); }
+
+@media (max-width: 1100px) {
+  .argus-detail-grid-source { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3); }
+  .argus-detail-grid-source > .company-rail { margin-right: 0; }
+  .argus-detail-grid-source .source-panel { grid-column: 1 / -1; }
+  .panel-handle { display: none; }
+}
+@media (max-width: 640px) {
+  .argus-detail-grid, .argus-detail-grid-source { grid-template-columns: minmax(0, 1fr); }
+  .company-rail { display: none; }
+}
+@media (max-width: 899px) {
+  .pair, .pair-head { grid-template-columns: minmax(0, 1fr); }
+  .pair-head > :nth-child(n + 2), .pair-handle { display: none; }
+}
+
+.data-table button.argus-fold { border: 0; background: transparent; }
+.argus-src .link-button { display: inline; height: auto; margin: 0; line-height: 1; font: inherit; }
+.argus-actions { flex-wrap: nowrap; }
+.argus-actions .walkthrough-link { margin: 0; white-space: nowrap; font-size: var(--text-sm); line-height: 32px; }
+/* Argus detail, final layout: a compact bar instead of the flow title and step bar, a one-line review dock, a paged source panel. */
+.argus-flow-detail { padding-top: 0; }
+.app-main:has(> .argus-flow-detail) { padding-top: var(--s-3); }
+.argus-detail-bar { gap: var(--s-3); min-height: 44px; padding: 0 var(--s-1); }
+.argus-detail-sep { color: var(--panel-border-strong); }
+.review-controls-compact { margin: 0; padding: 0; background: transparent; }
+.review-controls-compact .decision-bar { display: flex; flex-wrap: nowrap; gap: var(--s-2); }
+.review-controls-compact .decision-bar button { height: 34px; margin: 0; white-space: nowrap; }
+.review-quiet[hidden] { display: none; }
+.review-dock-why strong { margin-right: var(--s-2); font: 500 var(--text-xs) var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.review-dock-question { overflow-wrap: anywhere; }
+.review-dock-bar { flex-wrap: nowrap; }
+@media (max-width: 900px) { .review-dock-bar { flex-wrap: wrap; } .review-dock-question { white-space: normal; } }
+/* a decision opened in the dock: its reason, value field and hint get their own row under the bar instead of squeezing the question */
+.review-dock-bar:has(.inline-fields) { flex-wrap: wrap; }
+.review-dock-actions:has(.inline-fields) { flex-basis: 100%; }
+.review-controls-compact .inline-fields, .review-controls-compact > p { flex-basis: 100%; }
+@media (max-width: 900px) { .argus-detail-bar { flex-wrap: wrap; } .argus-detail-crumb { flex-basis: 100%; order: 3; } }
+.source-pagebar { display: flex; align-items: center; gap: var(--s-2); }
+.source-pagebar > button { width: 30px; height: 30px; min-height: 0; margin: 0; padding: 0; }
+.source-pagebar-page { padding: 0 var(--s-2); border: 1px solid var(--panel-border-strong); border-radius: var(--r-sm); font: var(--text-sm) var(--font-mono); line-height: 28px; }
+.source-pagebar-open { margin-left: auto; }
+/* zoom (Argus Detail only): the panel keeps its size, the zoomed excerpt and page scroll inside it */
+.source-panel-zoomable .source-panel-header { flex-wrap: wrap; align-items: center; }
+.source-panel-zoomable .source-excerpt { flex: none; max-height: 9rem; overflow: auto; }
+.source-zoom { order: 3; flex-basis: 100%; display: flex; align-items: center; gap: var(--s-1); font: var(--text-xs) var(--font-mono); }
+.source-zoom > span { min-width: 3rem; text-align: center; }
+.source-zoom button { min-height: 0; height: 28px; margin: 0; }
+.source-zoom button.secondary { width: 30px; padding: 0; }
+.source-zoom button.link-button { padding: 0 var(--s-1); font: var(--text-xs) var(--font-display); }
+
+.argus-kicker { margin: 0; font: var(--text-xs) var(--font-mono); letter-spacing: 0.08em; color: var(--muted); }
+.argus-results-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.argus-results-links > a:not(.button-link) { color: var(--accent); text-decoration: none; }
+
+/* Step 5, transition plans: disclosed indicators per company as a quiet two-column list. */
+.argus-walk-talk-caption { margin: var(--s-3) 0 var(--s-1); font: var(--text-xs) var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.argus-walk-talk { max-width: 44rem; margin: 0 0 var(--s-4); padding: 0; list-style: none; border: 1px solid var(--panel-border); border-radius: var(--r-sm); }
+.argus-walk-talk li { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--s-1) var(--s-4); align-items: baseline; padding: var(--s-1_5) var(--s-3); font-size: var(--text-sm); }
+.argus-walk-talk li + li { border-top: 1px solid var(--panel-border); }
+.argus-walk-talk-line { font-family: var(--font-mono); color: var(--muted); }
+@media (max-width: 560px) { .argus-walk-talk li { grid-template-columns: minmax(0, 1fr); } }

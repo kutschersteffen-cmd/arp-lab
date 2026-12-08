@@ -1,0 +1,4 @@
+{"id": "tp-siemens", "question": "What does the newest transition plan assessment for Siemens say? Return it, or null when ARP has none.", "expected_capabilities": ["resolve_entities", "query_facts"]}
+{"id": "tp-shell", "question": "Does ARP have a reviewed transition plan for Shell? Return the company and its verdict, or say none.", "expected_capabilities": ["resolve_entities", "query_facts"]}
+{"id": "tp-two-companies", "question": "Compare the newest transition plan assessments of BP and TotalEnergies side by side.", "expected_capabilities": ["resolve_entities", "query_facts"]}
+{"id": "portfolio-energy", "question": "What is the portfolio's weight in the energy sector?", "expected_capabilities": ["aggregate_holdings"]}

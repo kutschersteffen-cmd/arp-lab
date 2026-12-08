@@ -1,0 +1,712 @@
+{
+  "company_id": "META",
+  "fiscal_year": 2025,
+  "source": "META_2025.htm",
+  "status": "ok",
+  "risks": [
+    {
+      "id": "r1",
+      "heading": "If we fail to retain existing users or add new users, or if our users decrease their level of engagement with our products, our revenue, financial results, and business may be significantly harmed.",
+      "category": "Risks Related to Our Product Offerings",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r2",
+      "heading": "We generate substantially all of our revenue from advertising. The loss of marketers, or reduction in spending by marketers, could seriously harm our business.",
+      "category": "Risks Related to Our Product Offerings",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We have implemented, and we will continue to implement, changes to our user data practices.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "in response to regulatory developments in Europe, we began offering our users a \"subscription for no ads\" alternative in the European Union, European Economic Area, and Switzerland, and subsequently in November 2024 provided users in those regions who elect to continue receiving our services free-of-charge, supported by ads, an option to see less personalized ads",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "heading": "Our ad targeting and measurement tools incorporate data signals from user activity on websites and services that we do not control, as well as signals generated within our products, and changes to the regulatory environment, third-party mobile operating systems and browsers, and our own products have impacted, and we expect will continue to impact, the availability of such signals, which will adversely affect our advertising revenue.",
+      "category": "Risks Related to Our Product Offerings",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "we have introduced product changes that limit data signal use for users in certain U.S. states following adoption of state privacy laws",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "we announced plans to change the legal basis for behavioral advertising on Facebook and Instagram in the European Union, European Economic Area, and Switzerland from \"legitimate interests\" to \"consent,\" and in November 2023 we began offering users in the region a \"subscription for no ads\" alternative",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We are engaging with regulators on our consent model, including regarding compliance with requirements under the GDPR, DMA, and EU consumer laws.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "in November 2024, we began offering users in the European Union, European Economic Area, and Switzerland who elect to continue using our services free-of-charge, supported by ads, an option to see less personalized ads (LPA)",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We made significant modifications to LPA since the European Commission issued its final decision.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We have appealed the European Commission's decision",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "heading": "Our user growth, engagement, and monetization on mobile devices depend upon effective operation with mobile operating systems, networks, technologies, products, and standards that we do not control.",
+      "category": "Risks Related to Our Product Offerings",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r5",
+      "heading": "Our new products and changes to existing products could fail to attract or retain users or generate revenue and profits, or otherwise adversely affect our business.",
+      "category": "Risks Related to Our Product Offerings",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r6",
+      "heading": "We may not be successful in our artificial intelligence initiatives, which could adversely affect our business, reputation, or financial results.",
+      "category": "Risks Related to Our Product Offerings",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "While we may mitigate certain risks associated with the improper use of our AI models through both technical measures and the inclusion of contractual restrictions on third-party use in any agreement between us and any third party, we cannot guarantee that such measures will be effective.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We regularly evaluate our product roadmaps and make significant changes as our understanding of the technological challenges and market landscape of AI, as well as our product ideas and designs, continue to evolve.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "heading": "We make product and investment decisions that may not prioritize short-term financial results and may not produce the long-term benefits that we expect.",
+      "category": "Risks Related to Our Product Offerings",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r8",
+      "heading": "We may not be successful in our Reality Labs strategy and investments, which could adversely affect our business, reputation, or financial results.",
+      "category": "Risks Related to Our Product Offerings",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We regularly evaluate our product roadmaps and make significant changes as our understanding of the technological challenges and market landscape and our product ideas and designs evolve.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "heading": "If we are not able to maintain and enhance our brands, our ability to maintain or expand our base of users, marketers, and developers may be impaired, and our business and financial results may be harmed.",
+      "category": "Risks Related to Our Product Offerings",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Maintaining and enhancing our brands will depend largely on our ability to continue to provide useful, reliable, trustworthy, and innovative products, which we may not do successfully.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "For example, in January 2025, we announced certain changes to our content policies and enforcement efforts to further free expression on our platform and mitigate over-enforcement of certain of our content policies.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "Maintaining and enhancing our brands will require us to make substantial investments and these investments may not be successful.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "heading": "We may not be able to continue to successfully maintain or grow engaging third-party content on our platform or usage of and engagement with applications that integrate with our products.",
+      "category": "Risks Related to Our Product Offerings",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "From time to time we make product changes and offer tools to promote creative content on our platform",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We are continuously seeking to balance the distribution objectives of our developers with our desire to provide an optimal user experience",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "heading": "Our business is highly competitive. Competition presents an ongoing threat to the success of our business.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "from time to time we make updates to our products and services to improve the user experience (including to help provide users with safe, positive, age-appropriate experiences)",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "from time to time, we may take actions in response to competitive threats",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "heading": "Our financial results will fluctuate from quarter to quarter and are difficult to predict.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r13",
+      "heading": "Unfavorable media coverage negatively affects our business.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r14",
+      "heading": "We are subject to the risk of catastrophic events and crises, which may have a significant adverse impact on our business and operations.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r15",
+      "heading": "We incur significant expenses in operating our business, and some of our investments, particularly our investments in our artificial intelligence initiatives as well as Reality Labs, have the effect of reducing our operating margin and profitability. If our investments are not successful longer-term, our business and financial performance will be harmed.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r16",
+      "heading": "Our business is dependent on our ability to maintain and scale our technical infrastructure, and any significant disruption in our products and services could damage our reputation, result in a potential loss of users and engagement, and adversely affect our financial results.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Although we are making significant investments in our technical infrastructure",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "As a result, we have adjusted, and may continue to adjust in the future, our procurement practices to adapt to the evolving landscape.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r17",
+      "heading": "We have experienced, and could experience in the future, difficulties in building and operating key portions of our technical infrastructure.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r18",
+      "heading": "Real or perceived inaccuracies in our community and other metrics may harm our reputation and negatively affect our business.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We regularly review our processes for calculating these metrics, and from time to time we discover inaccuracies in our metrics or make adjustments to improve their accuracy, which can result in adjustments to our historical metrics.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "we are continually seeking to improve our estimates of our user base",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We estimate the potential error in our Family metrics primarily based on user survey data as described further below",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We also calibrate our models against data from periodic user surveys of varying sizes and frequency across our products",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "From time to time, we disable certain user accounts, make product changes, or take other actions to reduce the number of violating accounts among our users, which may also reduce our DAP estimates in a particular period.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We regularly evaluate our Family metrics to estimate the percentage of our DAP consisting solely of \"violating\" accounts.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r19",
+      "heading": "We cannot assure you that we will effectively manage our scale.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r20",
+      "heading": "We have significant international operations, which subject us to increased business, economic, and legal risks that could affect our financial results.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r21",
+      "heading": "We face design, manufacturing, and supply chain risks with respect to our consumer hardware products that, if not properly managed, could adversely impact our financial results.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We also require the suppliers and business partners of our consumer hardware products to comply with laws and certain company policies regarding sourcing practices and standards on labor, trade compliance, health and safety, the environment, and business ethics",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r22",
+      "heading": "We face inventory risk with respect to our consumer hardware products.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "While we endeavor to accurately predict these trends and avoid overstocking or understocking consumer hardware products we may sell, from time to time we have experienced difficulties in accurately predicting and meeting the consumer demand for our products.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r23",
+      "heading": "We are involved in numerous class action lawsuits and other litigation matters that are expensive and time consuming, and, if resolved adversely, could harm our business, financial condition, or results of operations.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r24",
+      "heading": "We plan to continue to make acquisitions and pursue other strategic transactions, which could impact our financial condition or results of operations and may adversely affect the price of our common stock.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "we regularly grant restricted stock units to retain the employees of acquired companies",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r25",
+      "heading": "We may not be able to successfully integrate our acquisitions, and we incur significant costs to integrate and support the companies we acquire.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r26",
+      "heading": "We have had, and may in the future have, exposure to greater than anticipated tax liabilities.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r27",
+      "heading": "Changes in tax laws or tax rulings could materially affect our financial position, results of operations, and cash flows.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r28",
+      "heading": "Given our levels of share-based compensation, our tax rate has in the past varied, and may in the future vary, significantly depending on our stock price.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r29",
+      "heading": "If our goodwill or intangible assets become impaired, we may be required to record a significant charge to earnings.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r30",
+      "heading": "The loss of one or more of our key personnel, or our failure to attract and retain other highly qualified personnel in the future, could harm our business.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "people",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r31",
+      "heading": "Our CEO has control over key decision making as a result of his control of a majority of the voting power of our outstanding capital stock.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r32",
+      "heading": "We cannot guarantee that our share repurchase program will be fully consummated or that it will enhance long-term stockholder value. Share repurchases and dividend payments could also increase the volatility of the trading price of our stock and will diminish our cash reserves.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r33",
+      "heading": "There can be no assurance that we will continue to declare cash dividends.",
+      "category": "Risks Related to Our Business Operations and Financial Results",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r34",
+      "heading": "Actions by governments that restrict access to Facebook or our other products in their countries, censor or moderate content on our products in their countries, or otherwise impair our ability to sell or deliver advertising in their countries, could substantially harm our business and financial results.",
+      "category": "Risks Related to Government Regulation and Enforcement",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r35",
+      "heading": "Our business is subject to complex and evolving U.S. and foreign laws and regulations regarding privacy, data use, data combination, data protection, content, AI, competition, youth, safety, consumer protection, advertising, e-commerce, and other matters. Many of these laws and regulations are subject to change and uncertain interpretation, and could result in claims, changes to our products and business practices, monetary penalties, increased cost of operations, or declines in user growth or engagement, or otherwise harm our business.",
+      "category": "Risks Related to Government Regulation and Enforcement",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We are appealing this Final Decision and it is currently subject to a stay from the Irish High Court.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We have also implemented steps to comply with the above corrective orders and are pending the IDPC's confirmation that these address the corrective orders.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "we have implemented a number of product changes and controls as a result of requirements under the European General Data Protection Regulation (GDPR), and may implement additional changes in the future.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "in response to regulatory developments in Europe, we announced plans to change the legal basis for behavioral advertising on Facebook and Instagram in the European Union, European Economic Area, and Switzerland from \"legitimate interests\" to \"consent,\" and in November 2023 we began offering users in the region a \"subscription for no ads\" alternative.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We are engaging with regulators on our consent model, including regarding compliance with requirements under the GDPR, DMA, and EU consumer laws.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "in November 2024, we began offering users in the European Union, European Economic Area, and Switzerland who elect to continue using our services free-of-charge, supported by ads, an option to see less personalized ads (LPA), which are less relevant and effective than our premium ad offerings.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We made significant modifications to LPA since the European Commission issued its final decision.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We have appealed the European Commission's decision",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "we have been managing investigations and lawsuits in India and other jurisdictions regarding the 2021 updates to WhatsApp's terms of service and privacy policy and its sharing of certain data with other Meta products and services, including a lawsuit currently pending before the Supreme Court of India and an order by the Competition Commission of India, which we are appealing.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r36",
+      "heading": "We have been and remain subject to regulatory and other government investigations, enforcement actions, and settlements, and we expect to continue to be subject to such proceedings and other inquiries in the future, which could cause us to incur substantial costs or require us to change our business practices in a manner materially adverse to our business.",
+      "category": "Risks Related to Government Regulation and Enforcement",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r37",
+      "heading": "Compliance with our FTC consent order, the GDPR, U.S. state privacy laws, youth social media laws, the ePrivacy Directive, the DMA, the DSA, the OSA, and other regulatory and legislative privacy requirements require significant operational resources and modifications to our business practices, and any compliance failures may have a material adverse effect on our business, reputation, and financial results.",
+      "category": "Risks Related to Government Regulation and Enforcement",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "we are maintaining a comprehensive privacy program in connection with the FTC consent order that includes substantial management and board of directors oversight, stringent operational requirements and reporting obligations, prohibitions against making misrepresentations relating to user data, a process to regularly certify our compliance with the privacy program to the FTC, and regular assessments of our privacy program by an independent third-party assessor",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "These compliance and oversight efforts are increasing demand on our systems and resources, and require significant new and ongoing investments, including investments in compliance processes, personnel, and technical infrastructure.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We continually reallocate resources internally to assist with these efforts",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "from time to time we notify relevant authorities of instances where we are not in full compliance with these requirements or otherwise discover privacy issues, and we expect to continue to do so as any such issues arise in the future",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We are challenging the FTC's administrative proceeding.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r38",
+      "heading": "We may incur liability as a result of information retrieved from or transmitted over the internet or published using our products or as a result of claims related to our products, and legislation regulating content on our platform may require us to change our products or business practices and may adversely affect our business and financial results.",
+      "category": "Risks Related to Government Regulation and Enforcement",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "As a result, we anticipate making product and operational changes to our content reporting processes in Brazil and may face increased litigation and/or regulatory enforcement.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r39",
+      "heading": "Payment-related activities may subject us to additional regulatory requirements, regulatory actions, and other risks that could be costly and difficult to comply with or that could harm our business.",
+      "category": "Risks Related to Government Regulation and Enforcement",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We have received certain payments licenses in the United States and other jurisdictions for our regulated Payments-related products and activities. These licenses increase flexibility in how our use of Payments may evolve, help mitigate regulatory uncertainty, and will generally require us to demonstrate compliance with many domestic and foreign laws in relation to our licensed Payments products and activities.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r40",
+      "heading": "Security breaches, improper access to or disclosure of our data or user data, other hacking and phishing attacks on our systems, or other cyber incidents could harm our reputation and adversely affect our business.",
+      "category": "Risks Related to Data, Security, Platform Integrity, and Intellectual Property",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Although we have developed systems and processes that are designed to protect our data and user data, to reduce the risk of data loss or misuse, to disable undesirable accounts and activities on our platform, and to reduce the risk of or detect security breaches, such measures will not provide absolute security",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We provide limited information to such third parties based on the scope of services provided to us.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r41",
+      "heading": "Intentional misuse of our services and user data and other undesirable activity by third parties on our platform could adversely affect our business.",
+      "category": "Risks Related to Data, Security, Platform Integrity, and Intellectual Property",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We are making significant investments in privacy, safety, security, and content and advertising review efforts to combat these activities, including investigations and audits of platform applications, as well as other enforcement efforts.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r42",
+      "heading": "Our products and internal systems rely on software and hardware that is highly technical, and any errors, bugs, or vulnerabilities in these systems, or failures to address or mitigate technical limitations in our systems, could adversely affect our business.",
+      "category": "Risks Related to Data, Security, Platform Integrity, and Intellectual Property",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r43",
+      "heading": "If we are unable to protect our intellectual property, the value of our brands and other intangible assets may be diminished, and our business may be adversely affected.",
+      "category": "Risks Related to Data, Security, Platform Integrity, and Intellectual Property",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We rely and expect to continue to rely on a combination of confidentiality, assignment, and license agreements with our employees, consultants, and third parties with whom we have relationships, as well as trademark, copyright, patent, trade secret, and domain name protection laws, to protect our proprietary rights.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "In the United States and internationally, we have filed various applications for protection of certain aspects of our intellectual property, and we currently hold a significant number of registered trademarks and issued patents in multiple jurisdictions and have acquired patents and patent applications from third parties.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "Although we have generally taken measures to protect our proprietary rights",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r44",
+      "heading": "We are currently, and expect to be in the future, party to patent, trademark, and copyright lawsuits and other intellectual property rights claims that are expensive and time consuming and, if resolved adversely, could have a significant impact on our business, financial condition, or results of operations.",
+      "category": "Risks Related to Data, Security, Platform Integrity, and Intellectual Property",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r45",
+      "heading": "The trading price of our Class A common stock has been and will likely continue to be volatile.",
+      "category": "Risks Related to Ownership of Our Class A Common Stock",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r46",
+      "heading": "The dual class structure of our common stock has the effect of concentrating voting control with our CEO and certain other holders of our Class B common stock; this will limit or preclude your ability to influence corporate matters.",
+      "category": "Risks Related to Ownership of Our Class A Common Stock",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r47",
+      "heading": "Our status as a \"controlled company\" could make our Class A common stock less attractive to some investors or otherwise harm our stock price.",
+      "category": "Risks Related to Ownership of Our Class A Common Stock",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r48",
+      "heading": "Delaware law and provisions in our certificate of incorporation and bylaws could make a merger, tender offer, or proxy contest difficult, thereby depressing the trading price of our Class A common stock.",
+      "category": "Risks Related to Ownership of Our Class A Common Stock",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    }
+  ],
+  "dropped_quotes": 0
+}

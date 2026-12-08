@@ -1,0 +1,212 @@
+{
+  "company_id": "CVX",
+  "fiscal_year": 2025,
+  "source": "CVX_2025.htm",
+  "status": "ok",
+  "risks": [
+    {
+      "id": "r1",
+      "heading": "Chevron is exposed to the effects of changing commodity prices",
+      "category": "BUSINESS AND OPERATIONAL RISK FACTORS",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Chevron evaluates the risk of changing commodity prices as a core part of its business planning process.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "heading": "The scope of Chevron’s business will decline if the company does not successfully develop resources",
+      "category": "BUSINESS AND OPERATIONAL RISK FACTORS",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r3",
+      "heading": "The company’s operations could be disrupted by natural or human causes beyond its control",
+      "category": "BUSINESS AND OPERATIONAL RISK FACTORS",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Chevron’s risk management systems are designed to assess potential physical and other risks to its operations and assets and to plan for their resiliency.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "While capital investment reviews and decisions incorporate potential ranges of physical risks such as storm severity and frequency, sea level rise, air and water temperature, precipitation, fresh water access, wind speed, and earthquake severity, among other factors",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "heading": "Cyberattacks and events affecting Chevron’s operational technology networks or other digital infrastructure could have a material adverse impact on the company’s business and results of operations",
+      "category": "BUSINESS AND OPERATIONAL RISK FACTORS",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Although Chevron devotes significant resources to prevent unwanted intrusions and to protect its systems and data, whether such data is housed internally or by external third parties",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "heading": "Chevron is incorporating artificial intelligence technologies into its processes and these technologies may present business, compliance, and reputational risks",
+      "category": "BUSINESS AND OPERATIONAL RISK FACTORS",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r6",
+      "heading": "The company’s operations have inherent risks and hazards that require significant and continuous oversight",
+      "category": "BUSINESS AND OPERATIONAL RISK FACTORS",
+      "theme": "people",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "The company seeks to minimize these operational risks by carefully designing and building its facilities and conducting its operations in a safe and reliable manner.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "Chevron has implemented and maintains a system of corporate policies, standards, processes and systems, behaviors and compliance mechanisms to manage safety, health, environmental, reliability and efficiency risks; to verify compliance with applicable laws and policies; and to respond to and learn from unexpected incidents.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "heading": "The company does not insure against all potential losses, which could result in significant financial exposure",
+      "category": "BUSINESS AND OPERATIONAL RISK FACTORS",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "The company relies on existing liquidity, financial resources and borrowing capacity to meet short-term obligations that would arise from such an event or series of events.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "heading": "The acquisition of Hess may cause Chevron’s financial results to differ from the company’s expectations or the expectations of the investment community, the company may not achieve the anticipated benefits of the acquisition, and the acquisition may disrupt the company’s current plans or operations",
+      "category": "BUSINESS AND OPERATIONAL RISK FACTORS",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r9",
+      "heading": "One of our subsidiaries acts as the general partner of a publicly traded limited partnership, Hess Midstream LP, which may involve a potential legal liability",
+      "category": "BUSINESS AND OPERATIONAL RISK FACTORS",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r10",
+      "heading": "Chevron’s business subjects the company to liability risks from litigation or government action",
+      "category": "LEGAL, REGULATORY AND ESG-RELATED RISK FACTORS",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r11",
+      "heading": "Political instability and significant changes in the legal and regulatory environment could harm Chevron’s business",
+      "category": "LEGAL, REGULATORY AND ESG-RELATED RISK FACTORS",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Those developments have, at times, significantly affected the company’s operations and results and are carefully considered by management when evaluating the level of current and future activity in such countries.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "heading": "Legislative or regulatory changes in tax laws may expose Chevron to additional tax liabilities",
+      "category": "LEGAL, REGULATORY AND ESG-RELATED RISK FACTORS",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r13",
+      "heading": "Legislation, regulation, and other government actions and shifting customer and consumer preferences and other private efforts related to greenhouse gas (GHG) emissions and climate change could continue to increase Chevron’s operational costs and reduce demand for Chevron’s hydrocarbon and other products, resulting in a material adverse effect on the company’s results of operations and financial condition",
+      "category": "LEGAL, REGULATORY AND ESG-RELATED RISK FACTORS",
+      "theme": "climate_transition",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r14",
+      "heading": "Attention to environmental, social, and governance (ESG) matters impacts our company",
+      "category": "LEGAL, REGULATORY AND ESG-RELATED RISK FACTORS",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r15",
+      "heading": "Our ambitions and disclosures related to ESG matters subject us to numerous risks that may negatively impact our reputation and stock price or result in other material adverse impacts to the company",
+      "category": "LEGAL, REGULATORY AND ESG-RELATED RISK FACTORS",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Chevron regularly evaluates its ambitions.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r16",
+      "heading": "Changes in management’s estimates and assumptions may have a material impact on the company’s consolidated financial statements and financial or operational performance in any given period",
+      "category": "GENERAL RISK FACTORS",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    }
+  ],
+  "dropped_quotes": 0
+}

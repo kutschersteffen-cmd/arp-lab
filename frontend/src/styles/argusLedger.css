@@ -1,0 +1,79 @@
+/* Company ledger (spec app-layout-linear, slice 9): one company's approved values and the runs that hold them.
+   Colours come from the --arp-* palette only. */
+.argus-ledger .wk-head { padding-inline: var(--pad-x); } /* the head lines up with the page below it */
+.argus-ledger .wk-head-crumb { gap: 8px; }
+.argus-ledger-switch { position: relative; width: 280px; max-width: 100%; margin-left: auto; font-size: 13px; }
+.argus-ledger-switch input { width: 100%; margin: 0; padding: 6px 10px; border: 1px solid var(--arp-ghostEdge); border-radius: 5px; background: var(--arp-ghost); color: var(--arp-ink); }
+.argus-ledger-switch ul { position: absolute; z-index: 5; left: 0; right: 0; margin: 4px 0 0; padding: 4px 0; list-style: none; background: var(--arp-card); border: 1px solid var(--arp-cardEdge); border-radius: 5px; color: var(--arp-ink); }
+.argus-ledger-switch li { padding: 6px 12px; }
+.argus-ledger-switch a { color: var(--arp-ink); }
+
+.argus-ledger-title { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.argus-ledger .wk-head h1 { font: 600 32px/1.1 var(--font-display); letter-spacing: -0.01em; }
+.argus-ledger-meta { margin: 12px 0 0; color: var(--arp-ink2); font-size: 13px; }
+.argus-ledger-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.argus-ledger-actions button { margin: 0; }
+
+/* The KPI row stands free between two hairlines, with a hairline between its cells. */
+.argus-ledger-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--arp-line); border-bottom: 1px solid var(--arp-line); }
+.argus-ledger-kpis > div { display: grid; gap: 6px; padding: 16px 20px 18px; }
+.argus-ledger-kpis > div:first-child { padding-left: 0; }
+.argus-ledger-kpis > div + div { border-left: 1px solid var(--arp-line); }
+.argus-ledger-kpis span { color: var(--arp-ink2); font-size: 14px; }
+.argus-ledger-kpis strong { color: var(--arp-ink); font: 600 34px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+
+.argus-ledger-tabs { display: flex; gap: 4px; margin: 24px 0 16px; }
+.argus-ledger-tabs button { margin: 0; padding: 6px 12px; border: 0; border-radius: 5px; background: none; color: var(--arp-ink2); font-size: 14px; }
+.argus-ledger-tabs button:hover:not(:disabled) { background: var(--arp-hover); color: var(--arp-ink); }
+.argus-ledger-tabs button[aria-selected="true"] { background: var(--arp-sel); color: var(--arp-ink); font-weight: 500; }
+
+.argus-ledger-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem); gap: 16px; align-items: start; }
+.argus-ledger-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.argus-ledger-values, .argus-ledger-card { min-width: 0; padding: 20px 24px; border: 1px solid var(--arp-cardEdge); border-radius: 10px; background: var(--arp-card); color: var(--arp-ink); }
+.argus-ledger h2 { margin: 0; font: 600 20px/1.2 var(--font-display); color: var(--arp-ink); }
+.argus-ledger-values > p, .argus-ledger-card > p { margin: 6px 0 0; color: var(--arp-ink2); font-size: 14px; }
+
+/* The table has a fixed height and scrolls inside: thin scrollbar, thumb --arp-segEdge, no track. */
+.argus-ledger .table-wrap { height: 540px; max-height: 70vh; margin-top: 16px; overflow: auto; border: 0; background: none; scrollbar-width: thin; scrollbar-color: var(--arp-segEdge) transparent; }
+.argus-ledger .data-table { width: 100%; background: none; }
+.argus-ledger .data-table th { position: sticky; top: 0; z-index: 1; background: var(--arp-card); color: var(--arp-ink2); font: 400 13px var(--font-display); letter-spacing: 0; text-transform: none; }
+.argus-ledger .data-table td { border-color: var(--arp-line); color: var(--arp-ink); }
+.argus-ledger td.num, .argus-ledger th.num { text-align: right; white-space: nowrap; }
+.argus-ledger td.num.await-text { color: var(--arp-amber); }
+.argus-ledger td.argus-ledger-field { min-width: 10rem; max-width: 26rem; }
+/* a long indicator question wraps and stops at two lines (the full text is the button's title), so the years stay in view */
+.argus-ledger td.argus-ledger-field .link-button { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; padding: 0; white-space: normal; text-align: left; font-weight: 400; color: var(--arp-ink); }
+.argus-ledger tr[aria-selected="true"] td { background: var(--arp-sel); }
+
+.argus-ledger-chart svg { display: block; width: 100%; height: auto; margin-top: 12px; }
+.argus-ledger-chart .grid path { stroke: var(--arp-line); fill: none; }
+.argus-ledger-chart .line { stroke: var(--arp-teal); stroke-width: 2; fill: none; }
+.argus-ledger-chart circle { fill: var(--arp-teal); }
+.argus-ledger-chart text { fill: var(--arp-ink3); font: 11px var(--font-mono); }
+
+.argus-ledger-runs { margin: 0; padding: 0; list-style: none; border: 1px solid var(--arp-cardEdge); border-radius: 10px; background: var(--arp-card); }
+.argus-ledger-runs li + li { border-top: 1px solid var(--arp-line); }
+.argus-ledger-runs a { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 20px; color: var(--arp-ink); text-decoration: none; }
+.argus-ledger-runs a:hover { background: var(--arp-hover); }
+.argus-ledger-runs a span:last-child { color: var(--arp-ink2); }
+.argus-ledger-empty { color: var(--arp-ink2); }
+
+@media (max-width: 899px) {
+  .argus-ledger-grid { grid-template-columns: minmax(0, 1fr); }
+  .argus-ledger-switch { width: 100%; }
+  .argus-ledger .wk-head-crumb { flex-wrap: wrap; height: auto; min-height: 48px; padding-bottom: 8px; }
+}
+@media (max-width: 640px) {
+  .argus-ledger-kpis > div { padding: 12px 10px 14px; }
+  .argus-ledger-kpis strong { font-size: 26px; }
+  .argus-ledger-runs a { grid-template-columns: minmax(0, 1fr) auto; }
+  .argus-ledger-runs a span:first-child { grid-column: 1 / -1; }
+}
+
+/* Ratings that cover the company: letter, name and score, each opening its verdict. */
+.argus-ledger-ratings ul { margin: 12px 0 0; padding: 0; list-style: none; }
+.argus-ledger-ratings li { border-top: 1px solid var(--arp-line); }
+.argus-ledger-ratings li a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 0; color: var(--arp-ink); text-decoration: none; }
+.argus-ledger-ratings li a:hover .argus-ledger-rating-name { color: var(--arp-teal); }
+.argus-ledger-letter { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; padding: 4px 8px; border: 1px solid var(--arp-ghostEdge); border-radius: 5px; background: var(--arp-tint); font: 600 16px var(--font-mono); }
+.argus-ledger-rating-name { overflow-wrap: anywhere; }

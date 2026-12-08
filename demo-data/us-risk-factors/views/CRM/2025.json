@@ -1,0 +1,430 @@
+{
+  "company_id": "CRM",
+  "fiscal_year": 2025,
+  "source": "CRM_2025.htm",
+  "status": "ok",
+  "risks": [
+    {
+      "id": "r1",
+      "heading": "If our security measures, or those of our third-party data center providers, cloud computing platform providers, customers, partners, other third-party vendors or the underlying Internet infrastructure, are breached or otherwise compromised, resulting in the unauthorized access to, disclosure, alteration, corruption, destruction or loss of customer data, our data or our IT systems, or disruption of authorized access thereto, our services may be perceived as insecure, customers may reduce or terminate their use of our services, and we may incur significant reputational harm, legal liability, regulatory scrutiny or a negative financial impact.",
+      "category": "Operational and Execution Risks",
+      "theme": "cyber",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Although we devote significant resources to protecting our data and IT systems, we can provide no assurances that our security measures, including systems and processes designed to protect the confidentiality, integrity and availability of our customers’ and our customers’ customers’ proprietary and sensitive data, will be effective or that a material cybersecurity incident will not occur.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "heading": "Defects or disruptions in our services could diminish demand for our services and subject us to substantial liability.",
+      "category": "Operational and Execution Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r3",
+      "heading": "Any interruptions or delays in services from third parties, including data center hosting facilities, cloud computing platform providers and other hardware and software vendors, as well as Internet infrastructure, or from our inability to adequately plan for and manage service interruptions or infrastructure capacity requirements, could impair the delivery of our services and harm our business.",
+      "category": "Operational and Execution Risks",
+      "theme": "supply_chain",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "For many of our offerings, our production environment and customer data are replicated at geographically separate facilities.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "Despite precautions taken at these facilities, such as disaster recovery and business continuity arrangements",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "Despite precautions taken during this process, any unsuccessful data transfers may impair the delivery of our services, which may damage our business.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "heading": "As we acquire companies or technologies, we may not realize the expected business or financial benefits and the acquisitions could prove difficult to integrate, disrupt our business, dilute stockholder value and adversely affect our operating results and the market value of our common stock.",
+      "category": "Operational and Execution Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r5",
+      "heading": "Supporting our existing and growing customer base could strain our personnel resources and infrastructure, and if we are unable to scale our operations and increase productivity, we may not be able to successfully implement our business plan.",
+      "category": "Operational and Execution Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "To manage the expected growth of our operations and personnel, we will need to continue to improve our operational, financial and management controls, our reporting systems and procedures and our utilization of real estate.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We regularly upgrade or replace our software systems and processes.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We must continue to increase the productivity of our existing employees and to hire, train and manage employees as needed.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "heading": "If our customers do not renew their subscriptions or if they reduce subscriptions at renewal, our revenue and current remaining performance obligation could decline and our business may suffer. If customer usage of consumption-based offerings is below expected levels, our revenue could decline. If we cannot accurately predict subscription renewals or upgrade rates or optimal pricing for consumption-based contracts, we may not meet our revenue targets, which may adversely affect our stock price.",
+      "category": "Operational and Execution Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r7",
+      "heading": "Periodic changes to our sales organization can be disruptive and may reduce our rate of growth.",
+      "category": "Operational and Execution Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r8",
+      "heading": "Sales to customers outside the United States expose us to risks inherent in international operations.",
+      "category": "Operational and Execution Risks",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r9",
+      "heading": "Sales to larger enterprise customers may involve more time-consuming and expensive sales cycles, pricing pressure and implementation and configuration challenges, and, for some complex transactions, delayed revenue recognition, all of which could harm our business and operating results.",
+      "category": "Operational and Execution Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r10",
+      "heading": "We may lose key members of our management team or development and operations personnel, and may be unable to attract and retain employees we need to support our operations and growth.",
+      "category": "Operational and Execution Risks",
+      "theme": "people",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r11",
+      "heading": "Any failure in the delivery of high-quality professional and technical support services related to our online applications may adversely affect our relationships with our customers and our financial results.",
+      "category": "Operational and Execution Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Our strategy is to work with third parties to increase the breadth of capability and depth of capacity for delivery of these services to our customers.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "heading": "The markets in which we participate are intensely competitive, and if we do not compete effectively, our operating results could be harmed.",
+      "category": "Strategic and Industry Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r13",
+      "heading": "Our efforts to expand our service offerings and to develop and integrate our existing services in order to keep pace with technological developments may not succeed and may reduce our revenue growth rate and harm our business.",
+      "category": "Strategic and Industry Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r14",
+      "heading": "Our continued success depends on our ability to maintain and enhance our brands.",
+      "category": "Strategic and Industry Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "we have made and may in the future make substantial investments to expand or improve our product offerings and services, including our investments in data and AI technologies",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r15",
+      "heading": "We are subject to risks associated with our strategic investments, including partial or complete loss of invested capital. Significant changes in the fair value of this portfolio could negatively impact our financial results.",
+      "category": "Strategic and Industry Risks",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r16",
+      "heading": "If third-party developers and vendors do not continue to embrace our technology delivery model and enterprise cloud computing services, or if our customers seek warranties from us for third-party applications, integrations, data and content, our business could be harmed.",
+      "category": "Strategic and Industry Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r17",
+      "heading": "Social, ethical, and regulatory issues, including the development, deployment, use or capabilities of AI in our offerings, may result in reputational harm, legal liability and increased compliance costs.",
+      "category": "Strategic and Industry Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r18",
+      "heading": "The evolving landscape related to environmental, social and governance matters may expose us to risks that could adversely affect our reputation and performance.",
+      "category": "Strategic and Industry Risks",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r19",
+      "heading": "Privacy concerns and laws as well as evolving regulation of cloud computing, AI services, cross-border data transfers and other domestic or foreign regulations may limit the use and adoption of our services and adversely affect our business.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r20",
+      "heading": "Industry-specific regulations and other requirements and standards are evolving and industry-specific laws, regulations, interpretive positions or standards could harm our business.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r21",
+      "heading": "We have been and may in the future be sued by third parties for various claims, including alleged infringement of proprietary rights.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r22",
+      "heading": "Any failure to obtain registration or protection of our intellectual property rights could impair our ability to protect our proprietary technology and our brand, causing us to incur significant expenses and harm our business.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r23",
+      "heading": "We may be subject to risks related to government contracts and related procurement regulations.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r24",
+      "heading": "We may be subject to risks from governmental sanctions and export and import controls that could impair our ability to compete in international markets and subject us to liability if we are not in full compliance with applicable laws.",
+      "category": "Legal and Regulatory Risks",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r25",
+      "heading": "Because we generally recognize revenue from subscriptions for our services over the term of the subscription, downturns or upturns in new business may not be immediately reflected in our operating results.",
+      "category": "Financial Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r26",
+      "heading": "If we experience significant fluctuations in our rate of anticipated growth and fail to balance our expenses with our revenue forecasts, our business could be harmed and our stock price could decline.",
+      "category": "Financial Risks",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r27",
+      "heading": "Unanticipated changes in our effective tax rate and additional tax liabilities and global tax developments may impact our financial results.",
+      "category": "Financial Risks",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "While we regularly evaluate new information that may change our judgment resulting in recognition, derecognition or changes in measurement of a tax position taken, there can be no assurance that the final determination of any examinations will not have an adverse effect on our operating results or financial position.",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r28",
+      "heading": "We are exposed to fluctuations in currency exchange rates that have in the past and could in the future negatively impact our financial results and cash flows from changes in the value of the U.S. Dollar versus local currencies.",
+      "category": "Financial Risks",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Although we attempt to mitigate some of this volatility and related risks through foreign currency hedging, our hedging activities are limited in scope and may not effectively offset the adverse financial impacts that may result from unfavorable movements in foreign currency exchange rates",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r29",
+      "heading": "Our debt service obligations, lease commitments and other contractual obligations may adversely affect our financial condition, results of operations and cash flows.",
+      "category": "Financial Risks",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r30",
+      "heading": "Our quarterly results are likely to fluctuate, which may cause the value of our common stock to decline substantially.",
+      "category": "Risks Related to Owning Our Common Stock",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r31",
+      "heading": "Our stock price is likely to be volatile and could subject us to litigation.",
+      "category": "Risks Related to Owning Our Common Stock",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r32",
+      "heading": "Provisions in our governing documents and Delaware law might discourage, delay or prevent a change of control of the Company or changes in our management and, therefore, depress our stock price.",
+      "category": "Risks Related to Owning Our Common Stock",
+      "theme": "regulation",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r33",
+      "heading": "There can be no assurance that we will continue to declare cash dividends in any particular amounts, or at all.",
+      "category": "Risks Related to Owning Our Common Stock",
+      "theme": "financial",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r34",
+      "heading": "Volatile and significantly weakened global economic conditions have in the past and may in the future adversely affect our industry, business and results of operations.",
+      "category": "General Risks",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r35",
+      "heading": "Geopolitical crises, natural disasters and other catastrophic events beyond our control have in the past and may in the future materially adversely affect us.",
+      "category": "General Risks",
+      "theme": "geopolitical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "Although we maintain crisis management and disaster response plans, if such catastrophic events occur it could make it difficult or impossible for us to deliver our services to our customers",
+          "section": "Item 1A"
+        }
+      ]
+    },
+    {
+      "id": "r36",
+      "heading": "Climate change may have an impact on our business.",
+      "category": "General Risks",
+      "theme": "climate_physical",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "While we seek to mitigate our business risks associated with climate change by establishing appropriate environmental programs and partnering with organizations who are focused on mitigating their own climate-related risks, there are inherent climate-related risks where our business is conducted.",
+          "section": "Item 1A"
+        }
+      ]
+    }
+  ],
+  "dropped_quotes": 0
+}

@@ -1,0 +1,50 @@
+{
+  "company_id": "XOM",
+  "fiscal_year": 2025,
+  "source": "XOM_2025.htm",
+  "status": "ok",
+  "risks": [
+    {
+      "id": "r1",
+      "heading": "Research and development and technological change.",
+      "category": "Operational efficiency.",
+      "theme": "market",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": []
+    },
+    {
+      "id": "r2",
+      "heading": "Safety, business controls, and risk management.",
+      "category": "Operational efficiency.",
+      "theme": "other",
+      "section": "Item 1A",
+      "change": null,
+      "prior_id": null,
+      "mitigations": [
+        {
+          "quote": "We apply rigorous management systems and continuous focus on workplace safety, spills avoidance, and other adverse environmental events.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "we work to minimize spills through a combined program of effective operations integrity management, ongoing upgrades, key equipment replacements, and comprehensive inspection and surveillance.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "we are implementing cost-effective new technologies and adopting new operating practices to reduce emissions, not only in response to government requirements but also to address community priorities.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We employ a robust and actively evolving enterprise risk management system to identify and manage risk across our businesses.",
+          "section": "Item 1A"
+        },
+        {
+          "quote": "We also maintain a disciplined framework of internal controls and apply a controls management system for monitoring compliance with this framework.",
+          "section": "Item 1A"
+        }
+      ]
+    }
+  ],
+  "dropped_quotes": 0
+}

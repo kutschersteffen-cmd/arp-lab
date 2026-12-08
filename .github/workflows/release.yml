@@ -1,0 +1,56 @@
+name: Release frontend
+
+# The built one-port frontend (VITE_API_BASE=.) as a release file, so the corporate Jupyter needs no frontend build:
+# `tar -xzf arp-frontend-<tag>.tar.gz -C frontend` gives frontend/dist with a RELEASE file, which
+# scripts/launch_jupyter.sh up serves as it is. A pushed v* tag attaches the file to that tag's GitHub release;
+# a manual run only keeps it as a workflow artifact.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend release file
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write  # gh release create/upload
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false  # npm ci runs package scripts; the write token stays out of .git/config
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          VITE_API_BASE=. npm run build
+          printf '%s\n%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" >dist/RELEASE
+          # a tag keeps its name in the file name; a manual run on a branch (claude/x) has no slash in it
+          file=$RUNNER_TEMP/arp-frontend-${GITHUB_REF_NAME//\//-}.tar.gz
+          tar -czf "$file" dist
+          echo "RELEASE_FILE=$file" >>"$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arp-frontend
+          path: ${{ env.RELEASE_FILE }}
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+          gh release upload "$GITHUB_REF_NAME" "$RELEASE_FILE" --clobber

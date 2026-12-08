@@ -1,0 +1,113 @@
+/* Theme Builder in the Linear look (spec rd-lab-linear). Colours only through --arp-*; radii 6 (controls) and 10 (boxes).
+   Scope: .scr-page.tb-page. Loads after themeBuilder.css and screenLinear.css where it must win. */
+
+.scr-page.tb-page { max-width: 1240px; padding-bottom: 48px; }
+.tb-page > .card, .tb-page .tb-stage { margin: 0 0 16px; }
+.tb-page .card { padding: 20px 24px; }
+.tb-page .card h2 { margin: 0 0 14px; font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: 0; color: var(--arp-ink); }
+
+/* Step bar: the five steps as quiet pills, the current one selected */
+.tb-page .theme-steps ol { gap: 4px; margin: 0 0 12px; font-family: var(--font-display); font-size: 14px; color: var(--arp-ink3); }
+.tb-page .theme-steps li { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 6px; }
+.tb-page .theme-steps li[data-state="done"] { color: var(--arp-ink2); }
+.tb-page .theme-steps li[data-state="done"]::after { content: "✓"; margin-left: 6px; color: var(--arp-green); }
+.tb-page .theme-steps li[aria-current="step"] { background: var(--arp-sel); color: var(--arp-ink); font-weight: 500; }
+.tb-page .theme-counts { margin: 0 0 16px; font-family: var(--font-display); font-size: 14px; color: var(--arp-ink2); font-variant-numeric: tabular-nums; }
+
+/* Form: a stage grid, two columns on wide screens, one column of at most 720px below */
+.tb-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 720px; align-items: start; }
+.tb-stage > .card { margin: 0; min-width: 0; }
+@media (min-width: 1100px) {
+  .tb-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+  .tb-stage > .tb-wide { grid-column: 1 / -1; }
+}
+.tb-page .tb-card .field-label { margin: 0 0 14px; font-size: 13px; color: var(--arp-ink2); }
+.tb-page .tb-card .field-label > :is(input, select, textarea) { margin-top: 6px; }
+.tb-page .tb-card textarea { padding: 8px 10px; line-height: 1.45; resize: vertical; }
+.tb-page .tb-card :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select) { padding-left: 10px; padding-right: 10px; }
+.tb-page .tb-card :is(input, select, textarea)::placeholder { color: var(--arp-ink3); }
+.tb-page .tb-card .help-text, .tb-page .tb-card .status-text { margin: 12px 0; font-size: 13px; line-height: 1.5; max-width: 64ch; }
+.tb-page .tb-card .help-text { color: var(--arp-ink2); }
+.tb-page .tb-card .status-text { color: var(--arp-teal); }
+.tb-page .tb-card .tb-sub { max-width: none; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--arp-line); }
+.tb-page .tb-card .tb-sub:first-child { border-top: 0; padding-top: 0; }
+.tb-page .tb-card .error-text { color: var(--arp-red); }
+.tb-page .error-text { color: var(--arp-red); font-size: 14px; }
+.tb-page .tb-card > button + button { margin-left: 8px; }
+.tb-page .tb-card .checkbox-label { gap: 10px; margin: 14px 0 0; font-size: 14px; color: var(--arp-ink); }
+.tb-page .tb-card input[type="checkbox"] { accent-color: var(--arp-teal); margin: 0; }
+.tb-page .tb-card input[type="file"] { max-width: 100%; font-family: var(--font-display); font-size: 13px; color: var(--arp-ink2); }
+.tb-page .tb-card input[type="file"]::file-selector-button { height: 30px; margin-right: 10px; padding: 0 12px; border: 1px solid var(--arp-ghostEdge); border-radius: 6px; background: transparent; color: var(--arp-ink); font-family: var(--font-display); font-size: 13px; cursor: pointer; }
+.tb-page .tb-card .inline-fields { align-items: flex-end; gap: 8px; }
+.tb-page .tb-card .universe-picker details.help-text { margin: 8px 0 14px; }
+.tb-page .tb-card .universe-picker summary { color: var(--arp-ink2); }
+.tb-page .tb-card .toolbar { gap: 12px; margin: 20px 0 0; }
+.tb-page .tb-card .toolbar .muted { font-size: 13px; color: var(--arp-ink3); }
+
+/* Activity editor: rows divided by a hairline, no box inside the box */
+.tb-page .activity-editor { margin: 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--arp-line); border-radius: 0; }
+.tb-page .activity-editor:first-of-type { padding-top: 0; border-top: 0; }
+.tb-page .activity-editor + .activity-editor { margin-top: 16px; }
+.tb-page .activity-editor > input { width: 100%; margin-bottom: 12px; font-weight: 500; }
+.tb-page .activity-editor button.link-button { padding: 0; height: auto; min-height: 0; font-size: 13px; }
+
+/* Results box: filters, table, save, then quality and progress separated by hairlines */
+.tb-filters { gap: 8px 12px; margin: 0 0 12px; }
+.tb-page .tb-filters > select { flex: 0 1 220px; min-width: 0; }
+.tb-page .tb-filters > select:last-of-type { flex-basis: 250px; }
+.tb-page .tb-filters > label.checkbox-label { margin: 0; font-size: 14px; color: var(--arp-ink2); }
+.tb-page .tb-results > .muted { margin: 0 0 12px; font-size: 13px; color: var(--arp-ink3); }
+.tb-page .theme-chips { gap: 4px; padding: 3px; border: 1px solid var(--arp-line); border-radius: 8px; background: var(--arp-band); }
+.scr-page .tb-filters .theme-chips button { height: 28px; min-height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--arp-ink2); font-size: 13px; font-weight: 400; }
+.scr-page .tb-filters .theme-chips button:hover:not(:disabled) { background: var(--arp-hover); color: var(--arp-ink); }
+.scr-page .tb-filters .theme-chips button[aria-pressed="true"] { background: var(--arp-sel); color: var(--arp-ink); font-weight: 500; }
+.tb-page .theme-results { gap: 16px; }
+.tb-page .tb-results .table-wrap { margin-bottom: 4px; }
+.tb-page .tb-results .toolbar { margin: 16px 0 0; gap: 12px; }
+.tb-page .data-table td { padding-top: 10px; padding-bottom: 10px; font-size: 14px; }
+.tb-page .data-table .badge { border-radius: 6px; }
+.tb-page .theme-quality, .tb-page .theme-run-title { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--arp-line); }
+.tb-page .theme-run-title { margin-bottom: 14px; }
+.tb-page .theme-quality h2 { margin-bottom: 12px; }
+.tb-page .theme-quality + .theme-run-title { margin-top: 20px; }
+.tb-page .metric-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 0; }
+.tb-page .metric-tile { gap: 4px; padding: 12px 14px; border: 1px solid var(--arp-line); border-radius: 6px; background: var(--arp-band); }
+.tb-page .metric-tile-label { font-size: 13px; color: var(--arp-ink2); }
+.tb-page .metric-tile-value { font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--arp-ink); }
+
+/* Company panel beside the table: a quiet well, not a second card */
+.tb-page .company-detail { background: var(--arp-band); border: 1px solid var(--arp-line); border-radius: 10px; padding: 16px; }
+.tb-page .company-detail-head h3 { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+.tb-page .company-detail [role="tablist"] { gap: 4px; margin: 12px 0; }
+.tb-page .company-detail h4 { font-size: 13px; color: var(--arp-ink2); }
+@media (max-width: 900px) { .tb-page .company-detail { padding: 14px; } }
+
+/* Risk region and layers: same box, chips and fields as above */
+.tb-page .risk-filter { gap: 4px; margin-bottom: 12px; }
+.scr-page .risk-filter .filter-chip { display: inline-flex; align-items: center; height: 30px; min-height: 30px; padding: 0 12px; border: 1px solid var(--arp-line); border-radius: 6px; background: transparent; color: var(--arp-ink2); font-family: var(--font-display); font-size: 13px; font-weight: 400; box-shadow: none; }
+.scr-page .risk-filter .filter-chip:hover:not(:disabled) { background: var(--arp-hover); color: var(--arp-ink); }
+.scr-page .risk-filter .filter-chip[aria-pressed="true"], .scr-page .risk-filter .filter-chip[aria-pressed="true"]:hover { background: var(--arp-sel); border-color: var(--arp-sel); color: var(--arp-ink); font-weight: 500; box-shadow: none; }
+.tb-page > .card .field-label { margin: 0 0 14px; max-width: 280px; font-size: 13px; color: var(--arp-ink2); }
+.tb-page > .card .field-label > input { margin-top: 6px; padding: 0 10px; }
+.tb-page > .card .muted { font-size: 13px; color: var(--arp-ink3); }
+.tb-page > .card > .muted { margin: 0 0 12px; }
+.tb-page .risk-exposure .help-text { margin: 0 0 12px; font-size: 13px; color: var(--arp-ink2); }
+.tb-page .detail-cell { background: var(--arp-band); }
+
+/* Once a run is open the definition sits in a closed disclosure styled like a box */
+.tb-page .theme-definition { margin: 0; }
+.tb-page .theme-definition[data-run] { margin-top: 0; }
+.tb-page .theme-definition[data-run] > summary { display: flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--arp-cardEdge); border-radius: 10px; background: var(--arp-ground); box-shadow: var(--arp-shadow); color: var(--arp-ink); font-family: var(--font-display); font-size: 14px; font-weight: 500; }
+.tb-page .theme-definition[data-run] > summary::before { content: ""; width: 7px; height: 7px; margin-right: 12px; border-right: 1.5px solid var(--arp-ink2); border-bottom: 1.5px solid var(--arp-ink2); transform: rotate(-45deg); transition: transform .12s; }
+.tb-page .theme-definition[data-run][open] > summary::before { transform: rotate(45deg); }
+.tb-page .theme-definition[data-run] > summary:hover { background: var(--arp-hover); }
+.tb-page .theme-definition[data-run][open] > summary { margin-bottom: 16px; }
+
+@media (max-width: 640px) {
+  .tb-page .card { padding: 16px; }
+  .tb-page .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tb-page .tb-filters > select, .tb-page .tb-filters > select:last-of-type { flex: 1 1 100%; }
+  .tb-page .tb-filters .theme-chips { flex: 1 1 100%; }
+  .tb-page .theme-steps ol { gap: 2px; }
+  .tb-page .theme-steps li { padding: 0 8px; font-size: 13px; }
+}

@@ -1,0 +1,486 @@
+{
+ "format": "arp-strata-curation/1",
+ "pack": "green_hydrogen_electrolysers",
+ "methodology_version": "strata-pilot-1",
+ "sources": {
+  "irena2020": {
+   "title": "IRENA (2020), Green hydrogen cost reduction: Scaling up electrolysers to meet the 1.5°C climate goal",
+   "url": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2020/Dec/IRENA_Green_hydrogen_cost_2020.pdf"
+  },
+  "jrc2023": {
+   "title": "JRC (2023), Supply chain analysis and material demand forecast in strategic technologies and sectors in the EU – A foresight study, EUR 31437 EN",
+   "url": "https://publications.jrc.ec.europa.eu/repository/bitstream/JRC132889/JRC132889_01.pdf"
+  },
+  "doe24005": {
+   "title": "US DOE Hydrogen Program Record 24005 (2024-05-20), Clean Hydrogen Production Cost Scenarios with PEM Electrolyzer Technology",
+   "url": "https://www.hydrogen.energy.gov/docs/hydrogenprogramlibraries/pdfs/24005-clean-hydrogen-production-cost-pem-electrolyzer.pdf"
+  }
+ },
+ "nodes": {
+  "TECH_PEM_ELECTROLYSER": {
+   "kind": "ProductTechnology",
+   "name": "PEM water electrolyser",
+   "nace21": "28.99"
+  },
+  "TECH_AWE_ELECTROLYSER": {
+   "kind": "ProductTechnology",
+   "name": "Alkaline water electrolyser",
+   "nace21": "28.99"
+  },
+  "TECH_SOEC_ELECTROLYSER": {
+   "kind": "ProductTechnology",
+   "name": "Solid oxide electrolyser",
+   "nace21": "28.99"
+  },
+  "TECH_H2_MEMBRANES_CATALYSTS": {
+   "kind": "ProductTechnology",
+   "name": "Electrolyser membranes and catalyst-coated membranes"
+  },
+  "TECH_GREEN_H2_PRODUCTION": {
+   "kind": "BusinessActivity",
+   "name": "Green hydrogen production",
+   "nace21": "20.11"
+  },
+  "MAT_IRIDIUM": {
+   "kind": "InputMaterial",
+   "name": "Iridium",
+   "hs": [
+    "7110.41"
+   ]
+  },
+  "MAT_PLATINUM": {
+   "kind": "InputMaterial",
+   "name": "Platinum",
+   "hs": [
+    "7110.11"
+   ]
+  },
+  "MAT_TITANIUM": {
+   "kind": "InputMaterial",
+   "name": "Titanium",
+   "hs": [
+    "8108"
+   ]
+  },
+  "MAT_NICKEL": {
+   "kind": "InputMaterial",
+   "name": "Nickel",
+   "hs": [
+    "7502"
+   ]
+  },
+  "MAT_YTTRIUM": {
+   "kind": "InputMaterial",
+   "name": "Yttrium",
+   "hs": [
+    "2846.90"
+   ]
+  },
+  "MAT_GREEN_H2": {
+   "kind": "InputMaterial",
+   "name": "Green hydrogen",
+   "hs": [
+    "2804.10"
+   ]
+  }
+ },
+ "edges": [
+  {
+   "strata": [
+    "TECH_PEM_ELECTROLYSER",
+    "MAT_IRIDIUM",
+    "REQUIRES_INPUT"
+   ],
+   "relation": "INPUT_TO",
+   "from": "MAT_IRIDIUM",
+   "to": "TECH_PEM_ELECTROLYSER",
+   "sources": [
+    {
+     "source": "jrc2023",
+     "page": 38,
+     "quote": "there are key materials for a particular technology, such as platinum group metals (mainly iridium and platinum), titanium for PEM electrolysers, as well as yttrium and other REEs for SO electrolysers."
+    },
+    {
+     "source": "irena2020",
+     "page": 68,
+     "quote": "Iridium use is currently about 1-2.5 g/kW."
+    }
+   ]
+  },
+  {
+   "strata": [
+    "TECH_PEM_ELECTROLYSER",
+    "MAT_PLATINUM",
+    "REQUIRES_INPUT"
+   ],
+   "relation": "INPUT_TO",
+   "from": "MAT_PLATINUM",
+   "to": "TECH_PEM_ELECTROLYSER",
+   "sources": [
+    {
+     "source": "jrc2023",
+     "page": 38,
+     "quote": "there are key materials for a particular technology, such as platinum group metals (mainly iridium and platinum), titanium for PEM electrolysers, as well as yttrium and other REEs for SO electrolysers."
+    },
+    {
+     "source": "irena2020",
+     "page": 68,
+     "quote": "Platinum use is currently about 1 g/kW (FCH JU, 2019)."
+    }
+   ]
+  },
+  {
+   "strata": [
+    "TECH_PEM_ELECTROLYSER",
+    "MAT_TITANIUM",
+    "REQUIRES_INPUT"
+   ],
+   "relation": "INPUT_TO",
+   "from": "MAT_TITANIUM",
+   "to": "TECH_PEM_ELECTROLYSER",
+   "sources": [
+    {
+     "source": "jrc2023",
+     "page": 38,
+     "quote": "there are key materials for a particular technology, such as platinum group metals (mainly iridium and platinum), titanium for PEM electrolysers, as well as yttrium and other REEs for SO electrolysers."
+    }
+   ]
+  },
+  {
+   "strata": [
+    "TECH_PEM_ELECTROLYSER",
+    "TECH_H2_MEMBRANES_CATALYSTS",
+    "REQUIRES_INPUT"
+   ],
+   "relation": "COMPONENT_OF",
+   "from": "TECH_H2_MEMBRANES_CATALYSTS",
+   "to": "TECH_PEM_ELECTROLYSER",
+   "sources": [
+    {
+     "source": "irena2020",
+     "page": 51,
+     "quote": "This is the core of the electrolyser where the main electrochemical process takes place. This includes the catalyst coated membrane where the catalyst layers are coated directly as electrodes onto the membrane for the PEM type"
+    }
+   ]
+  },
+  {
+   "strata": [
+    "TECH_PEM_ELECTROLYSER",
+    "TECH_GRID_SWITCHGEAR_UPS",
+    "REQUIRES_INPUT"
+   ],
+   "relation": null,
+   "skip": "other_pack",
+   "reason": "the switchgear node belongs to the electrification pack, not imported in this pilot"
+  },
+  {
+   "strata": [
+    "TECH_AWE_ELECTROLYSER",
+    "MAT_NICKEL",
+    "REQUIRES_INPUT"
+   ],
+   "relation": "INPUT_TO",
+   "from": "MAT_NICKEL",
+   "to": "TECH_AWE_ELECTROLYSER",
+   "sources": [
+    {
+     "source": "irena2020",
+     "page": 33,
+     "quote": "robust ZrO2 based diaphragms and nickel (Ni) coated stainless-steel for the electrodes"
+    },
+    {
+     "source": "jrc2023",
+     "page": 38,
+     "quote": "Nickel, manganese, chromium and iron are common materials for all electrolysers."
+    }
+   ]
+  },
+  {
+   "strata": [
+    "TECH_AWE_ELECTROLYSER",
+    "TECH_GRID_SWITCHGEAR_UPS",
+    "REQUIRES_INPUT"
+   ],
+   "relation": null,
+   "skip": "other_pack",
+   "reason": "the switchgear node belongs to the electrification pack, not imported in this pilot"
+  },
+  {
+   "strata": [
+    "TECH_SOEC_ELECTROLYSER",
+    "MAT_YTTRIUM",
+    "REQUIRES_INPUT"
+   ],
+   "relation": "INPUT_TO",
+   "from": "MAT_YTTRIUM",
+   "to": "TECH_SOEC_ELECTROLYSER",
+   "sources": [
+    {
+     "source": "jrc2023",
+     "page": 38,
+     "quote": "there are key materials for a particular technology, such as platinum group metals (mainly iridium and platinum), titanium for PEM electrolysers, as well as yttrium and other REEs for SO electrolysers."
+    }
+   ]
+  },
+  {
+   "strata": [
+    "TECH_SOEC_ELECTROLYSER",
+    "MAT_SCANDIUM",
+    "REQUIRES_INPUT"
+   ],
+   "relation": null,
+   "skip": "no_quote",
+   "reason": "JRC132889 lists scandium only as a potential material for SO electrolysers, not a required input"
+  },
+  {
+   "strata": [
+    "TECH_H2_MEMBRANES_CATALYSTS",
+    "MAT_PFSA_MEMBRANE",
+    "REQUIRES_INPUT"
+   ],
+   "relation": null,
+   "skip": "no_quote",
+   "reason": "IRENA says PEM cells use a PFSA membrane; no quote says PFSA is an input to the membrane technology node"
+  },
+  {
+   "strata": [
+    "TECH_PEM_ELECTROLYSER",
+    "TECH_GREEN_H2_PRODUCTION",
+    "FEEDS_INTO"
+   ],
+   "relation": "USES_TECHNOLOGY",
+   "from": "TECH_GREEN_H2_PRODUCTION",
+   "to": "TECH_PEM_ELECTROLYSER",
+   "sources": [
+    {
+     "source": "irena2020",
+     "page": 31,
+     "quote": "Alkaline and polymer electrolyte membrane (PEM) are already commercial, while anion exchange membrane (AEM) and solid oxide, now at lab scale, promise a major step forward"
+    }
+   ]
+  },
+  {
+   "strata": [
+    "TECH_AWE_ELECTROLYSER",
+    "TECH_GREEN_H2_PRODUCTION",
+    "FEEDS_INTO"
+   ],
+   "relation": "USES_TECHNOLOGY",
+   "from": "TECH_GREEN_H2_PRODUCTION",
+   "to": "TECH_AWE_ELECTROLYSER",
+   "sources": [
+    {
+     "source": "irena2020",
+     "page": 31,
+     "quote": "Alkaline and polymer electrolyte membrane (PEM) are already commercial, while anion exchange membrane (AEM) and solid oxide, now at lab scale, promise a major step forward"
+    }
+   ]
+  },
+  {
+   "strata": [
+    "TECH_H2_COMPRESSORS_BOP",
+    "TECH_GREEN_H2_PRODUCTION",
+    "FEEDS_INTO"
+   ],
+   "relation": null,
+   "skip": "no_quote",
+   "reason": "no free source quoted says hydrogen production uses these compressors; the node is not imported"
+  },
+  {
+   "strata": [
+    "TECH_GREEN_H2_PRODUCTION",
+    "MAT_GREEN_H2",
+    "FEEDS_INTO"
+   ],
+   "relation": "PRODUCES",
+   "from": "TECH_GREEN_H2_PRODUCTION",
+   "to": "MAT_GREEN_H2",
+   "sources": [
+    {
+     "source": "irena2020",
+     "page": 8,
+     "quote": "hydrogen needs to be low carbon from the outset and ultimately green (produced by electrolysis of water using renewable electricity)"
+    }
+   ]
+  },
+  {
+   "strata": [
+    "TECH_GREEN_H2_PRODUCTION",
+    "MAT_ULTRAPURE_WATER",
+    "REQUIRES_INPUT"
+   ],
+   "relation": null,
+   "skip": "no_home",
+   "reason": "INPUT_TO does not connect a material to an activity"
+  },
+  {
+   "strata": [
+    "TECH_GREEN_H2_PRODUCTION",
+    "NACE_06.20",
+    "SUBSTITUTES"
+   ],
+   "relation": null,
+   "skip": "no_home",
+   "reason": "edges to NACE classes have no home in the theme graph"
+  },
+  {
+   "strata": [
+    "TECH_PEM_ELECTROLYSER",
+    "RISK_IRIDIUM_PGM_CEILING",
+    "EXPOSED_TO"
+   ],
+   "relation": null,
+   "skip": "no_home",
+   "reason": "the theme graph has no risk node kind"
+  },
+  {
+   "strata": [
+    "TECH_H2_MEMBRANES_CATALYSTS",
+    "RISK_EU_REACH_PFAS",
+    "EXPOSED_TO"
+   ],
+   "relation": null,
+   "skip": "no_home",
+   "reason": "the theme graph has no risk node kind"
+  },
+  {
+   "strata": [
+    "TECH_AWE_ELECTROLYSER",
+    "RISK_CHINA_OVERCAPACITY_TARIFFS",
+    "EXPOSED_TO"
+   ],
+   "relation": null,
+   "skip": "no_home",
+   "reason": "the theme graph has no risk node kind"
+  },
+  {
+   "strata": [
+    "TECH_GREEN_H2_PRODUCTION",
+    "RISK_US_IRA_45V_45X",
+    "EXPOSED_TO"
+   ],
+   "relation": null,
+   "skip": "no_home",
+   "reason": "the theme graph has no risk node kind"
+  }
+ ],
+ "boms": [
+  {
+   "product": "TECH_PEM_ELECTROLYSER",
+   "label": "PEM water electrolyser system",
+   "lines": [
+    {
+     "kind": "capex",
+     "component": null,
+     "low": 1500,
+     "central": 2000,
+     "high": 2500,
+     "unit": "USD2022/kW",
+     "year": 2022,
+     "source": {
+      "source": "doe24005",
+      "page": 3,
+      "quote": "an installed electrolyzer capital cost of $2,000/kW, while the ranges reflect a cost spread relative to installed capital costs of $1,500/kW (low) and $2,500/kW (high)"
+     },
+     "note": "installed capital cost, 2022 dollars"
+    },
+    {
+     "kind": "capex",
+     "component": null,
+     "low": 700,
+     "central": null,
+     "high": 1400,
+     "unit": "USD/kW",
+     "year": 2020,
+     "source": {
+      "source": "irena2020",
+      "page": 65,
+      "quote": "Capital Costs (system) 700-1400 USD/kW minimum 10 MW"
+     },
+     "note": "PEM column of IRENA's table, entire system, minimum 10 MW"
+    },
+    {
+     "kind": "material",
+     "component": "MAT_IRIDIUM",
+     "low": 1,
+     "central": null,
+     "high": 2.5,
+     "unit": "kg/MW",
+     "year": 2020,
+     "source": {
+      "source": "irena2020",
+      "page": 68,
+      "quote": "Iridium use is currently about 1-2.5 g/kW."
+     },
+     "note": "source gives g/kW, which equals kg/MW"
+    },
+    {
+     "kind": "material",
+     "component": "MAT_PLATINUM",
+     "low": null,
+     "central": 1,
+     "high": null,
+     "unit": "kg/MW",
+     "year": 2020,
+     "source": {
+      "source": "irena2020",
+      "page": 68,
+      "quote": "Platinum use is currently about 1 g/kW (FCH JU, 2019)."
+     },
+     "note": "source gives g/kW, which equals kg/MW"
+    },
+    {
+     "kind": "cost_share",
+     "component": "stack",
+     "low": 40,
+     "central": null,
+     "high": 50,
+     "unit": "% of system cost",
+     "year": 2020,
+     "source": {
+      "source": "irena2020",
+      "page": 51,
+      "quote": "the main contributor to system costs is still the stack, which represents 40%-50% of the total, for both alkaline and PEM electrolysers."
+     },
+     "note": "the source states it for alkaline and PEM"
+    },
+    {
+     "kind": "cost_share",
+     "component": "balance of plant",
+     "low": 50,
+     "central": null,
+     "high": 60,
+     "unit": "% of system cost",
+     "year": 2020,
+     "source": {
+      "source": "irena2020",
+      "page": 51,
+      "quote": "The scope is all the balance of plant components and peripherals responsible for operating the electrolyser, but excluding any component responsible for further gas compression and storage. The major components for the balance of plant cost models typically include rectifier, water purification unit, hydrogen gas processing (compression and storage) and cooling components. These items can constitute 50%-60% of the total cost."
+     },
+     "note": "balance of plant and peripherals"
+    }
+   ]
+  },
+  {
+   "product": "TECH_AWE_ELECTROLYSER",
+   "label": "Alkaline water electrolyser system",
+   "lines": [
+    {
+     "kind": "cost_share",
+     "component": "stack",
+     "low": 40,
+     "central": null,
+     "high": 50,
+     "unit": "% of system cost",
+     "year": 2020,
+     "source": {
+      "source": "irena2020",
+      "page": 51,
+      "quote": "the main contributor to system costs is still the stack, which represents 40%-50% of the total, for both alkaline and PEM electrolysers."
+     },
+     "note": "the source states it for alkaline and PEM"
+    }
+   ]
+  }
+ ]
+}

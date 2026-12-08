@@ -1,0 +1,487 @@
+{
+  "theme_id": "green_hydrogen_electrolysers",
+  "order": 2,
+  "name": "Green Hydrogen & Electrolysers",
+  "short_name": "Green H2 & Electrolysers",
+  "status": "verified",
+  "vintage_year": 2026,
+  "tagline": "AWE, PEM, AEM & SOEC water electrolyser stacks, PFSA/Zirfon membranes, PGM catalysts & industrial green H2 off-take",
+  "seed_nace_codes": [
+    "28.99",
+    "20.11",
+    "20.16",
+    "24.41"
+  ],
+  "risk_ids": [
+    "RISK_IRIDIUM_PGM_CEILING",
+    "RISK_EU_REACH_PFAS",
+    "RISK_US_IRA_45V_45X",
+    "RISK_CHINA_OVERCAPACITY_TARIFFS",
+    "RISK_WATER_STRESS"
+  ],
+  "reference_players": [
+    {
+      "name": "Plug Power",
+      "ticker": "PLUG",
+      "stage": "PEM Electrolyser OEM",
+      "live_eligible": true
+    },
+    {
+      "name": "Bloom Energy",
+      "ticker": "BE",
+      "stage": "SOEC / SOFC Stack OEM",
+      "live_eligible": true
+    },
+    {
+      "name": "Chemours",
+      "ticker": "CC",
+      "stage": "Nafion PFSA Membranes",
+      "live_eligible": true
+    },
+    {
+      "name": "Linde",
+      "ticker": "LIN",
+      "stage": "Industrial H2 Operator & EPC",
+      "live_eligible": true
+    },
+    {
+      "name": "Air Products",
+      "ticker": "APD",
+      "stage": "Green H2 / Ammonia Offtaker",
+      "live_eligible": true
+    },
+    {
+      "name": "Schneider Electric",
+      "ticker": "SU.PA",
+      "stage": "Rectifiers & BoS Power",
+      "live_eligible": true
+    },
+    {
+      "name": "Shell",
+      "ticker": "SHEL",
+      "stage": "Refinery H2 Offtaker",
+      "live_eligible": true
+    },
+    {
+      "name": "thyssenkrupp nucera",
+      "ticker": "NCH2.DE",
+      "stage": "AWE / Chlor-Alkali OEM"
+    },
+    {
+      "name": "Nel ASA",
+      "ticker": "NEL.OL",
+      "stage": "AWE & PEM OEM"
+    },
+    {
+      "name": "ITM Power",
+      "ticker": "ITM.L",
+      "stage": "PEM Stack OEM"
+    },
+    {
+      "name": "Industrie De Nora",
+      "ticker": "DNR.MI",
+      "stage": "Electrodes & Catalysts"
+    },
+    {
+      "name": "Johnson Matthey",
+      "ticker": "JMAT.L",
+      "stage": "PGM Catalysts & CCM"
+    }
+  ],
+  "sub_activities": [
+    {
+      "activity_id": "TECH_H2_MEMBRANES_CATALYSTS",
+      "parent_nace_code": "20.16",
+      "name": "PFSA/AEM Membranes, Zirfon Diaphragms & PGM Catalyst-Coated Membranes",
+      "stage": "Core Stack Components",
+      "hs_codes": [
+        "3920.99",
+        "3815.12"
+      ],
+      "eu_taxonomy": "CCM 3.2"
+    },
+    {
+      "activity_id": "TECH_AWE_ELECTROLYSER",
+      "parent_nace_code": "28.99",
+      "name": "Alkaline Water Electrolyser (AWE) Stacks & Systems",
+      "stage": "System OEM",
+      "hs_codes": [
+        "8543.30"
+      ],
+      "eu_taxonomy": "CCM 3.2"
+    },
+    {
+      "activity_id": "TECH_PEM_ELECTROLYSER",
+      "parent_nace_code": "28.99",
+      "name": "Proton Exchange Membrane (PEM) Electrolyser Stacks & Systems",
+      "stage": "System OEM",
+      "hs_codes": [
+        "8543.30"
+      ],
+      "eu_taxonomy": "CCM 3.2"
+    },
+    {
+      "activity_id": "TECH_SOEC_ELECTROLYSER",
+      "parent_nace_code": "28.99",
+      "name": "Solid Oxide Electrolyser (SOEC) High-Temp Ceramic Stacks",
+      "stage": "System OEM",
+      "hs_codes": [
+        "8543.30"
+      ],
+      "eu_taxonomy": "CCM 3.2"
+    },
+    {
+      "activity_id": "TECH_H2_COMPRESSORS_BOP",
+      "parent_nace_code": "28.13",
+      "name": "Hydrogen Diaphragm Compressors, De-Oxo Purifiers & Cryogenic BoP",
+      "stage": "BoS / BoP Equipment",
+      "hs_codes": [
+        "8414.80",
+        "8419.60"
+      ],
+      "eu_taxonomy": "CCM 3.2"
+    },
+    {
+      "activity_id": "TECH_GREEN_H2_PRODUCTION",
+      "parent_nace_code": "20.11",
+      "name": "Utility-Scale Green Hydrogen & E-Ammonia Production Plants",
+      "stage": "Downstream Offtaker",
+      "hs_codes": [
+        "2804.10"
+      ],
+      "eu_taxonomy": "CCM 3.10"
+    }
+  ],
+  "bom_templates": [
+    {
+      "bom_id": "BOM_PEM_ELECTROLYSER_2026",
+      "name": "PEM Water Electrolyser System (2026 Direct Equipment, 20 MW Modular)",
+      "tech_activity_id": "TECH_PEM_ELECTROLYSER",
+      "unit_capex_label": "EUR 1,100-1,650 / kW (central EUR 1,350/kW; EPC 1.6-2.0x)",
+      "capex_low": 1100,
+      "capex_central": 1350,
+      "capex_high": 1650,
+      "capex_unit": "EUR/kW",
+      "source_citation": "World Bank ESMAP Feb 2026; US DOE Record 24005; Fraunhofer ISE; EU JRC",
+      "cost_bom": [
+        {
+          "component": "Stack: Titanium Bipolar Plates & PTL (Platinized)",
+          "bucket": "Stack",
+          "share_pct": 18.0
+        },
+        {
+          "component": "Stack: Catalyst-Coated Membrane (Ir/Pt + PFSA)",
+          "bucket": "Stack",
+          "share_pct": 16.0
+        },
+        {
+          "component": "Stack: Frames, Seals & Assembly",
+          "bucket": "Stack",
+          "share_pct": 6.0
+        },
+        {
+          "component": "BoS: Power Rectifiers & Medium-Voltage Transformers",
+          "bucket": "BoS",
+          "share_pct": 21.0
+        },
+        {
+          "component": "BoP: H2 Gas Separation, Drying, De-Oxo & Compression",
+          "bucket": "BoP",
+          "share_pct": 24.0
+        },
+        {
+          "component": "BoP: Water De-Ionization, Cooling & Controls",
+          "bucket": "BoP",
+          "share_pct": 15.0
+        }
+      ],
+      "physical_bom": [
+        {
+          "material_id": "MAT_IRIDIUM",
+          "material": "Iridium (Anode OER Catalyst)",
+          "unit": "kg/MW",
+          "low": 0.25,
+          "central": 0.4,
+          "high": 0.65,
+          "source_citation": "EU JRC / US DOE 24005 (7.5 t/yr global ceiling)"
+        },
+        {
+          "material_id": "MAT_PLATINUM",
+          "material": "Platinum (Cathode + PTL Coating)",
+          "unit": "kg/MW",
+          "low": 0.15,
+          "central": 0.25,
+          "high": 0.45,
+          "source_citation": "Johnson Matthey / EU JRC"
+        },
+        {
+          "material_id": "MAT_TITANIUM",
+          "material": "Titanium (PTL & Bipolar Plates)",
+          "unit": "kg/MW",
+          "low": 250.0,
+          "central": 420.0,
+          "high": 650.0,
+          "source_citation": "Fraunhofer ISE / US DOE"
+        },
+        {
+          "material_id": "MAT_PFSA_MEMBRANE",
+          "material": "PFSA Fluoropolymer Membrane",
+          "unit": "kg/MW",
+          "low": 12.0,
+          "central": 18.0,
+          "high": 28.0,
+          "source_citation": "EU JRC PEM Electrolyser Study"
+        }
+      ]
+    },
+    {
+      "bom_id": "BOM_AWE_ELECTROLYSER_2026",
+      "name": "Alkaline Water Electrolyser (AWE, 2026 Direct Equipment, 100 MW)",
+      "tech_activity_id": "TECH_AWE_ELECTROLYSER",
+      "unit_capex_label": "EUR 720-1,180 / kW (central EUR 920/kW; China OEMs EUR 400-650/kW)",
+      "capex_low": 720,
+      "capex_central": 920,
+      "capex_high": 1180,
+      "capex_unit": "EUR/kW",
+      "source_citation": "World Bank ESMAP Feb 2026; IEA Global Hydrogen Review 2025",
+      "cost_bom": [
+        {
+          "component": "Stack: Nickel-Coated Electrodes & Bipolar Plates",
+          "bucket": "Stack",
+          "share_pct": 21.0
+        },
+        {
+          "component": "Stack: Zirfon Diaphragms, Gaskets & Frames",
+          "bucket": "Stack",
+          "share_pct": 14.0
+        },
+        {
+          "component": "BoS: Thyristor/IGBT Rectifiers & Transformers",
+          "bucket": "BoS",
+          "share_pct": 22.0
+        },
+        {
+          "component": "BoP: KOH Lye Circulation, Gas-Liquid Separators & Cooling",
+          "bucket": "BoP",
+          "share_pct": 23.0
+        },
+        {
+          "component": "BoP: H2 Purification, Compression & Controls",
+          "bucket": "BoP",
+          "share_pct": 20.0
+        }
+      ],
+      "physical_bom": [
+        {
+          "material_id": "MAT_NICKEL",
+          "material": "Nickel (Electrodes & Alloy Plates)",
+          "unit": "kg/MW",
+          "low": 600.0,
+          "central": 850.0,
+          "high": 1150.0,
+          "source_citation": "IEA Critical Minerals / EU JRC"
+        },
+        {
+          "material_id": "MAT_STEEL_IRON",
+          "material": "Stainless & Carbon Steel Vessels",
+          "unit": "kg/MW",
+          "low": 8000.0,
+          "central": 10500.0,
+          "high": 13500.0,
+          "source_citation": "Fraunhofer ISE"
+        },
+        {
+          "material_id": "MAT_COPPER",
+          "material": "Copper Busbars & Rectifier Windings",
+          "unit": "kg/MW",
+          "low": 350.0,
+          "central": 480.0,
+          "high": 650.0,
+          "source_citation": "IEA Hydrogen Review"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "TECH_PEM_ELECTROLYSER",
+      "target": "MAT_IRIDIUM",
+      "predicate": "REQUIRES_INPUT",
+      "weight": 0.16,
+      "evidence_tier": "measured_bom",
+      "source_citation": "EU JRC / DOE 24005",
+      "note": ""
+    },
+    {
+      "source": "TECH_PEM_ELECTROLYSER",
+      "target": "MAT_PLATINUM",
+      "predicate": "REQUIRES_INPUT",
+      "weight": 0.08,
+      "evidence_tier": "measured_bom",
+      "source_citation": "EU JRC / DOE 24005",
+      "note": ""
+    },
+    {
+      "source": "TECH_PEM_ELECTROLYSER",
+      "target": "MAT_TITANIUM",
+      "predicate": "REQUIRES_INPUT",
+      "weight": 0.18,
+      "evidence_tier": "measured_bom",
+      "source_citation": "Fraunhofer ISE",
+      "note": ""
+    },
+    {
+      "source": "TECH_PEM_ELECTROLYSER",
+      "target": "TECH_H2_MEMBRANES_CATALYSTS",
+      "predicate": "REQUIRES_INPUT",
+      "weight": 0.28,
+      "evidence_tier": "measured_bom",
+      "source_citation": "World Bank ESMAP 2026",
+      "note": ""
+    },
+    {
+      "source": "TECH_PEM_ELECTROLYSER",
+      "target": "TECH_GRID_SWITCHGEAR_UPS",
+      "predicate": "REQUIRES_INPUT",
+      "weight": 0.21,
+      "evidence_tier": "measured_bom",
+      "source_citation": "World Bank ESMAP 2026 (Rectifiers)",
+      "note": ""
+    },
+    {
+      "source": "TECH_AWE_ELECTROLYSER",
+      "target": "MAT_NICKEL",
+      "predicate": "REQUIRES_INPUT",
+      "weight": 0.21,
+      "evidence_tier": "measured_bom",
+      "source_citation": "IEA Hydrogen Review",
+      "note": ""
+    },
+    {
+      "source": "TECH_AWE_ELECTROLYSER",
+      "target": "TECH_GRID_SWITCHGEAR_UPS",
+      "predicate": "REQUIRES_INPUT",
+      "weight": 0.22,
+      "evidence_tier": "measured_bom",
+      "source_citation": "World Bank ESMAP 2026",
+      "note": ""
+    },
+    {
+      "source": "TECH_SOEC_ELECTROLYSER",
+      "target": "MAT_YTTRIUM",
+      "predicate": "REQUIRES_INPUT",
+      "weight": 0.22,
+      "evidence_tier": "measured_bom",
+      "source_citation": "EU JRC SOEC Supply Chain",
+      "note": ""
+    },
+    {
+      "source": "TECH_SOEC_ELECTROLYSER",
+      "target": "MAT_SCANDIUM",
+      "predicate": "REQUIRES_INPUT",
+      "weight": 0.12,
+      "evidence_tier": "measured_bom",
+      "source_citation": "EU JRC SOEC Supply Chain",
+      "note": ""
+    },
+    {
+      "source": "TECH_H2_MEMBRANES_CATALYSTS",
+      "target": "MAT_PFSA_MEMBRANE",
+      "predicate": "REQUIRES_INPUT",
+      "weight": 0.45,
+      "evidence_tier": "measured_bom",
+      "source_citation": "ECHA PFAS Assessment",
+      "note": ""
+    },
+    {
+      "source": "TECH_PEM_ELECTROLYSER",
+      "target": "TECH_GREEN_H2_PRODUCTION",
+      "predicate": "FEEDS_INTO",
+      "weight": 0.45,
+      "evidence_tier": "measured_bom",
+      "source_citation": "IEA Global Hydrogen Review",
+      "note": ""
+    },
+    {
+      "source": "TECH_AWE_ELECTROLYSER",
+      "target": "TECH_GREEN_H2_PRODUCTION",
+      "predicate": "FEEDS_INTO",
+      "weight": 0.45,
+      "evidence_tier": "measured_bom",
+      "source_citation": "IEA Global Hydrogen Review",
+      "note": ""
+    },
+    {
+      "source": "TECH_H2_COMPRESSORS_BOP",
+      "target": "TECH_GREEN_H2_PRODUCTION",
+      "predicate": "FEEDS_INTO",
+      "weight": 0.24,
+      "evidence_tier": "measured_bom",
+      "source_citation": "World Bank ESMAP 2026",
+      "note": ""
+    },
+    {
+      "source": "TECH_GREEN_H2_PRODUCTION",
+      "target": "MAT_GREEN_H2",
+      "predicate": "FEEDS_INTO",
+      "weight": 0.9,
+      "evidence_tier": "measured_bom",
+      "source_citation": "IEA Global Hydrogen Review",
+      "note": ""
+    },
+    {
+      "source": "TECH_GREEN_H2_PRODUCTION",
+      "target": "MAT_ULTRAPURE_WATER",
+      "predicate": "REQUIRES_INPUT",
+      "weight": 0.15,
+      "evidence_tier": "measured_bom",
+      "source_citation": "IEA Water Intensity (9-15 L/kg H2)",
+      "note": ""
+    },
+    {
+      "source": "TECH_GREEN_H2_PRODUCTION",
+      "target": "NACE_06.20",
+      "predicate": "SUBSTITUTES",
+      "weight": 0.65,
+      "evidence_tier": "regulatory",
+      "source_citation": "Replaces Steam Methane Reforming (Natural Gas)",
+      "note": ""
+    },
+    {
+      "source": "TECH_PEM_ELECTROLYSER",
+      "target": "RISK_IRIDIUM_PGM_CEILING",
+      "predicate": "EXPOSED_TO",
+      "weight": 0.95,
+      "evidence_tier": "measured_bom",
+      "source_citation": "EU JRC Physical Ceiling",
+      "note": ""
+    },
+    {
+      "source": "TECH_H2_MEMBRANES_CATALYSTS",
+      "target": "RISK_EU_REACH_PFAS",
+      "predicate": "EXPOSED_TO",
+      "weight": 0.9,
+      "evidence_tier": "regulatory",
+      "source_citation": "ECHA Universal PFAS Proposal",
+      "note": ""
+    },
+    {
+      "source": "TECH_AWE_ELECTROLYSER",
+      "target": "RISK_CHINA_OVERCAPACITY_TARIFFS",
+      "predicate": "EXPOSED_TO",
+      "weight": 0.85,
+      "evidence_tier": "regulatory",
+      "source_citation": "IEA / EU Clean Tech Resilience",
+      "note": ""
+    },
+    {
+      "source": "TECH_GREEN_H2_PRODUCTION",
+      "target": "RISK_US_IRA_45V_45X",
+      "predicate": "EXPOSED_TO",
+      "weight": 0.85,
+      "evidence_tier": "regulatory",
+      "source_citation": "US Treasury 45V Final Rule / EU RFNBO",
+      "note": ""
+    }
+  ]
+}

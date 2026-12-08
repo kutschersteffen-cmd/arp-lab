@@ -1,0 +1,8 @@
+{
+  "users": [
+    {"token": "t_analyst1", "user_id": "analyst1", "name": "analyst1", "role": "analyst", "note": "e2e test only # gitleaks:allow"},
+    {"token": "t_approver1", "user_id": "approver1", "name": "approver1", "role": "approver", "note": "e2e test only # gitleaks:allow"},
+    {"token": "t_approver2", "user_id": "approver2", "name": "approver2", "role": "approver", "note": "e2e test only # gitleaks:allow"},
+    {"token": "t_viewer1", "user_id": "viewer1", "name": "viewer1", "role": "viewer", "note": "e2e test only # gitleaks:allow"}
+  ]
+}

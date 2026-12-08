@@ -1,0 +1,13 @@
+{
+  "name": "arp-sandbox",
+  "private": true,
+  "type": "module",
+  "description": "Runs model-written Python for explorations in Pyodide with no network (specs agent-panel-code-mode Phase 4, hardened-execution-sandbox, agent-catalog-python-code-mode).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

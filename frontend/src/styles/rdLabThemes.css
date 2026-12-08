@@ -1,0 +1,271 @@
+/* R&D Lab Themes pages in the Linear look: the theme dossier list and detail, the research sub-page and Build a thematic universe.
+   Colours only through the --arp-* tokens. Scope: .scr-page plus the page's own class (.rdl-themes, .rdl-dossier, .rdl-research,
+   .rdl-universe); the ProcessFlow board and Ask ARP panel are shared with other pages, so nothing here leaks out of those roots. */
+
+/* ---------- Shared: status chips, step number, plain-page head (dossier and research have no ScreenHead) ---------- */
+.scr-page:is(.rdl-themes, .rdl-dossier, .rdl-research) .status-pill { gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px; background: color-mix(in srgb, currentColor 12%, transparent); font-family: var(--font-display); font-size: 12px; font-weight: 500; line-height: 18px; white-space: nowrap; }
+.scr-page:is(.rdl-themes, .rdl-dossier, .rdl-research) .status-pill::before { width: 6px; height: 6px; }
+.scr-page:is(.rdl-themes, .rdl-dossier, .rdl-research) .status-completed { color: var(--arp-green); }
+.scr-page:is(.rdl-themes, .rdl-dossier, .rdl-research) .status-running { color: var(--arp-run); }
+.scr-page:is(.rdl-themes, .rdl-dossier, .rdl-research) .status-failed { color: var(--arp-red); }
+.scr-page:is(.rdl-themes, .rdl-dossier, .rdl-research) .status-pending { color: var(--arp-ink3); }
+.scr-page:is(.rdl-themes, .rdl-dossier, .rdl-research) .dossier-waiting { color: var(--arp-amber); font-weight: 500; border-color: transparent; }
+.scr-page:is(.rdl-themes, .rdl-dossier, .rdl-research) .dossier-not-built { border-style: solid; }
+.scr-page:is(.rdl-themes, .rdl-dossier, .rdl-research) .chip { border: 1px solid var(--arp-line); border-radius: 999px; background: var(--arp-chip); color: var(--arp-ink2); font-family: var(--font-display); font-size: 12px; line-height: 18px; padding: 1px 10px; }
+
+.scr-page:is(.rdl-dossier, .rdl-research) > p:first-child { display: flex; align-items: center; height: 48px; margin: 0; font-size: 14px; color: var(--arp-ink3); }
+.scr-page:is(.rdl-dossier, .rdl-research) > p:first-child::before { content: "R&D Lab  /"; margin-right: 8px; white-space: pre; }
+.scr-page:is(.rdl-dossier, .rdl-research) > p:first-child a { color: var(--arp-ink2); text-decoration: none; }
+.scr-page:is(.rdl-dossier, .rdl-research) > p:first-child a:hover { color: var(--arp-ink); }
+.scr-page:is(.rdl-dossier, .rdl-research) > h1 { margin: 12px 0 0; font-family: var(--font-display); font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; color: var(--arp-ink); text-wrap: balance; overflow-wrap: anywhere; }
+.scr-page:is(.rdl-dossier, .rdl-research) > h1 + :is(.muted, .help-text) { margin: 8px 0 20px; max-width: 72ch; font-size: 14px; line-height: 1.5; color: var(--arp-ink2); }
+.scr-page:is(.rdl-dossier, .rdl-research) .mono { font-family: var(--font-mono); font-size: 13px; color: var(--arp-ink3); }
+.scr-page:is(.rdl-dossier, .rdl-research) > h1 + .meta { margin-bottom: 20px; }
+.scr-page:is(.rdl-dossier, .rdl-research) .card h2 { margin: 0; font-family: var(--font-display); font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: 0; color: var(--arp-ink); }
+.scr-page:is(.rdl-dossier, .rdl-research) .error-text { color: var(--arp-red); }
+.scr-page:is(.rdl-dossier, .rdl-research) .banner-warning { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--arp-amber) 45%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--arp-amber) 10%, transparent); color: var(--arp-ink); font-size: 14px; }
+.scr-page:is(.rdl-dossier, .rdl-research) .banner-warning .focus-target { color: var(--arp-amber); font-weight: 500; }
+.scr-page:is(.rdl-dossier, .rdl-research) .status-text { color: var(--arp-green); font-size: 14px; }
+
+/* ---------- Themes list ---------- */
+.scr-page.rdl-themes .themes-ask { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--arp-cardEdge); border-radius: 10px; background: var(--arp-ground); box-shadow: var(--arp-shadow); }
+.scr-page.rdl-themes .themes-ask p { margin: 0; flex: none; font-size: 14px; color: var(--arp-ink2); }
+.scr-page.rdl-themes .themes-ask .ask-panel-dot { width: 18px; height: 18px; flex: none; border-radius: 50%; background: var(--arp-chip); box-shadow: inset 0 0 0 1.5px var(--arp-teal); }
+.scr-page.rdl-themes .themes-ask input { flex: 1 1 auto; min-width: 0; margin: 0; }
+@media (max-width: 560px) { .scr-page.rdl-themes .themes-ask { flex-wrap: wrap; } .scr-page.rdl-themes .themes-ask input { flex: 1 1 100%; } }
+
+/* New theme: title and fields on one row, wrapping on a narrow screen */
+.scr-page.rdl-themes form.card { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 0 0 12px; padding: 12px 16px; }
+.scr-page.rdl-themes form.card > h2 { flex: none; margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--arp-ink); }
+.scr-page.rdl-themes form.card .inline-fields { flex: 1 1 28rem; gap: 8px 12px; margin: 0; }
+.scr-page.rdl-themes form.card .inline-fields > label { flex: none; margin: 0; font-size: 14px; color: var(--arp-ink2); }
+.scr-page.rdl-themes form.card .inline-fields > input { flex: 2 1 12rem; margin: 0; }
+.scr-page.rdl-themes form.card .inline-fields > select { flex: 1 1 12rem; margin: 0; }
+.scr-page.rdl-themes form.card .inline-fields > button { margin: 0; }
+.scr-page.rdl-themes > label { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 10px; font-size: 14px; color: var(--arp-ink2); cursor: pointer; }
+.scr-page.rdl-themes > label input { margin: 0; accent-color: var(--arp-teal); }
+.scr-page.rdl-themes .error-text { margin: 0 0 12px; color: var(--arp-red); font-size: 14px; }
+
+.scr-page.rdl-themes .table-wrap { padding: 0 16px; }
+.scr-page.rdl-themes .data-table { width: 100%; font-size: 14px; }
+.scr-page.rdl-themes .data-table :is(th, td) { padding: 10px 12px 10px 0; text-align: left; vertical-align: middle; }
+.scr-page.rdl-themes .data-table tbody td { color: var(--arp-ink); }
+.scr-page.rdl-themes .data-table tbody tr:last-child > td { border-bottom: 0; }
+.scr-page.rdl-themes .data-table td.mono { font-family: var(--font-mono); font-size: 13px; color: var(--arp-ink2); }
+.scr-page.rdl-themes .data-table td:first-child a { font-weight: 500; }
+.scr-page.rdl-themes .data-table td:nth-child(2) { color: var(--arp-ink2); }
+.scr-page.rdl-themes .data-table td.muted { color: var(--arp-ink3); }
+.scr-page.rdl-themes .data-table td:nth-child(5) { color: var(--arp-ink2); }
+.scr-page.rdl-themes .step-bar { display: inline-flex; gap: 3px; vertical-align: middle; }
+.scr-page.rdl-themes .step-seg { width: 20px; height: 6px; border-radius: 3px; background: var(--arp-line); }
+.scr-page.rdl-themes .step-seg[data-state="done"] { background: var(--arp-fill); }
+.scr-page.rdl-themes .step-seg[data-state="active"] { background: var(--arp-run); }
+.scr-page.rdl-themes .step-current { margin-left: 10px; padding: 1px 10px; border-radius: 999px; background: var(--arp-chip); font-size: 12px; line-height: 18px; color: var(--arp-ink2); vertical-align: middle; }
+@media (min-width: 561px) {
+  .scr-page.rdl-themes .data-table { table-layout: fixed; }
+  .scr-page.rdl-themes .data-table th:nth-child(1) { width: 26%; }
+  .scr-page.rdl-themes .data-table th:nth-child(2) { width: 16%; }
+  .scr-page.rdl-themes .data-table th:nth-child(3) { width: 11%; }
+  .scr-page.rdl-themes .data-table th:nth-child(4) { width: 22%; }
+  .scr-page.rdl-themes .data-table th:nth-child(5) { width: 13%; }
+  .scr-page.rdl-themes .data-table th:nth-child(6) { width: 12%; }
+  .scr-page.rdl-themes .data-table td { overflow-wrap: anywhere; }
+}
+@media (max-width: 1100px) and (min-width: 561px) { .scr-page.rdl-themes .step-current { display: block; margin: 4px 0 0; width: fit-content; } }
+/* A phone shows one card per dossier (stack-on-phone): the cards get the same frame as the other boxes */
+@media (max-width: 560px) {
+  .scr-page.rdl-themes .data-table.stack-on-phone tr { background: var(--arp-ground); border-color: var(--arp-cardEdge); border-radius: 10px; box-shadow: var(--arp-shadow); }
+  .scr-page.rdl-themes .data-table.stack-on-phone td { padding: 3px 0; border: 0; }
+  .scr-page.rdl-themes .data-table.stack-on-phone td { align-items: center; justify-content: flex-start; }
+  .scr-page.rdl-themes .data-table.stack-on-phone td[data-label]::before { flex: 0 0 7rem; color: var(--arp-ink3); font-size: 13px; }
+  .scr-page.rdl-themes form.card .inline-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .scr-page.rdl-themes form.card .inline-fields > :is(input, select, button) { width: 100%; }
+  .scr-page.rdl-themes form.card .inline-fields > button { margin-top: 6px; }
+  .scr-page.rdl-themes .table-wrap { max-height: none; overflow: visible; }
+}
+
+/* ---------- Dossier detail: four step cards ---------- */
+.scr-page.rdl-dossier .dossier-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 0 16px; padding: 0; list-style: none; }
+@media (min-width: 761px) { .scr-page.rdl-dossier .dossier-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .scr-page.rdl-dossier .dossier-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.scr-page.rdl-dossier .dossier-step { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: 4px 12px; padding: 16px; }
+.scr-page.rdl-dossier .dossier-step > div { min-width: 0; }
+.scr-page.rdl-dossier .dossier-step p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--arp-ink2); }
+.scr-page.rdl-dossier .dossier-step .stepper-num { width: 24px; height: 24px; border: 0; border-radius: 6px; background: var(--arp-chip); color: var(--arp-ink2); font-family: var(--font-mono); font-size: 12px; }
+.scr-page.rdl-dossier .dossier-step p:has(.status-pill) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.scr-page.rdl-dossier .dossier-step .muted { color: var(--arp-ink3); }
+.scr-page.rdl-dossier .dossier-step p .mono { font-family: var(--font-display); font-size: 13px; color: var(--arp-ink2); }
+.scr-page.rdl-dossier .dossier-step a { display: inline-block; margin-top: 8px; font-size: 14px; }
+.scr-page.rdl-dossier .dossier-step form.inline-fields { display: grid; gap: 8px; margin-top: 12px; }
+.scr-page.rdl-dossier .dossier-step form.inline-fields > :is(label, select, button) { margin: 0; width: 100%; max-width: none; }
+.scr-page.rdl-dossier .dossier-step form.inline-fields > label { font-size: 13px; color: var(--arp-ink2); }
+.scr-page.rdl-dossier .dossier-step button { margin-top: 8px; }
+.scr-page.rdl-dossier .dossier-step form.inline-fields > button { margin-top: 0; }
+.scr-page.rdl-dossier form.card.inline-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 12px 16px; }
+.scr-page.rdl-dossier form.card.inline-fields > label { flex: none; margin: 0; font-size: 14px; color: var(--arp-ink2); }
+.scr-page.rdl-dossier form.card.inline-fields > input { flex: 1 1 16rem; margin: 0; }
+.scr-page.rdl-dossier form.card.inline-fields > button { margin: 0; }
+.scr-page.rdl-dossier .banner-warning > button { margin: 0; }
+
+/* ---------- Research sub-page ---------- */
+.scr-page.rdl-research > .help-text { margin-bottom: 16px; }
+.scr-page.rdl-research > button { margin: 0 0 16px; }
+.scr-page.rdl-research > .error-text, .scr-page.rdl-research > .muted[role="status"] { margin: 0 0 12px; font-size: 14px; }
+.scr-page.rdl-research .card { display: block; margin: 0 0 16px; padding: 16px; }
+.scr-page.rdl-research .card > :is(.muted, .error-text) { margin: 8px 0 0; font-size: 14px; }
+.scr-page.rdl-research .card > h2 + :is(.muted, .error-text) { margin-top: 4px; }
+.scr-page.rdl-research .card > .table-wrap, .scr-page.rdl-research details.card > .table-wrap { margin: 12px 0; }
+.scr-page.rdl-research .card > button, .scr-page.rdl-research .card > .inline-fields { margin-top: 12px; }
+.scr-page.rdl-research .card > .inline-fields { gap: 8px 16px; }
+.scr-page.rdl-research .card > .inline-fields > button, .scr-page.rdl-research .card > .inline-fields form button { margin: 0; }
+.scr-page.rdl-research .card > .inline-fields form.inline-fields { flex: 1 1 24rem; margin: 0; }
+.scr-page.rdl-research .card > .inline-fields label { margin: 0; font-size: 14px; color: var(--arp-ink2); }
+.scr-page.rdl-research .data-table { width: 100%; font-size: 14px; }
+.scr-page.rdl-research .data-table :is(th, td) { padding: 8px 12px 8px 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.scr-page.rdl-research .data-table tbody tr:last-child > td { border-bottom: 0; }
+.scr-page.rdl-research .data-table label.secondary { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border: 1px solid var(--arp-ghostEdge); border-radius: 6px; color: var(--arp-teal); font-size: 14px; cursor: pointer; }
+.scr-page.rdl-research .data-table label.secondary:hover { background: var(--arp-hover); }
+.scr-page.rdl-research .data-table label.secondary:focus-within { outline: 2px solid var(--arp-navy); outline-offset: 2px; }
+.scr-page.rdl-research .data-table .mono { display: block; margin-bottom: 4px; overflow-wrap: normal; white-space: nowrap; }
+.scr-page.rdl-research .data-table :is(button, label.secondary) { white-space: nowrap; }
+.scr-page.rdl-research details.card > summary { cursor: pointer; font-size: 14px; font-weight: 500; color: var(--arp-ink); }
+.scr-page.rdl-research details.card[open] > summary { margin-bottom: 4px; }
+.scr-page.rdl-research section[aria-label="Earlier rounds"] > h2 { margin: 24px 0 12px; font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--arp-ink); }
+
+/* Add source: one grid of labelled fields */
+.scr-page.rdl-research form[aria-label="Add source"] { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--arp-line); }
+.scr-page.rdl-research form[aria-label="Add source"] h3 { margin: 0 0 12px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--arp-ink); }
+.scr-page.rdl-research form[aria-label="Add source"] .inline-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); align-items: end; gap: 12px 16px; }
+.scr-page.rdl-research form[aria-label="Add source"] .inline-fields > div { display: grid; gap: 4px; min-width: 0; }
+.scr-page.rdl-research form[aria-label="Add source"] .inline-fields > div > :is(input, select) { width: 100%; margin: 0; }
+.scr-page.rdl-research form[aria-label="Add source"] label { font-size: 13px; color: var(--arp-ink2); }
+.scr-page.rdl-research form[aria-label="Add source"] .inline-fields > button { justify-self: start; margin: 0; }
+
+/* The note: sections, items, citations */
+.scr-page.rdl-research section[aria-label] > h3 { margin: 20px 0 8px; padding-top: 16px; border-top: 1px solid var(--arp-line); font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--arp-ink); }
+.scr-page.rdl-research section[aria-label="Sources"] > h3 { padding-top: 0; border-top: 0; }
+.scr-page.rdl-research article { margin: 0 0 14px; }
+.scr-page.rdl-research article h4 { margin: 0 0 4px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--arp-ink); }
+.scr-page.rdl-research article h4 .chip { margin-left: 6px; vertical-align: middle; }
+.scr-page.rdl-research article p { margin: 0; max-width: 80ch; font-size: 14px; line-height: 1.55; color: var(--arp-ink2); }
+.scr-page.rdl-research .citation-marker { display: inline; height: auto; min-height: 0; padding: 0 0 0 4px; border: 0; background: none; color: var(--arp-teal); font-family: var(--font-mono); font-size: 12px; font-weight: 500; line-height: 1; vertical-align: baseline; position: relative; top: -0.4em; cursor: pointer; }
+.scr-page.rdl-research .citation-marker:hover:not(:disabled) { background: none; text-decoration: underline; }
+.scr-page.rdl-research blockquote.card { margin: 8px 0 0; padding: 10px 14px; border-radius: 6px; background: var(--arp-band); box-shadow: none; }
+.scr-page.rdl-research blockquote.card p { margin: 0; color: var(--arp-ink); }
+.scr-page.rdl-research blockquote.card p + p { margin-top: 4px; color: var(--arp-ink3); font-size: 13px; }
+.scr-page.rdl-research .muted { color: var(--arp-ink3); }
+
+/* ---------- Build a thematic universe ---------- */
+.scr-page.rdl-universe .argus-layout { gap: 24px; }
+/* The sidebar leaves 1136px at 1440: with a 30rem Ask column the step flow's window is 590px and cards 3 and 4 (Review, Score) sit out of reach of the pointer.
+   21rem keeps card 3, the fourth of the five, inside the window at 1440 (process-flow-viewer AC-25). */
+@media (min-width: 1101px) and (max-width: 1919px) { .scr-page.rdl-universe .argus-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 21rem); } }
+.scr-page.rdl-universe .argus-layout > :first-child { display: grid; gap: 16px; align-content: start; }
+.scr-page.rdl-universe .universe-card { margin: 0; padding: 16px 20px; }
+.scr-page.rdl-universe .universe-card h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--arp-ink); }
+.scr-page.rdl-universe .universe-card p { margin: 0 0 8px; font-size: 14px; color: var(--arp-ink2); }
+.scr-page.rdl-universe .universe-card a { font-size: 14px; }
+
+/* Ask ARP: the right column, its top on the first card's */
+.scr-page.rdl-universe .ask-panel { top: 16px; height: clamp(440px, calc(100vh - 240px), 720px); border: 1px solid var(--arp-cardEdge); border-radius: 10px; background: var(--arp-ground); box-shadow: var(--arp-shadow); }
+@media (max-width: 1100px) { .scr-page.rdl-universe .ask-panel { position: static; height: 480px; } }
+.scr-page.rdl-universe .ask-panel-head { gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--arp-line); }
+.scr-page.rdl-universe .ask-panel-head h2 { margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--arp-ink); }
+.scr-page.rdl-universe .ask-panel-head p { margin: 0; font-size: 13px; color: var(--arp-ink3); }
+.scr-page.rdl-universe .ask-panel-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--arp-chip); box-shadow: inset 0 0 0 1.5px var(--arp-teal); }
+.scr-page.rdl-universe .ask-panel-window { padding: 16px; background: var(--arp-ground); }
+.scr-page.rdl-universe .ask-panel-empty p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--arp-ink3); }
+.scr-page.rdl-universe .ask-panel-empty ul { gap: 8px; margin-top: 16px; }
+.scr-page.rdl-universe .ask-panel-empty button { justify-content: flex-start; width: 100%; background: transparent; border-color: var(--arp-ghostEdge); color: var(--arp-ink); font-weight: 400; text-align: left; }
+.scr-page.rdl-universe .ask-panel-empty button:hover:not(:disabled) { background: var(--arp-hover); }
+.scr-page.rdl-universe .ask-question { margin: 0; font-size: 14px; font-weight: 500; color: var(--arp-ink); }
+.scr-page.rdl-universe .ask-panel-form { gap: 8px; padding: 12px 16px; border-top: 1px solid var(--arp-line); background: var(--arp-ground); }
+.scr-page.rdl-universe .ask-panel-skill { gap: 8px; font-size: 13px; color: var(--arp-ink3); }
+.scr-page.rdl-universe .ask-panel-skill select { margin: 0; }
+.scr-page.rdl-universe .ask-panel-form input { height: 32px; margin: 0; padding: 0 12px; }
+.scr-page.rdl-universe .ask-panel-form button { height: 32px; margin: 0; }
+
+/* The process board: one card, a status rail, the zoom controls and the step window */
+.scr-page.rdl-universe .hub-process { margin: 0; padding: 16px 20px 20px; border: 1px solid var(--arp-cardEdge); border-radius: 10px; background: var(--arp-ground); box-shadow: var(--arp-shadow); }
+.scr-page.rdl-universe .hub-process[data-state="now"] { border-color: var(--arp-run); box-shadow: var(--arp-shadow); }
+.scr-page.rdl-universe .hub-process[data-state="wait"] { border-color: color-mix(in srgb, var(--arp-amber) 55%, transparent); box-shadow: var(--arp-shadow); }
+.scr-page.rdl-universe .hub-process .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 4px; }
+.scr-page.rdl-universe .hub-process .section-heading h2 { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: 0; color: var(--arp-ink); }
+.scr-page.rdl-universe .hub-process-meta { gap: 10px; }
+.scr-page.rdl-universe .hub-process-state { gap: 6px; font-size: 13px; color: var(--arp-ink2); }
+.scr-page.rdl-universe .hub-mark-done { background: var(--arp-ink3); }
+.scr-page.rdl-universe .hub-mark-now { background: var(--arp-run); }
+.scr-page.rdl-universe .hub-mark-wait { background: var(--arp-amberDot); }
+.scr-page.rdl-universe .hub-mark-failed { background: var(--arp-red); }
+.scr-page.rdl-universe .hub-mark-idle { box-shadow: inset 0 0 0 1px var(--arp-ink3); }
+.scr-page.rdl-universe .hub-mark-unknown { outline: 1px dashed var(--arp-ink3); outline-offset: -1px; }
+.scr-page.rdl-universe .hub-status-wait { color: var(--arp-amber); }
+.scr-page.rdl-universe .hub-status-now { color: var(--arp-run); }
+.scr-page.rdl-universe .hub-status-failed { color: var(--arp-red); }
+.scr-page.rdl-universe .hub-process .help-text { margin: 0; max-width: none; font-size: 14px; line-height: 1.5; color: var(--arp-ink2); }
+.scr-page.rdl-universe .hub-process .help-text strong { color: var(--arp-ink); font-weight: 500; }
+
+.scr-page.rdl-universe .hub-flow-zoom { gap: 6px; margin-top: 12px; font-family: var(--font-mono); font-size: 12px; }
+.scr-page.rdl-universe .hub-flow-zoom button { height: 28px; min-height: 28px; min-width: 28px; margin: 0; padding: 0 10px; border: 1px solid var(--arp-ghostEdge); border-radius: 6px; background: transparent; color: var(--arp-ink); font-family: var(--font-display); font-size: 13px; font-weight: 500; }
+.scr-page.rdl-universe .hub-flow-zoom button:hover:not(:disabled) { background: var(--arp-hover); border-color: var(--arp-ghostEdge); }
+.scr-page.rdl-universe .hub-flow-zoom button:disabled { background: transparent; border: 1px solid var(--arp-line); color: var(--arp-ink3); }
+.scr-page.rdl-universe .hub-flow-zoom output { min-width: 5ch; color: var(--arp-ink2); }
+
+.scr-page.rdl-universe .hub-step-rail { gap: 4px; height: 6px; margin-top: 12px; }
+.scr-page.rdl-universe .hub-rail [data-seg] { border-radius: 3px; }
+.scr-page.rdl-universe .hub-rail [data-seg="done"] { background: var(--arp-fill); }
+.scr-page.rdl-universe .hub-rail [data-seg="idle"] { background: var(--arp-line); box-shadow: none; }
+.scr-page.rdl-universe .hub-rail [data-seg="planned"], .scr-page.rdl-universe .hub-rail [data-seg="unknown"] { background: none; outline: 1px dashed var(--arp-segLine); outline-offset: -1px; }
+.scr-page.rdl-universe .hub-rail [data-seg="failed"] { background: var(--arp-red); }
+.scr-page.rdl-universe .hub-rail [data-seg="now"] { background: var(--arp-run); box-shadow: none; }
+.scr-page.rdl-universe .hub-rail [data-seg="wait"] { background: var(--arp-amberDot); animation: none; }
+.scr-page.rdl-universe .hub-rail [data-seg]::before, .scr-page.rdl-universe .hub-rail [data-seg]::after { content: none; }
+
+.scr-page.rdl-universe .hub-flow { margin-top: 12px; border: 1px solid var(--arp-line); border-radius: 8px; background: var(--arp-band); scrollbar-color: var(--arp-segEdge) transparent; align-items: stretch; }
+.scr-page.rdl-universe .hub-flow:focus-visible { outline: 2px solid var(--arp-navy); }
+.scr-page.rdl-universe .hub-flow-item + .hub-flow-item::before { left: -18px; width: 16px; background: var(--arp-segEdge); }
+.scr-page.rdl-universe .hub-flow-item.reached + .hub-flow-item::before { background: var(--arp-ink3); }
+.scr-page.rdl-universe .hub-flow-item + .hub-flow-item.run-into::before { background: var(--arp-run); }
+
+/* The step cards are buttons: screenLinear's 32px button box would crop them, so they size to their content */
+.scr-page.rdl-universe .hub-step { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px; height: auto; min-height: 0; width: 100%; padding: 12px 14px; border: 1px solid var(--arp-cardEdge); border-radius: 8px; background: var(--arp-ground); color: var(--arp-ink); font-family: var(--font-display); font-size: 13px; font-weight: 400; line-height: 1.4; text-align: left; }
+.scr-page.rdl-universe button.hub-step:hover:not(:disabled) { background: var(--arp-hover); border-color: var(--arp-ghostEdge); }
+.scr-page.rdl-universe .hub-step[aria-expanded="true"] { outline: 1px solid var(--arp-ink3); outline-offset: 2px; }
+.scr-page.rdl-universe .hub-step:focus-visible { outline: 2px solid var(--arp-navy); outline-offset: 2px; }
+.scr-page.rdl-universe .hub-step-planned { border-style: dashed; background: transparent; opacity: 0.75; }
+.scr-page.rdl-universe .hub-step-now, .scr-page.rdl-universe .hub-step-now:hover { border-color: var(--arp-run); box-shadow: none; }
+.scr-page.rdl-universe .hub-step-wait, .scr-page.rdl-universe .hub-step:has(.hub-step-banner), .scr-page.rdl-universe .hub-step-wait:hover, .scr-page.rdl-universe .hub-step:has(.hub-step-banner):hover { border-color: color-mix(in srgb, var(--arp-amber) 60%, transparent); box-shadow: none; }
+.scr-page.rdl-universe .hub-step-failed, .scr-page.rdl-universe .hub-step-failed:hover { border-color: var(--arp-red); }
+.scr-page.rdl-universe .hub-step-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.scr-page.rdl-universe .hub-step-num { flex: none; border-radius: 6px; background: var(--arp-chip); color: var(--arp-ink2); font-family: var(--font-mono); font-size: 12px; }
+.scr-page.rdl-universe .hub-step-done .hub-step-num { background: var(--arp-btn); color: var(--arp-onBtn); }
+.scr-page.rdl-universe .hub-step-title { min-width: 0; font-family: var(--font-display); font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--arp-ink); overflow-wrap: anywhere; }
+.scr-page.rdl-universe .hub-step-title .muted { font-weight: 400; color: var(--arp-ink3); }
+.scr-page.rdl-universe .hub-step-planned .chip { margin-left: auto; }
+.scr-page.rdl-universe .hub-step-count { font-family: var(--font-mono); color: var(--arp-ink3); }
+.scr-page.rdl-universe .hub-step-status { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+.scr-page.rdl-universe .hub-step-status::before { width: 6px; height: 6px; }
+.scr-page.rdl-universe .hub-step-status-now { color: var(--arp-run); }
+.scr-page.rdl-universe .hub-step-status-failed { color: var(--arp-red); }
+.scr-page.rdl-universe .hub-step-status-done, .scr-page.rdl-universe .hub-step-status-idle { color: var(--arp-ink3); }
+.scr-page.rdl-universe .hub-step-banner { justify-content: flex-start; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--arp-amber) 45%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--arp-amber) 12%, transparent); color: var(--arp-amber); text-align: left; }
+.scr-page.rdl-universe .hub-step-about { color: var(--arp-ink2); line-height: 1.4; overflow-wrap: anywhere; }
+.scr-page.rdl-universe .hub-step-rows { gap: 2px; padding: 6px 8px; border-radius: 6px; background: var(--arp-band); color: var(--arp-ink3); }
+.scr-page.rdl-universe .hub-step-rows b { color: var(--arp-ink); font-weight: 500; }
+.scr-page.rdl-universe .hub-step-handoff { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--arp-line); color: var(--arp-ink3); overflow-wrap: anywhere; }
+.scr-page.rdl-universe .hub-step-handoff.manual { border-top-style: dashed; color: var(--arp-ink2); }
+.scr-page.rdl-universe .hub-step-handoff-key { border-bottom-color: var(--arp-segEdge); color: var(--arp-ink2); }
+
+.scr-page.rdl-universe .hub-step-panel { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--arp-line); border-radius: 8px; background: var(--arp-band); }
+.scr-page.rdl-universe .hub-step-panel h3 { margin: 4px 0; font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--arp-ink); }
+.scr-page.rdl-universe .hub-step-panel p { margin: 0 0 8px; font-size: 14px; color: var(--arp-ink2); }
+.scr-page.rdl-universe .hub-step-panel p.meta { font-size: 13px; color: var(--arp-ink3); }
+.scr-page.rdl-universe .hub-step-panel dl { gap: 4px 16px; margin: 0 0 12px; font-size: 14px; }
+.scr-page.rdl-universe .hub-step-panel dt { color: var(--arp-ink3); }
+.scr-page.rdl-universe .hub-step-panel dd { color: var(--arp-ink); }
+.scr-page.rdl-universe .hub-step-panel code { font-family: var(--font-mono); font-size: 13px; color: var(--arp-ink2); }
+
+@media (max-width: 760px) {
+  .scr-page.rdl-universe .hub-process { padding: 14px; }
+  .scr-page.rdl-universe .hub-flow-zoom button { min-width: 44px; min-height: 44px; height: 44px; }
+}

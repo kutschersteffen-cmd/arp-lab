@@ -1,0 +1,892 @@
+import "../styles/rdLabOverview.css";
+import { Fragment, useEffect, useState } from "react";
+import { FileLink } from "../components/FileLink";
+import { RdLabHead, WithAsk } from "../components/RdLabHead";
+import { api } from "../api/client";
+import { ActivityEditorTable } from "../components/ActivityEditorTable";
+import { SourceDiscoveryPanel } from "../components/SourceDiscoveryPanel";
+import { InspectorModal } from "../components/InspectorModal";
+import { UniversePicker } from "../components/UniversePicker";
+import type {
+  ActivityDefinition,
+  DerivationMethod,
+  HoldingsOverlapResult,
+  SourceCandidate,
+  Taxonomy,
+  TaxonomyComparison,
+  TaxonomyRef,
+  ThemeDefinition,
+} from "../types";
+import { activatable } from "../lib/activatable";
+import { ThemeCatalogView } from "../components/ThemeCatalogView";
+import { graphUrl } from "../lib/themeGraphView";
+import { ConfirmSignedIn } from "../components/ConfirmSignedIn";
+import { TaxonomySchemaLine } from "../components/TaxonomySchemaLine";
+import { errorDetail } from "../lib/themeLayers";
+import { builtUniverseLine, fundSearchEmptyText } from "../lib/universeBuilder";
+
+const METHOD_LABELS: Record<DerivationMethod, string> = {
+  llm_draft: "LLM draft (freeform)",
+  industry_anchored: "Industry-anchored (ISIC / input-output)",
+  authority_source: "Authority source (IEA, EU taxonomy, standards bodies, ...)",
+  etf_index_holdings: "ETF / index holdings (bottom-up)",
+  news_transcript_mining: "News & earnings-call transcript mining",
+  empirical: "Empirical (Extraction Engine readings)",
+  emerging_signal_discovery: "Emerging Themes Scanner (Tool 0)",
+  stock_inference: "Inferred from stocks",
+  merged: "Merged from existing taxonomies",
+  manual: "Manual / hand-authored",
+};
+
+const CREATABLE_METHODS: DerivationMethod[] = [
+  "llm_draft",
+  "industry_anchored",
+  "news_transcript_mining",
+];
+
+const SUB_TABS = [
+  { id: "library", label: "Library" },
+  { id: "catalog", label: "Theme catalog" },
+  { id: "new", label: "New taxonomy" },
+  { id: "compare", label: "Compare & merge" },
+  { id: "universe", label: "Universe builder" },
+  { id: "overlap", label: "ETF holdings overlap" },
+] as const;
+
+interface Props {
+  onUseInTheme?: (taxonomyId: string) => void;
+  canAsk?: boolean;
+  /** `#/taxonomy/catalog` shows the theme catalog. */
+  catalog?: boolean;
+  /** `#/taxonomy/open/<id>` shows the library with that taxonomy expanded. */
+  openId?: string | null;
+}
+
+const ASK = ["Which taxonomies still need ratifying?", "Which theme uses which taxonomy?"];
+
+export function TaxonomyLibrary({ onUseInTheme, canAsk = false, catalog = false, openId = null }: Props = {}) {
+  const [sub, setSub] = useState<(typeof SUB_TABS)[number]["id"]>(catalog ? "catalog" : "library");
+  const [taxonomies, setTaxonomies] = useState<Taxonomy[]>([]);
+  const [listError, setListError] = useState<string | null>(null);
+
+  async function refreshLibrary() {
+    try {
+      const res = (await api.listTaxonomies()) as { taxonomies: Taxonomy[] };
+      setTaxonomies(res.taxonomies);
+      setListError(null);
+    } catch (e) {
+      setListError(`The taxonomy list could not be loaded: ${errorDetail(e)}`);
+    }
+  }
+
+  // Reloaded on every sub-tab, so a taxonomy created elsewhere (another tab, the API) shows up in the pickers.
+  useEffect(() => {
+    refreshLibrary();
+  }, [sub]);
+
+  // The address follows the Library and Theme catalog tabs; leaving the catalog for another tab moves it back to the Library.
+  useEffect(() => {
+    setSub((s) => (catalog ? "catalog" : s === "catalog" ? "library" : s));
+  }, [catalog]);
+
+  function chooseTab(id: (typeof SUB_TABS)[number]["id"]) {
+    setSub(id);
+    if (id === "catalog") window.location.hash = "#/taxonomy/catalog";
+    else if (catalog) window.location.hash = "#/taxonomy";
+  }
+
+  return (
+    <div className="page scr-page">
+      <RdLabHead title="Taxonomies" purpose="Versioned thematic taxonomies with provenance: draft one from a source, news or transcripts, then review, ratify, compare and merge." />
+      <WithAsk about="Taxonomies" canAsk={canAsk} suggestions={ASK}>
+      <div className="inline-block">
+        <button onClick={() => { window.location.hash = "#/taxonomy/authority"; }}>Build from authority sources</button>
+      </div>
+      <nav className="sub-nav">
+        {SUB_TABS.map((t) => (
+          <button key={t.id} className={t.id === sub ? "nav-tab active" : "nav-tab"} aria-pressed={t.id === sub} onClick={() => chooseTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+      {listError && <p className="error-text" role="alert">{listError}</p>}
+      {sub === "library" && <LibraryView taxonomies={taxonomies} onChange={refreshLibrary} onUseInTheme={onUseInTheme} routedOpenId={openId} />}
+      {sub === "catalog" && <ThemeCatalogView />}
+      {sub === "new" && <NewTaxonomyWizard onCreated={refreshLibrary} />}
+      {sub === "compare" && <CompareMergeView taxonomies={taxonomies} onSaved={refreshLibrary} />}
+      {sub === "universe" && <UniverseBuilderView />}
+      {sub === "overlap" && <OverlapView />}
+      </WithAsk>
+    </div>
+  );
+}
+
+/** Every version of one taxonomy, latest first, each with its extraction schema line. */
+function TaxonomyVersions({ taxonomy }: { taxonomy: Taxonomy }) {
+  const [versions, setVersions] = useState<Taxonomy[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  useEffect(() => {
+    setLoadError(null);
+    api
+      .listTaxonomyVersions(taxonomy.taxonomy_id)
+      .then((r) => setVersions([...r.versions].reverse()))
+      .catch((e) => setLoadError(`The versions could not be loaded: ${errorDetail(e)}`));
+  }, [taxonomy.taxonomy_id, taxonomy.version, taxonomy.status]);
+  if (loadError) return <p className="error-text">{loadError}</p>;
+  return (
+    <ul className="plain-list" aria-label="Versions">
+      {versions.map((v) => (
+        <li key={`${v.version}-${v.status}`}>
+          <strong>
+            v{v.version} · {v.status}
+          </strong>
+          {" "}
+          <a href={graphUrl(v.taxonomy_id, v.version)}>Graph</a>
+          <TaxonomySchemaLine taxonomy={v} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// --- Library: list + detail edit/ratify -----------------------------------
+
+function LibraryView({
+  taxonomies,
+  onChange,
+  onUseInTheme,
+  routedOpenId,
+}: {
+  taxonomies: Taxonomy[];
+  onChange: () => void;
+  onUseInTheme?: (taxonomyId: string) => void;
+  routedOpenId: string | null;
+}) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [activities, setActivities] = useState<ActivityDefinition[]>([]);
+  const [notes, setNotes] = useState("Manual edit.");
+  const [confirmingRatify, setConfirmingRatify] = useState<Taxonomy | null>(null);
+  const [useSampleIo, setUseSampleIo] = useState(false);
+  const [useSampleStandards, setUseSampleStandards] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [mappedLine, setMappedLine] = useState<string | null>(null);
+
+  function open(t: Taxonomy) {
+    setOpenId(openId === t.taxonomy_id ? null : t.taxonomy_id);
+    setActivities(t.theme.activities);
+    setError(null);
+    setMappedLine(null);
+  }
+
+  // `#/taxonomy/open/<id>`: expand that row once, as soon as the list has it.
+  const [routedShown, setRoutedShown] = useState<string | null>(null);
+  const routed = taxonomies.find((t) => t.taxonomy_id === routedOpenId);
+  if (routed && routed.taxonomy_id !== routedShown) {
+    setRoutedShown(routed.taxonomy_id);
+    setOpenId(routed.taxonomy_id);
+    setActivities(routed.theme.activities);
+  }
+
+  async function saveVersion(t: Taxonomy) {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.newTaxonomyVersion(t.taxonomy_id, { theme: { ...t.theme, activities }, source_notes: notes });
+      onChange();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function ratify(t: Taxonomy) {
+    setConfirmingRatify(null);
+    setBusy(true);
+    setError(null);
+    try {
+      await api.ratifyTaxonomy(t.taxonomy_id, { version: t.version });
+      onChange();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function mapStandards(t: Taxonomy) {
+    setBusy(true);
+    setError(null);
+    setMappedLine(null);
+    try {
+      const saved = (await api.mapStandards(t.taxonomy_id, {
+        version: t.version,
+        use_sample_io: useSampleIo,
+        use_sample_standards: useSampleStandards,
+      })) as Taxonomy;
+      setActivities(saved.theme.activities);
+      setMappedLine(`Standards mapped and saved as v${saved.version}.`);
+      onChange();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (taxonomies.length === 0) {
+    return <p className="help-text">No taxonomies yet — draft one under "New taxonomy".</p>;
+  }
+
+  return (
+    <section className="card">
+      {confirmingRatify && (
+        <ConfirmSignedIn
+          title={`Ratify ${confirmingRatify.name} version ${confirmingRatify.version}?`}
+          confirmLabel={`Ratify version ${confirmingRatify.version}`}
+          onConfirm={() => ratify(confirmingRatify)}
+          onCancel={() => setConfirmingRatify(null)}
+        >
+          <p>
+            Ratifying records that a named person approved this version. Later edits become a new version; this one
+            stays exactly as ratified.
+          </p>
+        </ConfirmSignedIn>
+      )}
+      <div className="table-wrap">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Method</th>
+              <th>Version</th>
+              <th>Status</th>
+              <th>Activities</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {taxonomies.map((t) => (
+              <Fragment key={t.taxonomy_id}>
+                <tr className="clickable-row" {...activatable(() => open(t))}>
+                  <td>{t.name}</td>
+                  <td>{METHOD_LABELS[t.derivation_method]}</td>
+                  <td>v{t.version}</td>
+                  <td>
+                    <span className="status-dot" data-state={t.status}>
+                      {t.status === "ratified" && t.ratified_by ? `ratified by ${t.ratified_by}` : t.status}
+                    </span>
+                  </td>
+                  <td>{t.theme.activities.length}</td>
+                  <td className="row-chevron" aria-hidden="true">{openId === t.taxonomy_id ? "▲" : "▼"}</td>
+                </tr>
+                {openId === t.taxonomy_id && (
+                  <tr>
+                    <td colSpan={6} className="detail-cell">
+                      <p className="muted">{t.source_notes}</p>
+                      <ActivityEditorTable activities={activities} onChange={setActivities} />
+                      <label className="field-label">
+                        Version notes
+                        <input value={notes} onChange={(e) => setNotes(e.target.value)} />
+                      </label>
+                      <div className="toolbar">
+                        <button onClick={() => saveVersion(t)} disabled={busy}>
+                          Save as new version
+                        </button>
+                      </div>
+                      {t.status === "draft" && (
+                        <div className="toolbar">
+                          <button onClick={() => setConfirmingRatify(t)} disabled={busy}>
+                            Ratify version {t.version}…
+                          </button>
+                        </div>
+                      )}
+                      <TaxonomyVersions taxonomy={t} />
+                      <div className="toolbar">
+                        <label className="checkbox-label">
+                          <input type="checkbox" checked={useSampleIo} onChange={(e) => setUseSampleIo(e.target.checked)} />
+                          sample input-output model (for ISIC classification)
+                        </label>
+                        <label className="checkbox-label">
+                          <input type="checkbox" checked={useSampleStandards} onChange={(e) => setUseSampleStandards(e.target.checked)} />
+                          sample NACE/NAICS/SIC/GICS reference data
+                        </label>
+                        <button onClick={() => mapStandards(t)} disabled={busy}>
+                          Map to NACE / NAICS / SIC / GICS
+                        </button>
+                        <FileLink url={api.standardsCsvUrl(t.taxonomy_id)} name={`${t.taxonomy_id}_standards.csv`}>
+                          Export standards CSV
+                        </FileLink>
+                      </div>
+                      {onUseInTheme && (
+                        <div className="toolbar">
+                          <button onClick={() => onUseInTheme(t.taxonomy_id)}>Use in Theme Builder &rarr;</button>
+                        </div>
+                      )}
+                      <p className="help-text">
+                        Uses configured ARP_NACE_CROSSWALK_PATH / ARP_NAICS_CROSSWALK_PATH / ARP_SIC_CROSSWALK_PATH /
+                        ARP_GICS_REFERENCE_PATH by default; check the sample boxes to use the bundled illustrative data
+                        instead. Saves a new taxonomy version. <strong>The bundled GICS data below sector level is an
+                        unverified, LLM-reconstructed approximation of the licensed MSCI/S&amp;P structure</strong> --
+                        fine for testing this pipeline, not for citing. Supply a verified ARP_GICS_REFERENCE_PATH
+                        before relying on sub-industry-level GICS output.
+                      </p>
+                      {mappedLine && <p className="status-text" role="status">{mappedLine}</p>}
+                      {error && <p className="error-text" role="alert">{error}</p>}
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+// --- New taxonomy wizard ----------------------------------------------------
+
+function NewTaxonomyWizard({ onCreated }: { onCreated: () => void }) {
+  const [method, setMethod] = useState<DerivationMethod>("llm_draft");
+  const [name, setName] = useState("Electrification");
+  const [description, setDescription] = useState("");
+  const [useSampleIo, setUseSampleIo] = useState(false);
+  const [mineNews, setMineNews] = useState(true);
+  const [universePath, setUniversePath] = useState<string | null>(null);
+
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Taxonomy | null>(null);
+  const [draftActivities, setDraftActivities] = useState<ActivityDefinition[]>([]);
+
+  async function draftTaxonomy() {
+    setBusy(true);
+    setError(null);
+    try {
+      const payload = {
+        name,
+        description,
+        derivation_method: method,
+        use_sample_io: useSampleIo,
+        authority_urls: [], // still sent, empty: the create request keeps its shape
+        universe_path: universePath,
+        mine_news: mineNews,
+      };
+      const created = (await api.createTaxonomy(payload)) as Taxonomy;
+      setDraft(created);
+      setDraftActivities(created.theme.activities);
+      onCreated();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveDraftEdits() {
+    if (!draft) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const updated = (await api.newTaxonomyVersion(draft.taxonomy_id, {
+        theme: { ...draft.theme, activities: draftActivities },
+        source_notes: "Manual edit after review.",
+      })) as Taxonomy;
+      setDraft(updated);
+      setDraftActivities(updated.theme.activities);
+      onCreated();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <section className="card">
+        <h2>1. Method &amp; theme</h2>
+        <label className="field-label">
+          Derivation method
+          <select value={method} onChange={(e) => setMethod(e.target.value as DerivationMethod)}>
+            {CREATABLE_METHODS.map((m) => (
+              <option key={m} value={m}>
+                {METHOD_LABELS[m]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field-label">
+          Theme name
+          <input value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label className="field-label">
+          Description
+          <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </label>
+
+        {method === "industry_anchored" && (
+          <label className="checkbox-label">
+            <input type="checkbox" checked={useSampleIo} onChange={(e) => setUseSampleIo(e.target.checked)} />
+            Anchor against the bundled sample input-output industry list
+          </label>
+        )}
+
+        {method === "news_transcript_mining" && (
+          <>
+            <UniversePicker onResolved={(path) => setUniversePath(path)} />
+            <label className="checkbox-label">
+              <input type="checkbox" checked={mineNews} onChange={(e) => setMineNews(e.target.checked)} />
+              Also search news for activity mentions (in addition to any selected company universe)
+            </label>
+          </>
+        )}
+
+        <button onClick={draftTaxonomy} disabled={busy || !name}>
+          Draft &amp; save taxonomy
+        </button>
+        {error && <p className="error-text" role="alert">{error}</p>}
+      </section>
+
+      {draft && (
+        <section className="card">
+          <h2>2. Review &amp; adjust the drafted taxonomy</h2>
+          <p className="muted">
+            {draft.name} v{draft.version} — {draft.source_notes}
+          </p>
+          <ActivityEditorTable activities={draftActivities} onChange={setDraftActivities} />
+          <button onClick={saveDraftEdits} disabled={busy}>
+            Save adjustments as new version
+          </button>
+        </section>
+      )}
+    </>
+  );
+}
+
+// --- Compare & merge ---------------------------------------------------------
+
+function CompareMergeView({ taxonomies, onSaved }: { taxonomies: Taxonomy[]; onSaved: () => void }) {
+  const [idA, setIdA] = useState("");
+  const [idB, setIdB] = useState("");
+  const [comparison, setComparison] = useState<TaxonomyComparison | null>(null);
+  const [mergeName, setMergeName] = useState("");
+  const [mergeDescription, setMergeDescription] = useState("");
+  const [mergeDraft, setMergeDraft] = useState<{ theme: ThemeDefinition; source_notes: string } | null>(null);
+  const [mergeActivities, setMergeActivities] = useState<ActivityDefinition[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const taxA = taxonomies.find((t) => t.taxonomy_id === idA);
+  const taxB = taxonomies.find((t) => t.taxonomy_id === idB);
+
+  function activityName(id: string): string {
+    const fromA = taxA?.theme.activities.find((a) => a.activity_id === id);
+    const fromB = taxB?.theme.activities.find((a) => a.activity_id === id);
+    return fromA?.name ?? fromB?.name ?? id;
+  }
+
+  function refFor(id: string): TaxonomyRef {
+    return { taxonomy_id: id, version: null };
+  }
+
+  async function compare() {
+    if (!idA || !idB) return;
+    setBusy(true);
+    setError(null);
+    setComparison(null);
+    try {
+      const result = (await api.compareTaxonomies({ a: refFor(idA), b: refFor(idB) })) as TaxonomyComparison;
+      setComparison(result);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function merge() {
+    if (!idA || !idB || !mergeName) return;
+    setBusy(true);
+    setError(null);
+    setMergeDraft(null);
+    try {
+      const result = (await api.mergeTaxonomies({
+        refs: [refFor(idA), refFor(idB)],
+        name: mergeName,
+        description: mergeDescription,
+      })) as { theme: ThemeDefinition; source_notes: string };
+      setMergeDraft(result);
+      setMergeActivities(result.theme.activities);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveMerge() {
+    if (!mergeDraft) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.createTaxonomy({
+        name: mergeName,
+        description: mergeDescription,
+        derivation_method: "merged",
+        theme: { ...mergeDraft.theme, activities: mergeActivities },
+        source_notes: mergeDraft.source_notes,
+      });
+      setMergeDraft(null);
+      onSaved();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2>Compare two taxonomies</h2>
+      <div className="inline-fields">
+        <select aria-label="Taxonomy A" value={idA} onChange={(e) => setIdA(e.target.value)}>
+          <option value="">Taxonomy A</option>
+          {taxonomies.map((t) => (
+            <option key={t.taxonomy_id} value={t.taxonomy_id}>
+              {t.name} (v{t.version})
+            </option>
+          ))}
+        </select>
+        <select aria-label="Taxonomy B" value={idB} onChange={(e) => setIdB(e.target.value)}>
+          <option value="">Taxonomy B</option>
+          {taxonomies.map((t) => (
+            <option key={t.taxonomy_id} value={t.taxonomy_id}>
+              {t.name} (v{t.version})
+            </option>
+          ))}
+        </select>
+      </div>
+      <button onClick={compare} disabled={busy || !idA || !idB || idA === idB}>
+        Compare
+      </button>
+
+      {comparison && (
+        <div className="detail-cell">
+          <p>
+            <strong>Unique to A:</strong> {comparison.unique_to_a.map(activityName).join(", ") || "none"}
+          </p>
+          <p>
+            <strong>Unique to B:</strong> {comparison.unique_to_b.map(activityName).join(", ") || "none"}
+          </p>
+          <p>
+            <strong>Likely duplicates:</strong>
+          </p>
+          <ul>
+            {comparison.likely_duplicates.map((d, i) => (
+              <li key={i}>
+                {activityName(d.activity_a_id)} &harr; {activityName(d.activity_b_id)} — {d.similarity_note}
+              </li>
+            ))}
+            {comparison.likely_duplicates.length === 0 && <li className="muted">none found</li>}
+          </ul>
+        </div>
+      )}
+
+      <h2>Merge into a new taxonomy</h2>
+      <label className="field-label">
+        Merged taxonomy name
+        <input value={mergeName} onChange={(e) => setMergeName(e.target.value)} />
+      </label>
+      <label className="field-label">
+        Description
+        <input value={mergeDescription} onChange={(e) => setMergeDescription(e.target.value)} />
+      </label>
+      <button onClick={merge} disabled={busy || !idA || !idB || idA === idB || !mergeName}>
+        Draft merge
+      </button>
+      {error && <p className="error-text" role="alert">{error}</p>}
+
+      {mergeDraft && (
+        <div className="detail-cell">
+          <p className="muted">{mergeDraft.source_notes}</p>
+          <ActivityEditorTable activities={mergeActivities} onChange={setMergeActivities} />
+          <button onClick={saveMerge} disabled={busy}>
+            Save merged taxonomy
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// --- Universe builder ---------------------------------------------------------
+
+function UniverseBuilderView() {
+  const [query, setQuery] = useState("S&P 500");
+  const [funds, setFunds] = useState<SourceCandidate[]>([]);
+  const [searched, setSearched] = useState<{ search_unreachable: boolean } | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{ path: string; company_count: number; sample: unknown[] } | null>(null);
+
+  async function search() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = (await api.discoverTaxonomySources(query)) as { thematic_funds: SourceCandidate[]; search_unreachable: boolean };
+      setFunds(res.thematic_funds);
+      setSearched(res);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function toggle(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function onHoldingsFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await api.universeFromHoldings(file);
+      setResult(res);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <section className="card">
+        <h2>1. Find sector/index funds (tool-assisted)</h2>
+        <label className="field-label">
+          Sector or index name
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. S&amp;P 500, US technology sector" />
+        </label>
+        <button onClick={search} disabled={busy || !query}>
+          Search
+        </button>
+        <SourceDiscoveryPanel candidates={funds} selected={selected} onToggle={toggle} emptyText={fundSearchEmptyText(searched)} />
+        <p className="help-text">
+          Fund-provider export formats aren't standardized and several finance domains are unreachable for automated
+          fetching, so download the constituents CSV from the fund's site, then upload it below to build the
+          company universe.
+        </p>
+      </section>
+
+      <section className="card">
+        <h2>2. Build a company universe from a holdings export</h2>
+        <input aria-label="Holdings export (CSV)" type="file" accept=".csv" onChange={onHoldingsFile} disabled={busy} />
+        {error && <p className="error-text" role="alert">{error}</p>}
+        {result && (
+          <>
+            <p className="status-text">{builtUniverseLine(result)}</p>
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>company_id</th>
+                    <th>name</th>
+                    <th>ticker</th>
+                    <th>sector</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(result.sample as Record<string, unknown>[]).map((c, i) => (
+                    <tr key={i}>
+                      <td>{String(c.company_id ?? "")}</td>
+                      <td>{String(c.name ?? "")}</td>
+                      <td>{String(c.ticker ?? "")}</td>
+                      <td>{String(c.sector ?? "")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+// --- ETF holdings overlap ------------------------------------------------------
+
+interface FundEntry {
+  name: string;
+  path: string;
+  file: File;
+}
+
+function OverlapView() {
+  const [funds, setFunds] = useState<FundEntry[]>([]);
+  const [fundName, setFundName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<HoldingsOverlapResult | null>(null);
+  const [inspecting, setInspecting] = useState<{ name: string; text: string } | null>(null);
+
+  async function addFund(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !fundName) return;
+    const wanted = fundName.trim();
+    if (funds.some((f) => f.name.trim() === wanted)) {
+      setError(`${wanted} is already in the list. Give this fund another name.`);
+      e.target.value = "";
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await api.rawUpload(file);
+      setFunds((prev) => [...prev, { name: fundName, path: res.path, file }]);
+      setFundName("");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+      e.target.value = "";
+    }
+  }
+
+  function removeFund(idx: number) {
+    setFunds((prev) => prev.filter((_, i) => i !== idx));
+  }
+
+  async function inspect(entry: FundEntry) {
+    const text = await entry.file.text();
+    setInspecting({ name: entry.name, text });
+  }
+
+  async function compute() {
+    if (funds.length < 2) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const fundMap = Object.fromEntries(funds.map((f) => [f.name, f.path]));
+      const res = (await api.computeOverlap(fundMap)) as HoldingsOverlapResult;
+      setResult(res);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <section className="card">
+        <h2>1. Select ETFs/indices to compare</h2>
+        <div className="inline-fields">
+          <input aria-label="Fund display name" placeholder="Fund display name" value={fundName} onChange={(e) => setFundName(e.target.value)} />
+          <input aria-label="Fund holdings export (CSV)" type="file" accept=".csv" onChange={addFund} disabled={busy || !fundName} />
+        </div>
+        {funds.length > 0 && (
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Fund</th>
+                  <th>File</th>
+                  <th></th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {funds.map((f, idx) => (
+                  <tr key={idx}>
+                    <td>{f.name}</td>
+                    <td>{f.file.name}</td>
+                    <td>
+                      <button className="link-button" onClick={() => inspect(f)}>
+                        Inspect holdings
+                      </button>
+                    </td>
+                    <td>
+                      <button className="link-button" onClick={() => removeFund(idx)}>
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <button onClick={compute} disabled={busy || funds.length < 2}>
+          Compute holdings overlap
+        </button>
+        {error && <p className="error-text" role="alert">{error}</p>}
+        {inspecting && (
+          <InspectorModal title={`${inspecting.name} holdings (raw)`} text={inspecting.text} onClose={() => setInspecting(null)} />
+        )}
+      </section>
+
+      {result && (
+        <section className="card">
+          <h2>2. Overlap</h2>
+          <p>
+            <strong>Core holdings (in every fund):</strong> {result.core_tickers.join(", ") || "none"}
+          </p>
+          <p>
+            <strong>Union of holdings:</strong> {result.union_tickers.length} tickers
+          </p>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Fund pair</th>
+                  <th>Weight-adjusted overlap</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(result.pairwise_overlap_pct).map(([pair, pct]) => (
+                  <tr key={pair}>
+                    <td>{pair.replace("|", " vs ")}</td>
+                    <td>{pct.toFixed(1)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Holdings inspection</h3>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th>Held by</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.union_tickers.map((ticker) => (
+                  <tr key={ticker}>
+                    <td>{ticker}</td>
+                    <td>{(result.ticker_presence[ticker] ?? []).join(", ")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

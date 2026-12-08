@@ -1,0 +1,98 @@
+[
+  {
+    "expectation_id": "exp_climate_targets",
+    "programme_id": "climate",
+    "title": "Science-based emission reduction targets",
+    "expectation_rule": "Sets near- and long-term emission reduction targets validated against a 1.5 °C pathway.",
+    "ambition_level": "Strategic",
+    "display_order": 1
+  },
+  {
+    "expectation_id": "exp_climate_capex",
+    "programme_id": "climate",
+    "title": "Capex aligned with the transition plan",
+    "expectation_rule": "Discloses the share of capital expenditure aligned with its transition plan.",
+    "ambition_level": "Operational",
+    "display_order": 2
+  },
+  {
+    "expectation_id": "exp_nature_deforestation",
+    "programme_id": "nature",
+    "title": "No-deforestation commitment across operations",
+    "expectation_rule": "Commits to zero deforestation across own operations and direct sourcing.",
+    "ambition_level": "Operational",
+    "display_order": 1
+  },
+  {
+    "expectation_id": "exp_nature_tnfd",
+    "programme_id": "nature",
+    "title": "TNFD-aligned nature disclosure",
+    "expectation_rule": "Reports nature-related dependencies and impacts following the TNFD recommendations.",
+    "ambition_level": "Transparency",
+    "display_order": 2
+  },
+  {
+    "expectation_id": "exp_gov_independence",
+    "programme_id": "governance",
+    "title": "Majority independent board",
+    "expectation_rule": "Keeps a majority of independent directors on the board.",
+    "ambition_level": "Operational",
+    "display_order": 1
+  },
+  {
+    "expectation_id": "exp_gov_pay",
+    "programme_id": "governance",
+    "title": "Executive pay linked to sustainability KPIs",
+    "expectation_rule": "Links part of executive variable pay to measurable sustainability KPIs.",
+    "ambition_level": "Strategic",
+    "display_order": 2
+  },
+  {
+    "expectation_id": "exp_ai_policy",
+    "programme_id": "ai",
+    "title": "Published responsible AI policy",
+    "expectation_rule": "Publishes a responsible AI policy covering fairness, transparency and accountability.",
+    "ambition_level": "Transparency",
+    "display_order": 1
+  },
+  {
+    "expectation_id": "exp_ai_oversight",
+    "programme_id": "ai",
+    "title": "Board oversight of AI risks",
+    "expectation_rule": "Assigns board-level oversight of AI-related risks.",
+    "ambition_level": "Operational",
+    "display_order": 2
+  },
+  {
+    "expectation_id": "exp_sc_hrdd",
+    "programme_id": "supply_chain",
+    "title": "Human rights due diligence across tier-1 suppliers",
+    "expectation_rule": "Runs human rights due diligence covering all tier-1 suppliers.",
+    "ambition_level": "Operational",
+    "display_order": 1
+  },
+  {
+    "expectation_id": "exp_sc_grievance",
+    "programme_id": "supply_chain",
+    "title": "Effective grievance mechanism",
+    "expectation_rule": "Operates a grievance mechanism open to workers in its supply chain.",
+    "ambition_level": "Operational",
+    "display_order": 2
+  },
+  {
+    "expectation_id": "exp_norm_remediation",
+    "programme_id": "norm_violations",
+    "title": "Remediation plan for the flagged violation",
+    "expectation_rule": "Agrees a time-bound remediation plan for the flagged norm violation.",
+    "ambition_level": "Strategic",
+    "display_order": 1
+  },
+  {
+    "expectation_id": "exp_norm_disclosure",
+    "programme_id": "norm_violations",
+    "title": "Public disclosure of remediation progress",
+    "expectation_rule": "Reports remediation progress publicly at least once a year.",
+    "ambition_level": "Transparency",
+    "display_order": 2
+  }
+]

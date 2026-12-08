@@ -1,0 +1,45 @@
+/* Theme Builder, result first (spec rd-lab-target-state D5 to D8): step bar, chips, company panel. Tokens and radii from index.css. */
+.theme-steps ol { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); list-style: none; padding: 0; margin: var(--s-4) 0; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--muted); }
+.theme-steps li { padding: var(--s-0_5) var(--s-2); } /* steps are square: no radius */
+.theme-steps li[data-state="done"] { color: var(--text); }
+.theme-steps li[data-state="done"]::after { content: " ✓"; color: var(--high); }
+.theme-steps li[aria-current="step"] { color: var(--text); font-weight: 600; background: var(--accent-tint); }
+
+.theme-counts { margin: 0 0 var(--s-3); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--muted); }
+
+.theme-chips { display: flex; flex-wrap: wrap; gap: var(--s-1_5); align-items: center; }
+.theme-chips button { background: transparent; color: var(--text); border: 1px solid var(--panel-border); border-radius: var(--r-sm); padding: var(--s-1) var(--s-3); font-size: var(--text-sm); font-weight: 500; }
+.theme-chips button:hover:not(:disabled) { background: var(--hover-fill); }
+.theme-chips button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-tint); }
+
+/* The table with its company panel to the right; below 900 px the panel opens under the table. */
+.theme-results { display: flex; align-items: flex-start; gap: var(--s-3); }
+.theme-results > .table-wrap { flex: 1 1 auto; min-width: 0; }
+.company-detail { flex: 0 0 min(36%, 420px); min-width: 0; position: sticky; top: calc(var(--topbar-h) + var(--s-3)); max-height: calc(100vh - var(--topbar-h) - var(--s-6)); overflow: auto; background: var(--panel); border: 1px solid var(--panel-border); border-radius: var(--r-lg); padding: var(--s-3); }
+.company-detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-2); }
+.company-detail-head h3 { margin: 0; overflow-wrap: anywhere; }
+.company-detail [role="tablist"] { display: flex; gap: var(--s-1_5); margin: var(--s-3) 0; }
+.company-detail [role="tab"] { background: transparent; color: var(--text); border: 1px solid var(--panel-border); border-radius: var(--r-sm); padding: var(--s-1) var(--s-3); font-size: var(--text-sm); }
+.company-detail [role="tab"][aria-selected="true"] { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-tint); }
+.company-detail [role="tabpanel"] { overflow-wrap: anywhere; }
+.company-detail [role="tabpanel"] p { max-width: 100%; }
+.company-detail h4 { margin: var(--s-3) 0 var(--s-1); font-size: var(--text-sm); }
+@media (max-width: 900px) {
+  .theme-results { flex-direction: column; align-items: stretch; }
+  .company-detail { position: static; flex-basis: auto; max-height: none; }
+}
+
+/* Once a run is open, the form that defines the theme sits one step down in a closed details. */
+.theme-definition > summary[hidden] { display: none; }
+.theme-definition[data-run] { margin-top: var(--s-4); }
+.theme-definition[data-run] > summary { cursor: pointer; font-weight: 600; padding: var(--s-3) var(--s-4); border: 1px solid var(--panel-border); border-radius: var(--r-lg); background: var(--panel); }
+.theme-definition[data-run][open] > summary { margin-bottom: var(--s-3); }
+.theme-run-title { margin-top: var(--s-6); }
+.theme-quality { margin-top: var(--s-6); }
+/* With the panel open the table keeps the columns the panel does not repeat: Source and Structural go, Review stays in view. */
+@media (min-width: 901px) {
+  .theme-results[data-panel] .data-table .tb-aside { display: none; }
+}
+/* Short cells stay on one line so the review tag never breaks over three lines; long company names wrap instead, so Review stays in view. */
+.tb-review-table .tb-activity, .tb-review-table .proposed-tag { white-space: nowrap; }
+.data-table.tb-review-table td:first-child { white-space: normal; max-width: 220px; }
