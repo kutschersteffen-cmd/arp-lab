@@ -107,17 +107,32 @@ def test_packages_without_theme_run_numbers_print_no_cold_line(tmp_path):
     assert "kalt" not in _run(tmp_path, case, _package(case)).output
 
 
-def test_a_company_proposed_twice_is_graded_once_on_its_strongest_role(tmp_path):
-    case = _case()
-    names = case["core"][:2]
-    members = [("a", names[0], "pure_play"), ("b", names[0], "minor"), ("c", names[1], "significant")]
+def _role_acc(tmp_path, case: dict, members: list[tuple[str, str, str]]) -> str:
     package = _package(case, found=0, hits=0)
     package["universe"] = [{"company_id": i, "name": n, "role": r, "reason": "", "evidence": []} for i, n, r in members]
     row = next(line for line in _run(tmp_path, case, package).output.splitlines() if line.startswith("t1"))
-    assert "role_acc 1.00" in row  # not 2/3: the minor duplicate of a pure play does not count
-    package["universe"] = [m | {"role": "minor"} for m in package["universe"][:2]]  # only minor rows: wrong for a core company
-    row = next(line for line in _run(tmp_path, case, package).output.splitlines() if line.startswith("t1"))
-    assert "role_acc 0.00" in row
+    return next(cell for cell in row.split("  ") if cell.startswith("role_acc"))
+
+
+def test_a_company_proposed_more_than_once_is_graded_once_and_right_only_if_all_its_roles_are(tmp_path):
+    case = _case()
+    alpha, beta = case["core"][:2]
+    right_and_wrong = [("a", alpha, "significant"), ("b", alpha, "minor")]  # a core company must not be minor
+    assert _role_acc(tmp_path, case, right_and_wrong + [("c", beta, "significant")]) == "role_acc 0.50"
+    assert _role_acc(tmp_path, case, right_and_wrong) == "role_acc 0.00"
+    both_right = [("a", alpha, "pure_play"), ("b", alpha, "significant"), ("c", beta, "significant")]
+    assert _role_acc(tmp_path, case, both_right) == "role_acc 1.00"
+
+
+def test_theme_run_and_cold_metrics_are_ceilings_in_a_gate(tmp_path):
+    case = _case()
+    package = _package(case)
+    package["trace"] |= {"theme_run_seconds": 1500, "theme_run_cost_usd": 2.0}  # cold sum 1620 s, 3.50 USD
+    for key, limit in [("kalt_seconds", 600), ("theme_run_seconds", 600), ("kalt_cost_usd", 3), ("theme_run_cost_usd", 1)]:
+        result = _run(tmp_path, case, package, "--gate", "--thresholds", _limits(tmp_path, {key: limit}))
+        assert result.exit_code == 1 and f"GATE FAIL {key} " in result.output and f" > {limit:.2f}" in result.output
+    ok = _run(tmp_path, case, package, "--gate", "--thresholds", _limits(tmp_path, {"kalt_seconds": 2000}))
+    assert ok.exit_code == 0
 
 
 def test_no_universe_means_no_reachable_columns(tmp_path):

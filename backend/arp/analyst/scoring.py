@@ -18,7 +18,7 @@ import openpyxl
 # Rating bands come as numbers (higher is better) or as letters, best first: the 7-band scale (AAA..CCC), the 5-band
 # scale (A+..D) and plain letter grades all rank correctly in this one order.
 LETTER_BANDS = ["AAA", "AA", "A+", "A", "A-", "BBB", "BB", "B+", "B", "B-", "CCC", "C+", "C", "C-", "D+", "D", "D-", "E", "F"]
-MAX_METRICS = {"seconds", "cost_usd", "excluded_hits"}  # a gate fails when these go above the threshold
+MAX_METRICS = {"seconds", "cost_usd", "excluded_hits", "theme_run_seconds", "theme_run_cost_usd", "kalt_seconds", "kalt_cost_usd"}  # a gate fails when these go above the threshold
 DEFAULT_THRESHOLDS = {"recall": 0.90, "role_acc": 0.80, "evidence_cov": 1.00, "spearman": 0.60, "seconds": 600, "cost_usd": 5.00}  # AC-19
 # Legal forms and share classes the holdings workbook appends ("SIEMENS ENERGY N AG", "NIBE INDUSTRIER CLASS B"). Only
 # stripped from the end of a name, so "Heineken Holding NV" stays distinct from "Heineken NV".
@@ -68,7 +68,6 @@ def same_company(a: str, b: str) -> bool:
     return len(short) >= 5 and len(long_) - len(short) <= 2 and long_.startswith(short)
 
 
-ROLE_STRENGTH = {"pure_play": 3, "significant": 2, "minor": 1}
 _HOLDING = {"holding", "holdings", "reit"}  # dropped only by the looser second pass, see `resolve`
 
 
@@ -176,12 +175,11 @@ def score(case: dict, package: dict, base_universe: set[str] | None = None) -> d
     members = package.get("universe", [])
     resolved = {m["company_id"]: resolve(case, norm(m["name"])) for m in members}
     found = set(resolved.values())
-    strongest: dict[str, str] = {}  # a company proposed twice is graded once, on its strongest role
+    roles: dict[str, list[str]] = {}  # a company proposed more than once is graded once, right only if all its roles are
     for m in members:
-        company = resolved[m["company_id"]]
-        if company and ROLE_STRENGTH.get(m["role"], 0) > ROLE_STRENGTH.get(strongest.get(company, ""), -1):
-            strongest[company] = m["role"]
-    graded = [ok for company, role in strongest.items() if (ok := _role_ok(case, company, role)) is not None]
+        if resolved[m["company_id"]]:
+            roles.setdefault(resolved[m["company_id"]], []).append(m["role"])
+    graded = [all(_role_ok(case, company, r) for r in rs) for company, rs in roles.items() if _role_ok(case, company, rs[0]) is not None]
     trace = package.get("trace", {})
     row: dict[str, float | None] = {
         "recall": _recall(case["core"], found),
