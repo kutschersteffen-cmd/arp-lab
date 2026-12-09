@@ -44,8 +44,10 @@ _ARCS = {
 _DECK = """\
 Deck settings: profile={profile} (arc: {arc}), purpose={purpose}, detail={detail}, at most {cap} content slides.
 The deck `title` is at most 10 words. Also return `answer` (the deck's answer for the cover, at most 30 words), \
-`figures` (0-2 headline numbers from the sources for the cover), `sections` (each a `title` of at most 6 words \
-and a `summary` of at most 14) and `closing` (2-5 next actions). The cover, section dividers and next-steps \
+`figures` (0-2 headline numbers from the sources for the cover, each a `value` of at most 8 characters and a `label` of \
+at most 4 words), `sections` (each a `title` of at most 6 words and a `summary` of at most 14) and `closing` (2-5 next \
+actions, each a `text` of at most 12 words, an `owner` of at most 3 words and a `when` of at most 10 characters). An item \
+over its limit is dropped. The cover, section dividers and next-steps \
 slide are added by code: do not draft them as slides.
 For every slide set `visual` to one of {visuals}; `chart_kind` (bar, column, stacked_column, line, waterfall or heatmap) when it \
 is chart; `rationale` (why that visual, at most 20 words); `section` (0-based index into `sections`); and \
