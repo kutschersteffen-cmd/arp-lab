@@ -70,7 +70,7 @@ def test_proposals_are_first_class_all_get_evidence_a_judged_exclude_drops_and_a
 
     monkeypatch.setattr(ev, "find_evidence", find)
     llm = fake_llm({"UniverseProposals": [UniverseProposals(companies=proposals)],
-                    "RoleJudgement": [RoleJudgement(members=[RoleCall(n=8, role="exclude"), RoleCall(n=4, role="minor")])]})  # 3 core, then the proposals in order
+                    "RoleJudgement": [RoleJudgement(members=[RoleCall(n=8, role="exclude", reason="chip designer"), RoleCall(n=4, role="minor")])]})  # 3 core, then the proposals in order
     brief = AnalystBrief(question="Ausrüster für Netzspeicher, keine Chipdesigner", language="de", confirmed=True,
                          theme=BriefTheme(name="Grid-scale battery storage", taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED))
     steps = {k: v for k, v in default_steps(store, get_settings()).items() if k in ("theme_resolve", "universe", "fill_gaps")}
@@ -83,5 +83,6 @@ def test_proposals_are_first_class_all_get_evidence_a_judged_exclude_drops_and_a
     assert len(names) == 12 and "Chipdesign AG" not in names and "Pod Point" not in names and names[:3] == ["Core0", "Core1", "Core2"]
     assert {m.name: m.role.value for m in result.universe}["ProposedA Systems"] == "minor"  # the judgement set it (was significant)
     assert set(searched) == {ids[n] for n in ledger_names}  # every proposal with a ledger id was searched (the core ones came with evidence)
-    assert all(m.evidence for m in result.universe if m.company_id) and result.open_points.count("Nicht börsennotiert/aufgelöst: Pod Point") == 1
+    assert all(m.evidence for m in result.universe if m.company_id) and result.open_points.count("Ohne Ticker/Börse: Pod Point") == 1
+    assert "Ausgeschlossen: Chipdesign AG (chip designer)" in result.open_points
     assert "Kein Bericht: Outside One" in result.open_points and "Kein Bericht: Outside Two" in result.open_points

@@ -68,6 +68,7 @@ class UniverseMember(BaseModel):
     isin: str | None = None
     ticker: str | None = None
     country: str | None = None
+    source: Literal["theme_run", "proposal"] = "theme_run"  # where the member came from: only a proposal can be dropped by the role judgement
 
 
 class Claim(BaseModel):

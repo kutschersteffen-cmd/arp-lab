@@ -142,6 +142,7 @@ class UniverseProposals(BaseModel):
 class RoleCall(BaseModel):
     n: int  # the member's number in the prompt
     role: Literal["pure_play", "significant", "minor", "exclude"]
+    reason: str = ""
 
 
 class RoleJudgement(BaseModel):
@@ -190,15 +191,23 @@ def ledger_ids(proposed: list[ProposedCompany]) -> dict[str, str]:
 _TICKER = re.compile(r"[A-Z0-9][A-Z0-9.\-]{0,9}")
 
 
+def has_ticker(c: ProposedCompany) -> bool:
+    """A format check only, not proof of a listing: a ticker ("FLNC US" and "6752 JP" lose the suffix), and an exchange or a
+    country to place it."""
+    words = (c.ticker or "").strip().upper().split()
+    return bool(words and len(words) <= 2 and _TICKER.fullmatch(words[0]) and (len(words) == 1 or re.fullmatch(r"[A-Z]{2,3}", words[1]))
+                and (c.exchange or c.country))
+
+
 def is_listed(c: ProposedCompany, in_ledger: bool, index: str) -> bool:
-    """A proposal counts when the ledger or an index holdings file knows it, or the model gave a plausible ticker and
-    exchange: the model names private, delisted and merged companies too (Pod Point, Sunfire)."""
-    return in_ledger or index != "other" or bool(c.ticker and c.exchange and _TICKER.fullmatch(c.ticker.strip().upper()))
+    """A proposal counts when the ledger or an index holdings file knows it, or it has a ticker and a place (`has_ticker`):
+    the model names private, delisted and merged companies too (Pod Point, Sunfire)."""
+    return in_ledger or index != "other" or has_ticker(c)
 
 
 def members_from_proposals(proposed: list[ProposedCompany], known: list[UniverseMember], exclude: list[str],
                            ledger: Mapping[str, str] | None = None) -> tuple[list[UniverseMember], list[str]]:
-    """The members the proposals add, and the names dropped as not listed. A proposal is skipped when it is already a
+    """The members the proposals add, and the names dropped for lack of a ticker and a place (they are not known to the ledger or an index). A proposal is skipped when it is already a
     member (same name, ISIN or ledger company) or excluded. One the ledger knows (`ledger`: name -> UUID) becomes a ledger
     member with that id, so it gets a band and its report is found; any other listed one is outside the ledger. A proposed
     ISIN that neither the ledger nor a holdings file knows is dropped."""
@@ -221,7 +230,7 @@ def members_from_proposals(proposed: list[ProposedCompany], known: list[Universe
         listed = (c.isin or "").upper() in holdings_index(WORLD_HOLDINGS)[1] | holdings_index(EM_HOLDINGS)[1]
         isin = c.isin if cid or listed else None  # an ISIN that neither the ledger nor a holdings file knows may be invented
         members.append(UniverseMember(company_id=cid, name=c.name, role=c.role, reason=c.reason, in_ledger=cid is not None,
-                                      index=index, isin=isin, ticker=c.ticker, country=c.country))
+                                      index=index, isin=isin, ticker=c.ticker, country=c.country, source="proposal"))
     return members, unlisted
 
 
@@ -247,22 +256,41 @@ async def propose_universe(package: AnalystPackage, llm: LLMClient) -> list[Prop
 
 
 async def adjudicate_roles(package: AnalystPackage, llm: LLMClient) -> None:
-    """One model call over the whole universe with each member's evidence: its role, or `exclude`, which drops the member."""
+    """One model call over the whole universe with each member's evidence: its role, or `exclude`. Exclude drops a member that
+    came from a proposal; a theme-run member (it passed the debate) is only set to minor, unless the brief names companies or
+    kinds to leave out. Every exclusion is an open point with the model's reason. A failing call leaves the roles as they are."""
+    brief = package.brief
     lines = [f"{i}. {m.name} | now: {m.role.value} | {m.reason} | quote: {m.evidence[0].quote[:300] if m.evidence else 'none'}"
              for i, m in enumerate(package.universe, 1)]
-    judged, _ = await llm.complete_structured(
-        system="You are an equity analyst deciding which companies belong to a theme. Answer with the schema only.",
-        prompt=(_brief_lines(package.brief) + "For each numbered company give its role for this theme: pure_play, significant or "
-                "minor, or exclude when it does not belong (another part of the value chain, a different business). Judge by the "
-                "question, not by the sector.\n" + "\n".join(lines)),
-        output_model=RoleJudgement)
-    calls = {c.n: c.role for c in judged.members}
+    try:
+        judged, _ = await llm.complete_structured(
+            system="You are an equity analyst deciding which companies belong to a theme. Answer with the schema only.",
+            prompt=(_brief_lines(brief) + "For each numbered company give its role for this theme: pure_play, significant or "
+                    "minor, or exclude when it does not belong (another part of the value chain, a different business), with a "
+                    "short reason. Judge by the question, not by the sector.\n" + "\n".join(lines)),
+            output_model=RoleJudgement)
+    except StopRun:
+        raise
+    except Exception:  # the roles from the theme run and the proposals stand; the run goes on
+        log.warning("role judgement failed", exc_info=True)
+        package.open_points.append("Rollenprüfung nicht gelaufen: Rollen unverändert")
+        return
+    calls = {c.n: c for c in judged.members}
     kept = []
     for i, member in enumerate(package.universe, 1):
-        if calls.get(i) == "exclude":
+        call = calls.get(i)
+        if call is None:
+            kept.append(member)
             continue
-        if i in calls:
-            member.role = Role(calls[i])
+        why = f" ({call.reason})" if call.reason else ""
+        if call.role != "exclude":
+            member.role = Role(call.role)
+        elif member.source == "proposal" or brief.exclude:
+            package.open_points.append(f"Ausgeschlossen: {member.name}{why}")
+            continue
+        else:
+            member.role = Role.MINOR
+            package.open_points.append(f"Nicht ausgeschlossen, auf minor gesetzt (Themenlauf): {member.name}{why}")
         kept.append(member)
     package.universe = kept
 
@@ -291,7 +319,7 @@ def universe_step(run_store: RunStore) -> Step:
         known = await asyncio.to_thread(ledger_ids, proposed)
         added, unlisted = members_from_proposals(proposed, package.universe, package.brief.exclude, known)
         package.universe += added
-        package.open_points += [f"Nicht börsennotiert/aufgelöst: {name}" for name in unlisted]
+        package.open_points += [f"Ohne Ticker/Börse: {name}" for name in unlisted]
 
     return universe
 
