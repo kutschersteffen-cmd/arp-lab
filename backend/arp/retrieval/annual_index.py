@@ -2,8 +2,11 @@
 
 A data job over the existing stored document index (`arp/retrieval/index.py`): for each company of a named universe
 (`msci_world`: the ledger companies the STRATA import registered) it picks the latest annual report in the
-documents registry, cuts it into sections and chunks and stores them for full-text search. No vectors: the
-`fulltext` evidence profile ranks by Postgres full-text search alone. Safe to re-run; an indexed report is skipped.
+documents registry, cuts it into sections and chunks and stores them for full-text search. Only a report published in the
+year and a half before `as_of` counts; an older one is listed as missing, with its date. Vectors (MiniLM) are opt-in
+(`embed=True`): about 1,000 chunks per report and, on a 4-core cloud container, roughly 10 chunks a second. An HTML filing
+(SEC) has no pages, so its chunks carry numbered text pages of about 3,000 characters. Safe to re-run; an indexed report
+is skipped, and one indexed with every chunk on page 1 gets its text pages.
 
 A universe is either a named one (`UNIVERSES`) or a file of companies (`universe_file`: an index holdings .xlsx such as
 `data/holdings/MSCI_EM.xlsx`, or a universe .csv/.json with name, isin, cik, country). File companies are registered in the
@@ -24,17 +27,17 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from arp.config import Settings
 from arp.db import models as m
 from arp.db.companies import identifiers_of, normalise_identifier, resolve, resolve_company
-from arp.db.company_universe import identifiers, recent_annual_filing
-from arp.db.postgres_models import DocumentChunkModel
+from arp.db.company_universe import ANNUAL_DOC_TYPES, identifiers, recent_annual_filing
+from arp.db.postgres_models import ChunkEmbeddingModel, DocumentChunkModel
 from arp.db.session import require_dsn, transaction
 from arp.db.strata_import import CLASSIFICATION_SOURCE
-from arp.retrieval.index import index_rows
+from arp.retrieval.index import EMBED_MODEL, index_rows, repage_row
 from arp.retrieval.sections import CHUNKER_VERSION
 from arp.schemas.common import CompanyRef, DocType, SourceDocument
 from arp.storage.document_store import DocumentContentStore
@@ -58,6 +61,7 @@ class MissingCompany:
     name: str
     isin: str
     country: str
+    reason: str = ""  # why it is not covered: no report registered, too old, not indexed yet, not in the ledger
 
 
 @dataclass
@@ -75,12 +79,14 @@ class JobReport:
     indexed: int = 0
     unchanged: int = 0
     unreadable: int = 0
+    repaged: int = 0  # chunks of earlier indexed HTML reports that got their text page
     no_report: int = 0
     failed: list[str] = field(default_factory=list)  # "<company name>: <why>"
 
     def summary(self) -> str:
+        repaged = f", {self.repaged} chunks got text pages" if self.repaged else ""
         return (f"{self.indexed} indexed, {self.unchanged} unchanged, {self.unreadable} unreadable, "
-                f"{self.no_report} without a recent annual report, {len(self.failed)} failed")
+                f"{self.no_report} without a recent annual report, {len(self.failed)} failed{repaged}")
 
 
 def universe_companies(session: Session, universe: str) -> list[m.Company]:
@@ -146,11 +152,33 @@ def latest_annual_reports(session: Session, companies: list[m.Company], as_of: d
     return latest
 
 
-def _indexed_doc_ids(session: Session, rows: list[m.Document]) -> set[str]:
-    return set(session.scalars(
+def _indexed_doc_ids(session: Session, rows: list[m.Document], *, embedded: bool = False) -> set[str]:
+    """The documents with chunks; with `embedded`, only those whose chunks all have their vector."""
+    ids = [row.doc_id for row in rows]
+    done = set(session.scalars(
         select(DocumentChunkModel.doc_id).where(
-            DocumentChunkModel.doc_id.in_([row.doc_id for row in rows]),
-            DocumentChunkModel.chunker_version == CHUNKER_VERSION).distinct()))
+            DocumentChunkModel.doc_id.in_(ids), DocumentChunkModel.chunker_version == CHUNKER_VERSION).distinct()))
+    if not embedded:
+        return done
+    e, c = ChunkEmbeddingModel, DocumentChunkModel
+    bare = select(c.doc_id).outerjoin(e, (e.chunk_id == c.chunk_id) & (e.embed_model == EMBED_MODEL)).where(
+        c.doc_id.in_(done), c.chunker_version == CHUNKER_VERSION, e.chunk_id.is_(None)).distinct()
+    return done - set(session.scalars(bare))
+
+
+def _why_missing(session: Session, companies: list[m.Company], latest: dict, as_of: date) -> dict:
+    """company id -> the reason it has no indexed recent annual report."""
+    newest = dict(session.execute(
+        select(m.Document.company_id, func.max(m.Document.published_at)).where(
+            m.Document.company_id.in_([c.id for c in companies]), m.Document.doc_type.in_(ANNUAL_DOC_TYPES),
+            m.Document.published_at <= as_of).group_by(m.Document.company_id)).all())
+
+    def why(c: m.Company) -> str:
+        if c.id in latest:
+            return "registered, not indexed"
+        return f"latest annual report too old ({newest[c.id]})" if newest.get(c.id) else "no annual report registered"
+
+    return {c.id: why(c) for c in companies}
 
 
 def coverage(session: Session, universe: str, as_of: date, universe_file: Path | None = None) -> Coverage:
@@ -163,22 +191,24 @@ def coverage(session: Session, universe: str, as_of: date, universe_file: Path |
     latest = latest_annual_reports(session, companies, as_of)
     indexed = _indexed_doc_ids(session, list(latest.values()))
     done = {cid for cid, row in latest.items() if row.doc_id in indexed}
-    isin = {cid: v for (cid, scheme), v in identifiers(session, [c.id for c in companies if c.id not in done]).items() if scheme == "ISIN"}
-    missing = [MissingCompany(c.name, isin.get(c.id, ""), c.country or "") for c in companies if c.id not in done]
-    missing += [MissingCompany(ref.name, ref.isin or "", ref.country or "") for ref in unknown]
+    left = [c for c in companies if c.id not in done]
+    isin = {cid: v for (cid, scheme), v in identifiers(session, [c.id for c in left]).items() if scheme == "ISIN"}
+    why = _why_missing(session, left, latest, as_of)
+    missing = [MissingCompany(c.name, isin.get(c.id, ""), c.country or "", why[c.id]) for c in left]
+    missing += [MissingCompany(ref.name, ref.isin or "", ref.country or "", "not in the ledger") for ref in unknown]
     return Coverage(len(done), missing)
 
 
 def write_missing(missing: list[MissingCompany], out: Path) -> None:
     with out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(("name", "isin", "country"))
-        writer.writerows((c.name, c.isin, c.country) for c in missing)
+        writer.writerow(("name", "isin", "country", "reason"))
+        writer.writerows((c.name, c.isin, c.country, c.reason) for c in missing)
 
 
 def index_latest_annual_reports(
     settings: Settings, store: DocumentContentStore, universe: str, as_of: date, *,
-    universe_file: Path | None = None, registry=None, limit: int | None = None,
+    universe_file: Path | None = None, registry=None, limit: int | None = None, embed: bool = False,
     progress: Callable[[int, int], None] | None = None,
 ) -> JobReport:
     """Indexes each universe company's latest annual report; with a `registry`, fetches the missing ones first.
@@ -196,9 +226,9 @@ def index_latest_annual_reports(
             latest = latest_annual_reports(session, companies, as_of)
             session.expunge_all()
     with transaction(dsn) as session:
-        already = _indexed_doc_ids(session, list(latest.values()))
+        already = _indexed_doc_ids(session, list(latest.values()), embedded=embed)
     for i, company in enumerate(companies, 1):
-        _index_company(settings, store, company, latest.get(company.id), already, report)
+        _index_company(settings, store, company, latest.get(company.id), already, report, embed)
         if progress:
             progress(i, len(companies))
     return report
@@ -206,15 +236,17 @@ def index_latest_annual_reports(
 
 def _index_company(
     settings: Settings, store: DocumentContentStore, company: m.Company, row: m.Document | None, already: set[str], report: JobReport,
+    embed: bool,
 ) -> None:
     if row is None:
         report.no_report += 1
         return
-    if row.doc_id in already:  # skip before loading the parsed text: a re-run over 1,200 reports stays cheap
-        report.unchanged += 1
-        return
     try:
-        counts = index_rows(settings, store, [row], embed=False)
+        if row.doc_id in already:  # not loaded again for indexing: a re-run over 1,200 reports stays cheap
+            report.repaged += repage_row(settings, store, row)
+            report.unchanged += 1
+            return
+        counts = index_rows(settings, store, [row], embed=embed)
     except Exception as exc:  # noqa: BLE001 - one company's parser or database failure must not stop 1,200 others
         logger.warning("Annual report of %s not indexed", company.name, exc_info=True)
         report.failed.append(f"{company.name}: {exc!r:.200}")

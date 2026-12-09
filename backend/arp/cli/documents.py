@@ -107,8 +107,9 @@ def documents_annual_index(
     as_of: str = typer.Option("", "--as-of", help="YYYY-MM-DD; default today. A report counts if published in the year and a half before."),
     fetch: bool = typer.Option(False, "--fetch/--no-fetch", help="First fetch missing reports from the document sources (SEC, ESEF, local files)."),
     limit: int | None = typer.Option(None, "--limit", help="Only the first N companies by name; for a trial run."),
+    embed: bool = typer.Option(False, "--embed/--no-embed", help="Also store MiniLM vectors (about 10 chunks a second on 4 cores; a report has ~1,000 chunks)."),
 ) -> None:
-    """Full-text indexes the latest annual report of every company in a universe (no vectors). Safe to re-run."""
+    """Full-text indexes the latest annual report of every company in a universe. Safe to re-run: indexed reports are skipped."""
     from arp.retrieval.annual_index import UnknownUniverse, index_latest_annual_reports
 
     day = _day(as_of)
@@ -120,7 +121,7 @@ def documents_annual_index(
     try:
         report = index_latest_annual_reports(
             get_settings(), _document_content_store(), universe, day,
-            universe_file=universe_file, registry=_registry() if fetch else None, limit=limit, progress=progress)
+            universe_file=universe_file, registry=_registry() if fetch else None, limit=limit, embed=embed, progress=progress)
     except (UnknownUniverse, OSError, ValueError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(2) from exc
@@ -149,12 +150,38 @@ def documents_ingest_local(
         typer.echo(f"  {line}", err=True)
 
 
+@documents_app.command("fetch-hkex")
+def documents_fetch_hkex(
+    universe_file: Path = typer.Option(..., "--universe-file", exists=True, dir_okay=False, help="Companies from an index holdings .xlsx or a universe .csv/.json."),
+    out: Path = typer.Option(..., "--out", file_okay=False, help="Folder for the PDFs and manifest.csv (for ingest-local)."),
+    aliases: Path | None = typer.Option(None, "--aliases", exists=True, dir_okay=False, help="CSV isin,code: the Hong Kong stock code of a company whose listed line is not Hong Kong (A shares)."),
+    as_of: str = typer.Option("", "--as-of", help="YYYY-MM-DD; default today. A report counts if published in the year and a half before."),
+    limit: int | None = typer.Option(None, "--limit", help="Only the first N companies of the file."),
+) -> None:
+    """Downloads the newest annual report of the file's Hong Kong listed companies from HKEXnews (English PDF)."""
+    from arp.retrieval import hkex_reports
+    from arp.retrieval.annual_index import read_universe_file
+
+    day = _day(as_of)
+    try:
+        companies = read_universe_file(universe_file)[:limit]
+        with hkex_reports.client() as http:
+            report = hkex_reports.fetch_reports(companies, out, day, http=http, aliases=hkex_reports.read_aliases(aliases))
+    except (OSError, ValueError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from exc
+    typer.echo(report.summary())
+    for line in report.failed:
+        typer.echo(f"  {line}", err=True)
+    typer.echo(f"Next: arp documents ingest-local --manifest {out / 'manifest.csv'} --files {out}")
+
+
 @documents_app.command("coverage")
 def documents_coverage(
     universe: str = typer.Option(..., "--universe", help="Universe name, e.g. msci_world; with --universe-file, its label (em, other)."),
     universe_file: Path | None = typer.Option(None, "--universe-file", help="Companies from an index holdings .xlsx or a universe .csv/.json instead of a named universe."),
     as_of: str = typer.Option("", "--as-of", help="YYYY-MM-DD; default today."),
-    missing: Path | None = typer.Option(None, "--missing", help="Write name,isin,country of the companies not covered."),
+    missing: Path | None = typer.Option(None, "--missing", help="Write name,isin,country,reason of the companies not covered."),
 ) -> None:
     """Counts the universe's companies whose latest annual report is in the full-text index."""
     from arp.db.session import require_dsn, transaction
