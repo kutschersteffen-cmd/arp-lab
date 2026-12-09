@@ -107,7 +107,7 @@ def documents_annual_index(
     as_of: str = typer.Option("", "--as-of", help="YYYY-MM-DD; default today. A report counts if published in the year and a half before."),
     fetch: bool = typer.Option(False, "--fetch/--no-fetch", help="First fetch missing reports from the document sources (SEC, ESEF, local files)."),
     limit: int | None = typer.Option(None, "--limit", help="Only the first N companies by name; for a trial run."),
-    embed: bool = typer.Option(False, "--embed/--no-embed", help="Also store MiniLM vectors (about 10 chunks a second on 4 cores; a report has ~1,000 chunks)."),
+    embed: bool = typer.Option(False, "--embed/--no-embed", help="Also store MiniLM vectors (about 6 chunks a second on 4 cores; a report has 1,000-2,500 chunks)."),
 ) -> None:
     """Full-text indexes the latest annual report of every company in a universe. Safe to re-run: indexed reports are skipped."""
     from arp.retrieval.annual_index import UnknownUniverse, index_latest_annual_reports

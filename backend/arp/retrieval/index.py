@@ -216,9 +216,10 @@ def _load(row: Document, store: DocumentContentStore) -> SourceDocument | None:
     version, parsed = cached
     # An HTML filing has no pages: numbered text pages stand in, so a hit still says roughly where in the report it sits.
     page_breaks = parsed.page_breaks or (text_page_breaks(parsed.full_text) if _is_html(row) else [])
+    full_text = parsed.full_text.replace("\x00", " ")  # Postgres text cannot hold NUL; a space keeps every offset
     return SourceDocument(
         doc_id=row.doc_id, company_id=str(row.company_id), doc_type=DocType(row.doc_type), title=row.title,
-        full_text=parsed.full_text, content_key=row.content_key, parser_version=version,
+        full_text=full_text, content_key=row.content_key, parser_version=version,
         page_breaks=page_breaks, table_spans=parsed.table_spans)
 
 

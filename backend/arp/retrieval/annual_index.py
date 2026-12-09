@@ -4,7 +4,7 @@ A data job over the existing stored document index (`arp/retrieval/index.py`): f
 (`msci_world`: the ledger companies the STRATA import registered) it picks the latest annual report in the
 documents registry, cuts it into sections and chunks and stores them for full-text search. Only a report published in the
 year and a half before `as_of` counts; an older one is listed as missing, with its date. Vectors (MiniLM) are opt-in
-(`embed=True`): about 1,000 chunks per report and, on a 4-core cloud container, roughly 10 chunks a second. An HTML filing
+(`embed=True`): about 1,000 chunks per report and, on a 4-core cloud container, about 6 chunks a second (CATL: 1,451 chunks in 4 minutes). An HTML filing
 (SEC) has no pages, so its chunks carry numbered text pages of about 3,000 characters. Safe to re-run; an indexed report
 is skipped, and one indexed with every chunk on page 1 gets its text pages.
 

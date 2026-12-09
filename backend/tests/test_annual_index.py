@@ -247,6 +247,12 @@ def test_an_html_filing_gets_text_pages_and_a_file_without_markup_keeps_page_one
     assert pages_of(settings.postgres_dsn, "doc_alpha-new") == [1]  # no source_url: not known to be HTML
 
 
+def test_a_nul_byte_in_the_text_does_not_stop_the_report_from_being_indexed(settings, store, ledger):
+    register(settings.postgres_dsn, store, ledger["Gamma"], "gamma-nul", AS_OF - timedelta(days=5), text="# Item 1\nbattery\x00storage systems\n")
+    report = index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    assert report.failed == [] and "doc_gamma-nul" in chunk_docs(settings.postgres_dsn)
+
+
 def test_a_report_indexed_on_page_one_gets_its_text_pages_on_the_next_run(settings, store, ledger):
     doc_id = register(settings.postgres_dsn, store, ledger["Gamma"], "gamma-10k", AS_OF - timedelta(days=5), text=LONG,
                       source_url="https://www.sec.gov/Archives/edgar/data/1/000000000026000001/gamma-20251231.htm")
