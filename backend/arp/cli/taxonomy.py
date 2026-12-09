@@ -9,6 +9,7 @@ import typer
 from arp.cli._shared import _registry, _resolve_taxonomy_ref_or_exit, _run_store, _taxonomy_store
 from arp.cli.taxonomy_infer import infer_app
 from arp.config import get_settings
+from arp.db.fields import SchemaRegistry
 from arp.discovery.site_finder import build_web_search_client
 from arp.llm.factory import build_llm_client
 from arp.research.activity_generator import build_theme, build_theme_industry_anchored
@@ -16,6 +17,7 @@ from arp.research.authority_taxonomy import run as authority_run
 from arp.research.indirect_exposure.factory import NO_MODEL, resolve_indirect_exposure_model
 from arp.research.standards_mapping.mapper import format_standards_csv, map_theme_to_standards
 from arp.research.stock_inference import RETIRED, retired_message
+from arp.research.taxonomy_schema import build_taxonomy_schema
 from arp.research.taxonomy_sources.authority import build_theme_from_authority_sources
 from arp.research.taxonomy_sources.compare import compare_taxonomies, merge_taxonomies
 from arp.research.taxonomy_sources.discovery import discover_authority_sources, discover_thematic_funds
@@ -253,10 +255,14 @@ def taxonomy_ratify(
             raise typer.Exit(1)
         resolved_version = current.version
     try:
-        store.ratify(taxonomy_id, resolved_version, by)
+        ratified = store.ratify(taxonomy_id, resolved_version, by)
     except ValueError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc
+    try:  # as the API's ratify: the version's schema is registered (not released), and never fails the ratify
+        SchemaRegistry(get_settings().postgres_dsn).save(build_taxonomy_schema(ratified))
+    except Exception as exc:  # noqa: BLE001
+        typer.echo(f"Could not register the schema: {exc}", err=True)
     typer.echo(f"Ratified {taxonomy_id} v{resolved_version} by {by}")
 
 
