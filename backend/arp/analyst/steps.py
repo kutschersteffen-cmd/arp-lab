@@ -255,10 +255,18 @@ async def propose_universe(package: AnalystPackage, llm: LLMClient) -> list[Prop
     return proposals.companies
 
 
+def _require_members(package: AnalystPackage) -> None:
+    """A run with nobody left ends here, partial, instead of rating and presenting an empty universe."""
+    if not package.universe:
+        raise StopRun("empty_universe", "Leeres Universum: kein Unternehmen nach Themenlauf, Vorschlägen und Rollenprüfung")
+
+
 async def adjudicate_roles(package: AnalystPackage, llm: LLMClient) -> None:
     """One model call over the whole universe with each member's evidence: its role, or `exclude`. Exclude drops a member that
-    came from a proposal; a theme-run member (it passed the debate) is only set to minor, unless the brief names companies or
-    kinds to leave out. Every exclusion is an open point with the model's reason. A failing call leaves the roles as they are."""
+    came from a proposal. A theme-run member (it passed the debate) is set to minor instead; only when the brief names
+    companies or kinds to leave out may the judgement drop some, and then at most half of the theme-run members, the weakest
+    roles first: a model that wants more is not trusted with them. Every exclusion is an open point with the model's reason.
+    A failing call leaves the roles as they are."""
     brief = package.brief
     lines = [f"{i}. {m.name} | now: {m.role.value} | {m.reason} | quote: {m.evidence[0].quote[:300] if m.evidence else 'none'}"
              for i, m in enumerate(package.universe, 1)]
@@ -276,6 +284,10 @@ async def adjudicate_roles(package: AnalystPackage, llm: LLMClient) -> None:
         package.open_points.append("Rollenprüfung nicht gelaufen: Rollen unverändert")
         return
     calls = {c.n: c for c in judged.members}
+    theme_run = [m for m in package.universe if m.source == "theme_run"]
+    wanted = sorted((m for i, m in enumerate(package.universe, 1) if m.source == "theme_run" and getattr(calls.get(i), "role", "") == "exclude"),
+                    key=lambda m: _STRENGTH[m.role])  # weakest first; sorted() keeps the universe order among equals
+    droppable = {id(m) for m in wanted[:len(theme_run) // 2]} if brief.exclude else set()
     kept = []
     for i, member in enumerate(package.universe, 1):
         call = calls.get(i)
@@ -285,13 +297,16 @@ async def adjudicate_roles(package: AnalystPackage, llm: LLMClient) -> None:
         why = f" ({call.reason})" if call.reason else ""
         if call.role != "exclude":
             member.role = Role(call.role)
-        elif member.source == "proposal" or brief.exclude:
+        elif member.source == "proposal" or id(member) in droppable:
             package.open_points.append(f"Ausgeschlossen: {member.name}{why}")
             continue
         else:
             member.role = Role.MINOR
-            package.open_points.append(f"Nicht ausgeschlossen, auf minor gesetzt (Themenlauf): {member.name}{why}")
+            if not brief.exclude:
+                package.open_points.append(f"Nicht ausgeschlossen, auf minor gesetzt (Themenlauf): {member.name}{why}")
         kept.append(member)
+    if brief.exclude and len(wanted) > len(droppable):
+        package.open_points.append(f"Rollenprüfung wollte {len(wanted)} von {len(theme_run)} ausschließen: nicht übernommen")
     package.universe = kept
 
 
@@ -320,6 +335,7 @@ def universe_step(run_store: RunStore) -> Step:
         added, unlisted = members_from_proposals(proposed, package.universe, package.brief.exclude, known)
         package.universe += added
         package.open_points += [f"Ohne Ticker/Börse: {name}" for name in unlisted]
+        _require_members(package)
 
     return universe
 
@@ -365,6 +381,7 @@ def fill_gaps_step(settings: Settings) -> Step:
         for member in package.universe:  # after the judgement: an excluded member needs no open point
             if not member.evidence:
                 package.open_points.append(f"Kein Seitenbeleg für {member.name}" if member.company_id else f"Kein Bericht: {member.name}")
+        _require_members(package)
 
     return fill_gaps
 
