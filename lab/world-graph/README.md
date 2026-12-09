@@ -19,3 +19,19 @@ python3 -I lab/world-graph/wg.py show USGS Copper --year 2024      # who mines c
 Tests: `backend/tests/test_lab_world_graph.py` (the Postgres test needs `ARP_TEST_POSTGRES_DSN`).
 
 Sources: BACI HS22 V202601 (CEPII, Etalab Open Licence 2.0), USGS Mineral Commodity Summaries 2026 (public domain).
+
+## WG-2/WG-3: Taiwan shock on the semiconductor chain
+
+```bash
+python3 -I lab/world-graph/impact.py --chain lab/world-graph/chains/semiconductors.json \
+  --scenario lab/world-graph/scenarios/taiwan.json \
+  --segments <arp-demo-data>/world-graph/company_segments.csv --names <arp-demo-data>/company-data/strata-msci-world.json
+```
+
+Chain: 15 nodes (wafers, gases, resist, equipment, leading-edge foundry, OSAT, logic, memory, other ICs, discretes,
+servers, PCs, phones, network, EVs), 24 edges, 27 mapped companies. Node loss = production share from a cited source
+(foundry, OSAT) or BACI export share of the node's HS codes; propagation = Leontief bottleneck (no substitution, no
+inventories: the short-run worst case). Company impact combines the supply hit (estimated weights) with the revenue
+share sold into Taiwan (XBRL geography). Result of 2026-12-09: `results/taiwan-2026-12-09.txt`. Pre-registered controls:
+8 of 10 in the top 25 (Lam Research 26th, Applied Materials 32nd: only their Taiwan revenue counts so far); 10 of 10 in the top 40.
+Tests: `backend/tests/test_lab_world_impact.py`.
