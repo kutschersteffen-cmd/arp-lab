@@ -192,7 +192,7 @@ def test_without_a_passage_a_member_gets_at_most_bbb(strata):
     with_evidence, without = rate(BRIEF, [pure, group]), rate(BRIEF, [bare, group])
     assert LETTERS.index(with_evidence.bands[pure.company_id]) < top  # AA or better
     assert LETTERS.index(without.bands[pure.company_id]) >= top
-    assert "Obergrenze BBB wegen kein Beleg" in without.drivers[pure.company_id]
+    assert "Obergrenze BBB wegen kein Beleg = kein Zitat" in without.drivers[pure.company_id]
 
 
 def test_a_company_without_any_figure_is_capped_below_the_top_band(pg, facts, ids):

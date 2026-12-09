@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from arp.analyst import steps as analyst_steps
 from arp.analyst.models import AnalystBrief, AnalystPackage, BriefTheme, RunBudget, ThemeStatus
 from arp.analyst.run import STEP_NAMES
-from arp.analyst.steps import OffLedgerCompany, OffLedgerProposals
+from arp.analyst.steps import ProposedCompany, UniverseProposals
 from arp.api.auth import authorize
 from arp.api.deps import get_llm_client
 from arp.api.main import app
@@ -103,7 +103,7 @@ def test_universe_step_reads_the_theme_run_of_the_briefs_taxonomy_version(pg, tm
     theme_run(pg, tmp_path, matches=[match("c1", "Acme")])
     pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
         question="q", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
-    asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=OffLedgerProposals())))
+    asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=UniverseProposals())))
     assert [m.name for m in pkg.universe] == ["Acme"]
 
 
@@ -113,7 +113,7 @@ def test_without_a_completed_run_the_newest_partly_finished_one_with_matches_cou
     theme_run(pg, tmp_path, matches=[], failed=1, store=store)  # newest, but without matches: skipped
     pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
         question="q", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
-    asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=OffLedgerProposals())))
+    asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=UniverseProposals())))
     assert [m.name for m in pkg.universe] == ["Acme"] and pkg.open_points == ["Themenlauf unvollständig"]
 
 
@@ -122,8 +122,24 @@ def test_a_completed_theme_run_beats_a_newer_partly_finished_one_of_the_same_ver
     theme_run(pg, tmp_path, matches=[match("c2", "Beta")], failed=1, store=store)
     pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
         question="q", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
-    asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=OffLedgerProposals())))
+    asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=UniverseProposals())))
     assert [m.name for m in pkg.universe] == ["Acme"] and pkg.open_points == []
+
+
+def test_the_trace_names_the_theme_run_time_and_cost_only_on_the_cold_path(pg, tmp_path):
+    """A theme run started after the brief was built for it; one that was there before is the warm path."""
+    store = theme_run(pg, tmp_path, matches=[match("c1", "Acme")])
+    theme = BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)
+
+    def trace(created_at: str):
+        pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(question="q", language="de", theme=theme, created_at=created_at))
+        asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=UniverseProposals())))
+        return pkg.trace
+
+    cold = trace("2020-01-01T00:00:00+00:00")
+    assert cold.theme_run_seconds is not None and cold.theme_run_seconds >= 0 and cold.theme_run_cost_usd == 0.0
+    warm = trace("2099-01-01T00:00:00+00:00")
+    assert (warm.theme_run_seconds, warm.theme_run_cost_usd) == (None, None)
 
 
 def test_universe_step_without_a_finished_theme_run_is_a_cold_theme(pg, tmp_path):
@@ -148,7 +164,7 @@ def test_fill_gaps_adds_one_page_for_members_without_evidence(monkeypatch):
     pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
         question="q", language="de", theme=BriefTheme(name="Storage", status=ThemeStatus.RATIFIED), include=["battery"]))
     pkg.universe = [UniverseMember(company_id=c, name=n, role="minor", reason="r") for c, n in (("c1", "One"), ("c2", "Two"), ("c3", "Three"))]
-    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, None))
+    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, StandInLLM(answer=analyst_steps.RoleJudgement())))
     assert [(e.doc_id, e.page, len(e.quote)) for e in pkg.universe[0].evidence] == [("d9", 7, 300)]
     assert pkg.open_points == ["Kein Seitenbeleg für Two", "Kein Seitenbeleg für Three"]
 
@@ -181,10 +197,10 @@ def test_ac25_the_universe_adds_off_ledger_pure_plays_and_flags_a_missing_report
     from arp.retrieval import evidence as ev
 
     store = theme_run(pg, tmp_path, matches=[match("c1", "Acme")])
-    proposals = OffLedgerProposals(companies=[
-        OffLedgerCompany(name="Fluence Energy", country="USA", ticker="FLNC", reason="Pure play in grid storage."),
-        OffLedgerCompany(name="ACME", reason="Already in the ledger."),  # same name as a ledger member: dropped
-        OffLedgerCompany(name="Taiwan Semiconductor Manufacturing", isin="TW0002330008", role="minor", reason="Makes the chips."),
+    proposals = UniverseProposals(companies=[
+        ProposedCompany(name="Fluence Energy", country="USA", ticker="FLNC", exchange="NASDAQ", reason="Pure play in grid storage."),
+        ProposedCompany(name="ACME", reason="Already in the ledger."),  # same name as a ledger member: dropped
+        ProposedCompany(name="Taiwan Semiconductor Manufacturing", isin="TW0002330008", role="minor", reason="Makes the chips."),
     ])
     pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
         question="Netzspeicher", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
@@ -197,7 +213,7 @@ def test_ac25_the_universe_adds_off_ledger_pure_plays_and_flags_a_missing_report
     assert next(m for m in pkg.universe if m.isin == "TW0002330008").index == "em"  # in data/holdings/MSCI_EM.xlsx
 
     monkeypatch.setattr(ev, "find_evidence", lambda req, settings: type("E", (), {"passages": []})())
-    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, llm))
+    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, StandInLLM(answer=analyst_steps.RoleJudgement())))
     assert "Kein Bericht: Fluence Energy" in pkg.open_points and "Kein Seitenbeleg für Acme" not in pkg.open_points
 
 
@@ -222,10 +238,10 @@ def test_a_proposal_the_ledger_knows_becomes_a_ledger_member_and_its_indexed_rep
     monkeypatch.setenv("ARP_EVIDENCE_PROFILE", "fulltext")
     get_settings.cache_clear()
     store = theme_run(pg, tmp_path, matches=[match("c1", "Acme")])
-    proposals = OffLedgerProposals(companies=[
-        OffLedgerCompany(name="CATL", isin="CNE100003662", reason="Cells."),
-        OffLedgerCompany(name="Fluence Energy", reason="Pure play."),  # the ledger writes "Fluence Energy Inc": same normalised name
-        OffLedgerCompany(name="Nel", isin="NO0010081235", reason="Electrolysers."),  # not in the ledger, ISIN in no file: dropped
+    proposals = UniverseProposals(companies=[
+        ProposedCompany(name="CATL", isin="CNE100003662", reason="Cells."),
+        ProposedCompany(name="Fluence Energy", reason="Pure play."),  # the ledger writes "Fluence Energy Inc": same normalised name
+        ProposedCompany(name="Nel", ticker="NEL", exchange="Oslo", isin="NO0010081235", reason="Electrolysers."),  # not in the ledger, ISIN in no file: dropped
     ])
     pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
         question="Netzspeicher", language="de", theme=BriefTheme(name="grid battery storage", taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
@@ -235,12 +251,12 @@ def test_a_proposal_the_ledger_knows_becomes_a_ledger_member_and_its_indexed_rep
     assert (members["Fluence Energy"].company_id, members["Fluence Energy"].in_ledger) == (str(by_name), True)
     assert (members["Nel"].company_id, members["Nel"].in_ledger, members["Nel"].isin) == (None, False, None)
 
-    asyncio.run(analyst_steps.fill_gaps_step(get_settings())(pkg, None))
+    asyncio.run(analyst_steps.fill_gaps_step(get_settings())(pkg, StandInLLM(answer=analyst_steps.RoleJudgement())))
     assert [e.doc_id for e in members["CATL"].evidence] == ["doc0"] and [e.doc_id for e in members["Fluence Energy"].evidence] == ["doc1"]
     assert pkg.open_points == ["Kein Bericht: Nel"]  # Acme came with evidence from the theme run
 
 
 def test_the_proposals_are_capped_and_the_brief_exclude_list_applies():
-    many = [OffLedgerCompany(name=f"Zeta{i}", reason="r") for i in range(20)]
-    members = analyst_steps.off_ledger_members(many, [], exclude=["zeta0"])
-    assert len(members) == 14 and members[0].name == "Zeta1"  # 15 proposals are read, the excluded one of them is dropped
+    many = [ProposedCompany(name=f"Zeta{i}", ticker=f"Z{i}", exchange="XETRA", reason="r") for i in range(50)]
+    members, _ = analyst_steps.members_from_proposals(many, [], exclude=["zeta0"])
+    assert len(members) == 39 and members[0].name == "Zeta1"  # 40 proposals are read, the excluded one of them is dropped

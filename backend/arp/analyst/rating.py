@@ -4,7 +4,8 @@ What moves a band, by weight: how much of the company's revenue the theme makes 
 "N % of revenue", else estimated from the role), the ledger's STRATA figures (growth, capex and R&D intensity), Argus
 fields where the universe has them, and the role as a tiebreaker. A company without any figure is capped one band below
 the top, so neither a role nor an estimate alone makes a best name; a `minor` member is capped the same way. A member
-without evidence, and one outside the ledger (rated on its theme share alone, "ohne Kennzahlen"), gets at most BBB.
+without a citation (kein Beleg = kein Zitat: no evidence passage at all, supported or not, since rating runs before the
+claim check) and one outside the ledger (rated on its theme share alone, "ohne Kennzahlen") get at most BBB.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from arp.domains.transition.public import ratings
 EXPOSURE = "theme_exposure"  # percent of revenue; not an Argus field: `rate` hands the engine all the values it reads
 ROLE = "theme_role"
 FIGURES = "figures_found"  # how many figures (ledger and Argus) the company has
-EVIDENCE = "evidence_found"  # how many passages cite the member
+EVIDENCE = "evidence_found"  # how many evidence passages cite the member (rating runs before the claim check, so a passage need not be supported)
 IN_LEDGER = "in_ledger"  # 1.0 for a ledger member, else 0.0
 ROLE_POINTS = {"pure_play": 3, "significant": 2, "minor": 1}
 EXPOSURE_BANDS = [{"op": ">=", "value": 50, "score": 3}, {"op": ">=", "value": 20, "score": 2},
@@ -26,7 +27,7 @@ WEIGHTS = {True: (60, 20, 15, 5), False: (65, 30, 0, 5)}  # with / without Argus
 # cap rules, in rule order: (field, op, value, band index the cap allows at most, reason shown in a driver); index 1 is
 # the second best band, 3 is BBB on the 7-band scale
 CAPS = [(ROLE, "=", "minor", 1, "Rolle minor"), (FIGURES, "<", 1.0, 1, "keine Kennzahlen im Ledger oder in Argus"),
-        (EVIDENCE, "<", 1.0, 3, "kein Beleg"), (IN_LEDGER, "<", 1.0, 3, "Firma nicht im Ledger (ohne Kennzahlen)")]
+        (EVIDENCE, "<", 1.0, 3, "kein Beleg = kein Zitat"), (IN_LEDGER, "<", 1.0, 3, "Firma nicht im Ledger (ohne Kennzahlen)")]
 _NUMBERS = ("number", "currency_amount", "percentage")
 _DEFAULT_FIELDS = 3
 _LOWER_IS_BETTER = ("emission", "ghg", "co2", "carbon", "intensity", "debt", "leverage", "liabilit", "waste", "fine")

@@ -271,13 +271,13 @@ def test_off_ledger_members_get_no_band_and_an_open_point(monkeypatch):
     monkeypatch.setattr(PORTS, "rate", lambda brief, universe: Rating(scorecard_id="sc_1"))
     pkg = package()
     pkg.universe = [analyst_steps.members_from_matches([match("c1", "Acme")], [])[0],
-                    analyst_steps.off_ledger_members([analyst_steps.OffLedgerCompany(name="Nel", reason="r")], [], [])[0]]
+                    analyst_steps.members_from_proposals([analyst_steps.ProposedCompany(name="Nel", ticker="NEL", exchange="Oslo", reason="r")], [], [])[0][0]]
     asyncio.run(analyst_steps.rating(pkg, StandInLLM()))
     assert pkg.open_points == ["Ohne Band (nicht im Ledger): Nel"]
 
 
 def test_off_ledger_members_with_a_band_are_marked_ohne_kennzahlen(monkeypatch):
-    nel = analyst_steps.off_ledger_members([analyst_steps.OffLedgerCompany(name="Nel", reason="r")], [], [])[0]
+    nel = analyst_steps.members_from_proposals([analyst_steps.ProposedCompany(name="Nel", ticker="NEL", exchange="Oslo", reason="r")], [], [])[0][0]
     monkeypatch.setattr(PORTS, "rate", lambda brief, universe: Rating(scorecard_id="sc_1", bands={nel.band_key: "BBB"}))
     pkg = package()
     pkg.universe = [nel]
@@ -334,7 +334,7 @@ def test_fill_gaps_searches_with_the_rationale_and_adds_the_passage_that_holds_i
     pkg = package()
     pkg.universe = analyst_steps.members_from_matches(
         [match(rationale="Deployed 3.0 GWh of storage. More.", quote="A pure play in storage.")], [])
-    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, None))
+    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, StandInLLM(answer=analyst_steps.RoleJudgement())))
     assert seen == [("Deployed 3.0 GWh of storage", 3)]
     assert [(e.doc_id, e.page, e.quote) for e in pkg.universe[0].evidence][-1] == ("d2", 7, "Deployed capacity reached 3.0 GWh in 2025.")  # not cut
     asyncio.run(analyst_steps.check(pkg, None))
@@ -349,7 +349,7 @@ def test_fill_gaps_leaves_a_member_alone_whose_quote_holds_the_number_and_flags_
     pkg.universe = analyst_steps.members_from_matches([match(), match("c2", "Beta", rationale="Pure play. More.", quote="q"),
                                                        match("c3", "Gamma", rationale="Pure play. More.", page=None)], [])
     pkg.universe[1].evidence = []
-    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, None))
+    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, StandInLLM(answer=analyst_steps.RoleJudgement())))
     assert pkg.open_points == ["Kein Seitenbeleg für Beta", "Kein Seitenbeleg für Gamma"]
 
 
@@ -358,3 +358,63 @@ def test_the_sentence_split_knows_german_abbreviations():
     assert cut("Betreibt z. B. Speicher, ca. 3 GWh, u. a. in Bayern. Mehr.") == "Betreibt z. B. Speicher, ca. 3 GWh, u. a. in Bayern"
     assert cut("Siehe Nr. 5 und bzw. Abb. 2. Mehr.") == "Siehe Nr. 5 und bzw. Abb. 2"
     assert cut("Umsatz 5 Mio. Euro im Jahr. Mehr.") == "Umsatz 5 Mio. Euro im Jahr"
+
+
+def _universe(*, brief_exclude=()):
+    pkg = package()
+    pkg.brief.exclude = list(brief_exclude)
+    core = analyst_steps.members_from_matches([match("c1", "Acme"), match("c2", "Beta")], [])
+    proposed, _ = analyst_steps.members_from_proposals(
+        [analyst_steps.ProposedCompany(name="Nel", ticker="NEL", exchange="Oslo", reason="r")], core, [])
+    pkg.universe = [*core, *proposed]
+    return pkg
+
+
+def _judge(pkg, *calls):
+    asyncio.run(analyst_steps.adjudicate_roles(pkg, StandInLLM(answer=analyst_steps.RoleJudgement(
+        members=[analyst_steps.RoleCall(n=n, role=role, reason=why) for n, role, why in calls]))))
+
+
+def test_the_judgement_drops_a_proposal_but_only_downgrades_a_theme_run_member():
+    pkg = _universe()
+    _judge(pkg, (2, "exclude", "other business"), (3, "exclude", "no pure play"))
+    assert [(m.name, m.role.value) for m in pkg.universe] == [("Acme", "significant"), ("Beta", "minor")]
+    assert pkg.open_points == ["Nicht ausgeschlossen, auf minor gesetzt (Themenlauf): Beta (other business)", "Ausgeschlossen: Nel (no pure play)"]
+
+
+def test_the_judgement_may_drop_a_theme_run_member_when_the_brief_names_what_to_leave_out():
+    pkg = _universe(brief_exclude=["chip designers"])
+    _judge(pkg, (2, "exclude", "designs chips"))
+    assert [m.name for m in pkg.universe] == ["Acme", "Nel"] and pkg.open_points == ["Ausgeschlossen: Beta (designs chips)"]
+
+
+def test_a_failing_judgement_keeps_the_roles_and_the_run_going():
+    class Failing(StandInLLM):
+        async def complete_structured(self, **_):
+            raise RuntimeError("gateway down")
+
+    pkg = _universe()
+    before = [(m.name, m.role) for m in pkg.universe]
+    asyncio.run(analyst_steps.adjudicate_roles(pkg, Failing()))
+    assert [(m.name, m.role) for m in pkg.universe] == before and pkg.open_points == ["Rollenprüfung nicht gelaufen: Rollen unverändert"]
+
+
+def test_the_judgement_still_ends_the_run_when_the_budget_is_spent():
+    class Spent(StandInLLM):
+        async def complete_structured(self, **_):
+            raise StopRun("cost_budget")
+
+    with pytest.raises(StopRun):
+        asyncio.run(analyst_steps.adjudicate_roles(_universe(), Spent()))
+
+
+def test_the_listing_check_is_a_format_check_with_a_place_and_says_so():
+    company = analyst_steps.ProposedCompany
+    proposals = [company(name="Fluence", ticker="FLNC US", exchange="NASDAQ", reason="r"),   # suffix stripped
+                 company(name="Toyo", ticker="6752 JP", country="Japan", reason="r"),         # a country places it
+                 company(name="Pod Point", reason="r"),                                       # no ticker
+                 company(name="Sunfire", ticker="SUN", reason="r"),                           # no place
+                 company(name="Odd", ticker="not a ticker!", exchange="X", reason="r")]
+    members, dropped = analyst_steps.members_from_proposals(proposals, [], [])
+    assert [m.name for m in members] == ["Fluence", "Toyo"] and dropped == ["Pod Point", "Sunfire", "Odd"]
+    assert {m.source for m in members} == {"proposal"}
