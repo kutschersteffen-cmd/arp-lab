@@ -70,6 +70,18 @@ def test_ac9_steps_run_in_order_with_seconds_and_cost():
     assert result.trace.cost_usd == pytest.approx(0.12) and result.trace.seconds >= 0
 
 
+def test_the_briefs_own_model_calls_count_in_the_runs_cost_and_budget():
+    pkg = package()
+    pkg.brief.prep_calls, pkg.brief.prep_cost_usd = 2, 0.03
+    result = run(pkg, all_steps([]), StandInLLM(input_tokens=5000))
+    assert result.trace.cost_usd == pytest.approx(0.15)  # six steps at 0.02 plus the brief's 0.03
+    assert all(s.cost_usd == 0.02 and s.model_calls == 1 for s in result.trace.steps)  # a step's own numbers stay its own
+    over = package(RunBudget(cost_budget_usd=0.03))
+    over.brief.prep_cost_usd = 0.03
+    stopped = run(over, all_steps([]), StandInLLM(input_tokens=5000))
+    assert (stopped.partial_reason, stopped.trace.steps) == ("cost_budget", [])  # the brief spent the whole budget
+
+
 def test_ac10_time_budget_stops_the_run_and_starts_no_later_step():
     started: list[str] = []
     result = run(package(RunBudget(time_budget_s=1)), all_steps(started), StandInLLM(delay=2))
