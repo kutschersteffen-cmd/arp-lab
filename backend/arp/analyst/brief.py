@@ -17,6 +17,7 @@ from arp.domains.rd_lab.public import catalog_normalise as normalise
 from arp.platform.llm.base import LLMClient
 
 NAMESPACE = "analyst_briefs"
+MAX_PHRASES = 8
 
 # German word (in a normalised question) -> the exact catalog name it stands for. A word the table lacks goes to the
 # model fallback in `new_brief`, so this list needs no entry for every theme.
@@ -112,11 +113,48 @@ async def pick_theme(question: str, records: dict[str, dict], taxonomies: Taxono
     return _theme_of(cid, records, taxonomies) if cid else BriefTheme()
 
 
-async def new_brief(question: str, records: dict[str, dict], taxonomies: TaxonomyStore, llm: LLMClient | None) -> AnalystBrief:
-    theme = match_theme(question, records, taxonomies)
+NARROW_SYSTEM = """\
+A research question names a theme of a catalog. When the question is narrower than the theme (one part of its value
+chain, one kind of company, one region), answer with short English phrases: `include` for what companies in scope are
+about, `exclude` for the kinds of company in the theme that are out of scope. When the question covers the whole theme,
+answer with two empty lists. At most 8 phrases each.
+"""
+
+
+class Narrowing(BaseModel):
+    include: list[str] = []
+    exclude: list[str] = []
+
+
+async def narrow_theme(question: str, theme: BriefTheme, records: dict[str, dict], llm: LLMClient) -> Narrowing:
+    """One model call: what the question narrows the theme to, as include and exclude phrases. A failing model gives
+    no narrowing, the brief never fails because of this step."""
+    description = records[theme.catalog_id]["description"]
+    try:
+        narrowing, _usage = await llm.complete_structured(
+            system=NARROW_SYSTEM, prompt=f"Question: {question}\nTheme: {theme.name}: {description}", output_model=Narrowing
+        )
+    except Exception:  # noqa: BLE001 - nothing the model call raised may fail the brief
+        return Narrowing()
+    return Narrowing(include=narrowing.include[:MAX_PHRASES], exclude=narrowing.exclude[:MAX_PHRASES])
+
+
+async def new_brief(
+    question: str, records: dict[str, dict], taxonomies: TaxonomyStore, llm: LLMClient | None, original: str | None = None
+) -> AnalystBrief:
+    """`question` is the one to resolve (a router may have rewritten it); `original` is what the person typed, when it
+    differs: the theme is looked up in both, the language is read from the original."""
+    typed = original or question
+    text = question if typed == question else f"{typed}\n{question}"
+    theme = match_theme(text, records, taxonomies)
     if theme.status == ThemeStatus.MISSING and llm is not None:
-        theme = await pick_theme(question, records, taxonomies, llm)
-    return AnalystBrief(question=question, language=language_of(question), theme=theme)
+        theme = await pick_theme(text, records, taxonomies, llm)
+    narrowing = Narrowing()
+    if theme.catalog_id and llm is not None:
+        narrowing = await narrow_theme(text, theme, records, llm)
+    return AnalystBrief(
+        question=question, language=language_of(typed), theme=theme, include=narrowing.include, exclude=narrowing.exclude
+    )
 
 
 class BriefStore:

@@ -425,6 +425,14 @@ def test_an_analyst_turn_stores_an_unconfirmed_brief_and_returns_its_id(client, 
     assert client.get(f"/api/agent/turns/{turn['turn_id']}").json()["brief_id"] == turn["brief_id"]
 
 
+def test_the_brief_language_comes_from_what_was_typed_when_the_router_rewrites_it(client, llm, pg):
+    seed_catalog("Grid-scale battery storage")
+    llm.routings = [routing("analyst", standalone="Build a universe for grid-scale battery storage and rate it")]
+    turn = ask(client, QUESTION).json()
+    brief = BriefStore(pg).get(turn["brief_id"])
+    assert (brief.language, brief.theme.name) == ("de", "Grid-scale battery storage")
+
+
 def test_other_routes_carry_no_brief_id(client, llm):  # AC-24, the backend half: the other routes behave as before
     llm.routings = [routing("code")]
     assert ask(client).json()["brief_id"] is None

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from arp.analyst.brief import GERMAN_SYNONYMS, ThemePick, language_of, match_theme, new_brief, pick_theme
+from arp.analyst.brief import GERMAN_SYNONYMS, Narrowing, ThemePick, language_of, match_theme, new_brief, pick_theme
 from arp.analyst.models import ThemeStatus
 from arp.api import deps
 from arp.api.main import app
@@ -153,15 +153,18 @@ def test_every_synonym_names_a_catalog_candidate(api):
 
 
 class PickingModel:
-    """Answers the theme pick with a fixed name (or raises)."""
+    """Answers the theme pick with a fixed name and the narrowing with fixed phrases (or raises); `calls` counts picks."""
 
-    def __init__(self, name=None, error=None):
-        self.name, self.error, self.calls = name, error, 0
+    def __init__(self, name=None, error=None, narrowing=None):
+        self.name, self.error, self.narrowing, self.calls, self.narrowings = name, error, narrowing or Narrowing(), 0, []
 
     async def complete_structured(self, *, system, prompt, output_model, **_kw):
-        self.calls += 1
         if self.error:
             raise self.error
+        if output_model is Narrowing:
+            self.narrowings.append(prompt)
+            return self.narrowing, None
+        self.calls += 1
         assert output_model is ThemePick and "Grid-scale battery storage:" in system
         return ThemePick(name=self.name), None
 
@@ -204,3 +207,58 @@ def test_a_member_outside_the_ledger_needs_no_company_id():  # spec D3
     member = UniverseMember(name="Fluence Energy", role=Role.PURE_PLAY, reason="Pure-play grid storage integrator.", in_ledger=False, index="other")
     assert (member.company_id, member.in_ledger, member.index, member.isin) == (None, False, "other", None)
     assert UniverseMember(company_id="c1", name="X", role=Role.MINOR, reason="r").index == "world"
+
+
+EQUIPMENT = Narrowing(
+    include=["semiconductor equipment", "wafer fab equipment", "lithography", "deposition", "etch", "inspection"],
+    exclude=["chip designers", "foundries", "memory makers"],
+)
+EQUIPMENT_QUESTION = "Baue mir ein Universum für Halbleiterausrüstung und bewerte es"
+
+
+async def test_a_question_narrower_than_its_theme_carries_the_narrowing(api):
+    _, store = api
+    real_seed_catalog()
+    records = dict(JsonDocumentRepo(get_settings().postgres_dsn, NAMESPACE).list_items())
+    model = PickingModel(narrowing=EQUIPMENT)
+    brief = await new_brief(EQUIPMENT_QUESTION, records, store, model)
+    assert brief.theme.name == "Semiconductors"
+    assert (brief.include, brief.exclude) == (EQUIPMENT.include, EQUIPMENT.exclude)
+    assert len(model.narrowings) == 1 and "Theme: Semiconductors:" in model.narrowings[0] and EQUIPMENT_QUESTION in model.narrowings[0]
+
+
+async def test_a_question_that_covers_the_theme_or_no_model_leaves_include_and_exclude_empty(api):
+    _, store = api
+    real_seed_catalog()
+    records = dict(JsonDocumentRepo(get_settings().postgres_dsn, NAMESPACE).list_items())
+    whole = await new_brief("Universum für Halbleiter", records, store, PickingModel())  # the model answers two empty lists
+    none = await new_brief(EQUIPMENT_QUESTION, records, store, None)
+    failing = await new_brief(EQUIPMENT_QUESTION, records, store, PickingModel(error=RuntimeError("down")))
+    assert [(b.include, b.exclude) for b in (whole, none, failing)] == [([], [])] * 3
+    assert failing.theme.name == "Semiconductors"
+    missing = await new_brief("Universum für Quantensensorik", records, store, PickingModel(narrowing=EQUIPMENT))
+    assert (missing.theme.status, missing.include) == (ThemeStatus.MISSING, [])  # no theme, nothing to narrow
+
+
+async def test_the_language_is_read_from_what_the_person_typed_not_the_rewrite(api):
+    _, store = api
+    seed_catalog("Grid-scale battery storage")
+    records = dict(JsonDocumentRepo(get_settings().postgres_dsn, NAMESPACE).list_items())
+    rewrite = "Build a universe of companies for grid-scale battery storage and rate them"
+    brief = await new_brief(rewrite, records, store, None, original=QUESTION)
+    assert (brief.language, brief.question, brief.theme.name) == ("de", rewrite, "Grid-scale battery storage")
+    assert (await new_brief(rewrite, records, store, None)).language == "en"
+    only_german = await new_brief("Build a universe", records, store, None, original=QUESTION)  # the theme comes from the typed words
+    assert only_german.theme.name == "Grid-scale battery storage"
+
+
+def test_the_endpoint_stores_the_narrowing(api):
+    client, _ = api
+    real_seed_catalog()
+    app.dependency_overrides[optional_llm] = lambda: PickingModel(narrowing=EQUIPMENT)
+    try:
+        brief = client.post("/api/analyst/briefs", json={"question": EQUIPMENT_QUESTION}).json()
+    finally:
+        app.dependency_overrides.pop(optional_llm)
+    assert (brief["include"], brief["exclude"]) == (EQUIPMENT.include, EQUIPMENT.exclude)
+    assert client.get(f"/api/analyst/briefs/{brief['brief_id']}").json()["include"] == EQUIPMENT.include
