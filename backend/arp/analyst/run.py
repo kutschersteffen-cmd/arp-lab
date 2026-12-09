@@ -59,7 +59,8 @@ async def run_package(
     A name missing from `steps` is recorded as `skipped` and the run ends `partial` ("not_wired"). The first reason to stop
     wins (and ends the run): `time_budget`, `cost_budget`, what a step raised through `StopRun` (such as `cold_theme`) or `error:<step>`.
     """
-    budget, meter, unwired = package.budget, Meter(), False
+    budget, unwired = package.budget, False
+    meter = Meter(calls=package.brief.prep_calls, cost_usd=package.brief.prep_cost_usd)  # what the brief already spent
     metered = MeteredLLM(llm, meter, budget.cost_budget_usd)
     started = time.monotonic()
     for name in STEP_NAMES:

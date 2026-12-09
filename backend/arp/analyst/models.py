@@ -55,6 +55,8 @@ class AnalystBrief(BaseModel):
     rating_questions: list[str] = Field(default_factory=list)
     confirmed: bool = False
     created_at: str = Field(default_factory=now_iso)
+    prep_calls: int = 0  # model calls the brief itself made (theme pick, narrowing) and their list-price cost;
+    prep_cost_usd: float = 0.0  # the run adds both to its own meter
 
 
 class UniverseMember(BaseModel):

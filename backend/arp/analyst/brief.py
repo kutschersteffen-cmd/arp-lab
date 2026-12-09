@@ -14,7 +14,8 @@ from arp.analyst.models import AnalystBrief, BriefTheme, ThemeStatus
 from arp.db.json_document_repo import JsonDocumentRepo
 from arp.domains.rd_lab.public import CATALOG_MERGED, TaxonomyStore
 from arp.domains.rd_lab.public import catalog_normalise as normalise
-from arp.platform.llm.base import LLMClient
+from arp.platform.cost_tracker import estimate_cost_usd
+from arp.platform.llm.base import LLMClient, LLMUsage
 
 NAMESPACE = "analyst_briefs"
 MAX_PHRASES = 8
@@ -42,7 +43,13 @@ GERMAN_SYNONYMS = {
     "kreislaufwirtschaft": "Circular Economy",
 }
 GERMAN_ONLY = {"für", "und", "mir", "bewerte", "baue", "erstelle", "universum", "bitte", "welche"}
+# Words of a question that say nothing about the theme (German and English), besides GERMAN_ONLY and GERMAN_COMMON.
+FILLER = {
+    "build", "make", "create", "rate", "rank", "screen", "them", "universe", "companies", "company", "global", "listed",
+    "worldwide", "unternehmen", "firmen", "bewerten", "alle", "über", "von", "den", "dem", "für", "the", "and", "for", "with",
+}
 GERMAN_COMMON = {"ein", "eine", "einen", "die", "der", "das", "es", "mit", "ohne", "zum", "zur"}
+FILLER |= GERMAN_ONLY | GERMAN_COMMON
 PICK_SYSTEM = """\
 You pick the one theme of a catalog that a research question is about. Answer with the theme's exact name from the
 list, or null when no theme fits. Themes, one per line as `<name>: <description>`:
@@ -98,19 +105,21 @@ def match_theme(question: str, records: dict[str, dict], taxonomies: TaxonomySto
     return _theme_of(ids[best], records, taxonomies)
 
 
-async def pick_theme(question: str, records: dict[str, dict], taxonomies: TaxonomyStore, llm: LLMClient) -> BriefTheme:
-    """One model call that picks a catalog name for a question the table did not resolve. A name that is not in the
-    catalog, or a failing model, gives `missing`: the brief never fails because of this step."""
+async def pick_theme(
+    question: str, records: dict[str, dict], taxonomies: TaxonomyStore, llm: LLMClient
+) -> tuple[BriefTheme, LLMUsage | None]:
+    """One model call that picks a catalog name for a question the table did not resolve, with the call's usage. A name
+    that is not in the catalog, or a failing model, gives `missing`: the brief never fails because of this step."""
     ids = _ids_by_name(records)
     themes = "\n".join(f"{records[cid]['name']}: {records[cid]['description'][:100]}" for cid in ids.values())
     try:
-        pick, _usage = await llm.complete_structured(
+        pick, usage = await llm.complete_structured(
             system=PICK_SYSTEM.format(themes=themes), prompt=question, output_model=ThemePick
         )
     except Exception:  # noqa: BLE001 - nothing the model call raised may fail the brief
-        return BriefTheme()
+        return BriefTheme(), None
     cid = ids.get(normalise(pick.name)) if pick.name else None
-    return _theme_of(cid, records, taxonomies) if cid else BriefTheme()
+    return (_theme_of(cid, records, taxonomies) if cid else BriefTheme()), usage
 
 
 NARROW_SYSTEM = """\
@@ -126,34 +135,50 @@ class Narrowing(BaseModel):
     exclude: list[str] = []
 
 
-async def narrow_theme(question: str, theme: BriefTheme, records: dict[str, dict], llm: LLMClient) -> Narrowing:
-    """One model call: what the question narrows the theme to, as include and exclude phrases. A failing model gives
-    no narrowing, the brief never fails because of this step."""
+async def narrow_theme(
+    question: str, theme: BriefTheme, records: dict[str, dict], llm: LLMClient
+) -> tuple[Narrowing, LLMUsage | None]:
+    """One model call: what the question narrows the theme to, as include and exclude phrases, with the call's usage. A
+    failing model gives no narrowing, the brief never fails because of this step."""
     description = records[theme.catalog_id]["description"]
     try:
-        narrowing, _usage = await llm.complete_structured(
+        narrowing, usage = await llm.complete_structured(
             system=NARROW_SYSTEM, prompt=f"Question: {question}\nTheme: {theme.name}: {description}", output_model=Narrowing
         )
     except Exception:  # noqa: BLE001 - nothing the model call raised may fail the brief
-        return Narrowing()
-    return Narrowing(include=narrowing.include[:MAX_PHRASES], exclude=narrowing.exclude[:MAX_PHRASES])
+        return Narrowing(), None
+    return Narrowing(include=narrowing.include[:MAX_PHRASES], exclude=narrowing.exclude[:MAX_PHRASES]), usage
+
+
+def words_beyond_theme(question: str, theme: BriefTheme) -> bool:
+    """Whether the question says more than the theme: a word that is neither filler, nor a word of the theme's name, nor
+    a German synonym of that name. A question without such a word covers the whole theme and needs no narrowing call."""
+    name = normalise(theme.name or "")
+    known = _tokens(name) | {w for german, english in GERMAN_SYNONYMS.items() if normalise(english) == name for w in _tokens(german)}
+    return any(len(w) > 2 and w not in known and w not in FILLER for w in _tokens(question))
 
 
 async def new_brief(
     question: str, records: dict[str, dict], taxonomies: TaxonomyStore, llm: LLMClient | None, original: str | None = None
 ) -> AnalystBrief:
     """`question` is the one to resolve (a router may have rewritten it); `original` is what the person typed, when it
-    differs: the theme is looked up in both, the language is read from the original."""
+    differs: the theme is looked up in both, the language is read from the original. The model calls the brief made
+    (theme pick, narrowing) are counted in `prep_calls` and `prep_cost_usd`, which the run adds to its own cost."""
     typed = original or question
     text = question if typed == question else f"{typed}\n{question}"
+    usages: list[LLMUsage | None] = []
     theme = match_theme(text, records, taxonomies)
     if theme.status == ThemeStatus.MISSING and llm is not None:
-        theme = await pick_theme(text, records, taxonomies, llm)
+        theme, usage = await pick_theme(text, records, taxonomies, llm)
+        usages.append(usage)
     narrowing = Narrowing()
-    if theme.catalog_id and llm is not None:
-        narrowing = await narrow_theme(text, theme, records, llm)
+    if theme.catalog_id and llm is not None and words_beyond_theme(text, theme):
+        narrowing, usage = await narrow_theme(text, theme, records, llm)
+        usages.append(usage)
+    spent = [u for u in usages if u is not None]
     return AnalystBrief(
-        question=question, language=language_of(typed), theme=theme, include=narrowing.include, exclude=narrowing.exclude
+        question=question, language=language_of(typed), theme=theme, include=narrowing.include, exclude=narrowing.exclude,
+        prep_calls=len(spent), prep_cost_usd=round(sum(estimate_cost_usd(u.model, u) for u in spent), 6),
     )
 
 

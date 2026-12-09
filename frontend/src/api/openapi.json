@@ -1737,6 +1737,16 @@
       "title": "Language",
       "type": "string"
      },
+     "prep_calls": {
+      "default": 0,
+      "title": "Prep Calls",
+      "type": "integer"
+     },
+     "prep_cost_usd": {
+      "default": 0.0,
+      "title": "Prep Cost Usd",
+      "type": "number"
+     },
      "question": {
       "title": "Question",
       "type": "string"

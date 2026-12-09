@@ -9806,6 +9806,16 @@ export interface components {
             include?: string[];
             /** Language */
             language: string;
+            /**
+             * Prep Calls
+             * @default 0
+             */
+            prep_calls: number;
+            /**
+             * Prep Cost Usd
+             * @default 0
+             */
+            prep_cost_usd: number;
             /** Question */
             question: string;
             /** Rating Questions */
