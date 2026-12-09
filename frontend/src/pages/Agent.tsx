@@ -9,13 +9,14 @@ import { AnalystStage, AnalystStream, useAnalyst, useAnalystThreads } from "../c
 import { EMPTY_DRAFT, PresentControls, PresentStage, PresentStream, usePresent, usePresentations, type PresentDraft } from "../components/PresentThread";
 import { RefinePicker, RefineStage, RefineStream, useRefine, useRefineThreads } from "../components/RefineThread";
 import { StepTabs } from "../components/StepTabs";
+import { TurnCard } from "../components/TurnCard";
 import {
   answerActions, budgetLine, chipLabel, COMPOSER_COPY, PRESENT_TURN_COPY, composerModes, composerRequest, draftPlanFromAsk, exploreFromAsk, focusAfterFromAsk, INBOX_KIND, lineDiff,
-  askingIn, nearEnd, needsYouLine, REFINE_COPY, REFINE_PLACEHOLDER, refineControls, refineDoc, sameThread, scriptLines, streamResized, wasNearEnd, sendsComposer, stepState, threadRows, threadTitle, untilCancelled, usd, type Asking, type Mode, type Selection, type ThreadRow,
+  askingIn, nearEnd, turnKeepsCard, needsYouLine, REFINE_COPY, REFINE_PLACEHOLDER, refineControls, refineDoc, sameThread, scriptLines, streamResized, wasNearEnd, sendsComposer, stepState, threadRows, threadTitle, untilCancelled, usd, type Asking, type Mode, type Selection, type ThreadRow,
 } from "../lib/agent";
 import { ACTIVE, canReplan, resultHref, reviewHref, stepRows, type Plan } from "../lib/plans";
 import { when } from "../lib/runs";
-import type { AgentAsk, AskThread, Exploration, InboxRow, PresentationIn } from "../types";
+import type { AgentAsk, AgentTurn, AskThread, Exploration, InboxRow, PresentationIn } from "../types";
 
 const POLL_MS = 3000;
 const NARROW = "(max-width: 899.98px)";
@@ -76,6 +77,7 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
   const [waiting, setWaiting] = useState<number | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [asks, setAsks] = useState<AgentAsk[]>([]);
+  const [turns, setTurns] = useState<AgentTurn[]>([]); // composer questions the turn router sent elsewhere; shown while no thread is open
   const [asking, setAsking] = useState<Asking>(null); // the ask in flight and the thread it was sent in
   const [mode, setMode] = useState<Mode>(() => composerModes(canAsk).initial);
   const [text, setText] = useState("");
@@ -323,6 +325,16 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
     setBusy(true);
     setError(null);
     try {
+      // A new composer question goes to the turn router first (spec analyst-agent-lab AC-17): an analyst, plan, code or
+      // documents turn is shown as its card; a read, or a router that fails, falls through to the ask below.
+      const turn = fromComposer && !sentFrom ? await api.postAgentTurn({ question, context: { workspace: "home" } }).catch(() => null) : null;
+      if (turn && turnKeepsCard(turn)) {
+        if (sameThread(current.current, sentFrom)) {
+          setText("");
+          setTurns((xs) => [...xs, turn]);
+        }
+        return;
+      }
       const a = await api.agentPost<AgentAsk>(req.path, req.body);
       if (sameThread(current.current, sentFrom)) {
         if (fromComposer) setText("");
@@ -572,8 +584,8 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
           ) : shownPlan ? (
             <Stream key={shownPlan.id} plan={shownPlan} busy={busy} act={act}
               onDeck={canAsk ? () => turnIntoDeck("plan", shownPlan.id, shownPlan.brief) : undefined} />
-          ) : askId || (selected === null && askingIn(asking, null)) ? (
-            <AskStream asks={asks.filter((a) => a.thread_id === askId)} asking={askingIn(asking, askId)} canAsk={canAsk} onDrafted={drafted} onExplored={explored}
+          ) : askId || (selected === null && askingIn(asking, null)) || (selected === null && turns.length > 0) ? (
+            <AskStream asks={askId ? asks.filter((a) => a.thread_id === askId) : []} turns={askId ? [] : turns} asking={askingIn(asking, askId)} canAsk={canAsk} onDrafted={drafted} onExplored={explored}
               onDeck={(a) => turnIntoDeck("ask", a.thread_id, a.question)} busy={busy} />
           ) : (
             <>
@@ -746,11 +758,17 @@ type FromAsk = {
 
 /** An ask thread, oldest ask first: each question, then its answer card or error, the buttons for an answer, and a
  * link card per plan or exploration started from it. `asking` is the question in flight, shown with `Working…`. */
-function AskStream({ asks, asking, canAsk, onDrafted, onExplored, onDeck, busy }: FromAsk & {
-  asks: AgentAsk[]; asking: string | null; canAsk: boolean;
+function AskStream({ asks, turns, asking, canAsk, onDrafted, onExplored, onDeck, busy }: FromAsk & {
+  asks: AgentAsk[]; turns: AgentTurn[]; asking: string | null; canAsk: boolean;
 }) {
   return (
     <ol className="agent-calls" aria-label="Asks">
+      {turns.map((t) => (
+        <li key={t.turn_id} className="ask-turn">
+          <p className="ask-question">{t.question}</p>
+          <TurnCard turn={t} />
+        </li>
+      ))}
       {asks.map((a) => <AskTurn key={a.id} ask={a} canAsk={canAsk} onDrafted={onDrafted} onExplored={onExplored} onDeck={onDeck} busy={busy} />)}
       {asking !== null && (
         <li className="ask-turn">

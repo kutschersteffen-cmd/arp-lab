@@ -79,8 +79,8 @@ function agentRoutes(extra: Record<string, Handler> = {}): Record<string, Handle
 }
 
 /** The Agent screen with its selection held here, as App holds it. */
-function Screen({ canAsk = true }: { canAsk?: boolean }) {
-  const [selected, setSelected] = useState<Selection>({ kind: "analyst", id: "brief_1" });
+function Screen({ canAsk = true, start = { kind: "analyst", id: "brief_1" } }: { canAsk?: boolean; start?: Selection }) {
+  const [selected, setSelected] = useState<Selection>(start);
   return <Agent selected={selected} onSelect={setSelected} canAsk={canAsk} focusToken={0} pendingAsk={null} onPendingAskTaken={() => {}} />;
 }
 
@@ -262,5 +262,42 @@ describe("Analyst thread", () => {
     await screen.findByRole("heading", { name: "Analyst brief" });
     expect(screen.getByText("Starting a run needs the analyst role.")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Confirm and run" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe("the Agent composer (AC-17): a question goes through the turn router", () => {
+  const TURN = {
+    turn_id: "t1", thread_id: "th1", route: "analyst", capability: null, question: BRIEF.question, standalone_question: BRIEF.question,
+    reason: "builds a universe", status: "done", brief_id: "brief_1",
+  };
+  const ASK = { id: "a1", thread_id: "T1", question: "q", asked_by: "u", created_at: "2026-12-09T00:00:00Z", error: null, plans: [], explorations: [], response: null, standalone_question: null, tool: null };
+  const base = { "GET /api/agent/*": () => [], "GET /api/analyst/*": () => [], "GET /api/plans*": () => [], "GET /api/me*": () => ({}) };
+  const type = async (q: string) => {
+    render(<Screen start={null} />);
+    fireEvent.change(await screen.findByRole("textbox"), { target: { value: q } });
+    fireEvent.click(screen.getAllByRole("button", { name: "Ask" }).find((b) => b.getAttribute("type") === "submit")!);
+  };
+
+  it("shows the Brief prüfen card for the analyst question, and never calls /api/agent/asks", async () => {
+    const calls = routeFetch({ ...base, "POST /api/agent/turns": () => TURN });
+    await type(BRIEF.question);
+    const link = await screen.findByRole("link", { name: "Brief prüfen" });
+    expect(link.getAttribute("href")).toBe("#/agent/analyst/brief_1");
+    expect(calls.find((c) => c.key === "POST /api/agent/turns")?.body).toEqual({ question: BRIEF.question, context: { workspace: "home" } });
+    expect(calls.some((c) => c.key === "POST /api/agent/asks")).toBe(false);
+  });
+
+  it("answers a read through the ask path as before", async () => {
+    const calls = routeFetch({ ...base, "POST /api/agent/turns": () => ({ ...TURN, route: "read", brief_id: null }),
+      "POST /api/agent/asks": () => (ASK) });
+    await type("What is our exposure to Germany?");
+    await waitFor(() => expect(calls.some((c) => c.key === "POST /api/agent/asks")).toBe(true));
+  });
+
+  it("falls back to the ask path when the router fails", async () => {
+    const calls = routeFetch({ ...base, "POST /api/agent/turns": () => json({ detail: "no model" }, 503),
+      "POST /api/agent/asks": () => (ASK) });
+    await type("What is our exposure to Germany?");
+    await waitFor(() => expect(calls.some((c) => c.key === "POST /api/agent/asks")).toBe(true));
   });
 });
