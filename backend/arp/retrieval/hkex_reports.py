@@ -16,6 +16,7 @@ import io
 import json
 import re
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -113,11 +114,7 @@ def fetch_reports(
     manifest = out / "manifest.csv"
     known = manifest_keys(manifest)
     codes, report = {**stock_codes(http), **(aliases or {})}, FetchReport()
-    new_file = not manifest.exists()
-    with manifest.open("a", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        if new_file:
-            writer.writerow(MANIFEST_COLUMNS)
+    with open_manifest(manifest) as (f, writer):
         for ref in companies:
             code = codes.get(ref.isin or "")
             if code is None:
@@ -146,8 +143,24 @@ def _fetch_one(http: httpx.Client, ref: CompanyRef, code: str, out: Path, as_of:
     report.downloaded += 1
 
 
+@contextmanager
+def open_manifest(manifest: Path):
+    """The manifest opened for appending, as (file, csv writer); a new file gets its header, one with another header is refused."""
+    if manifest.exists():
+        with manifest.open(newline="", encoding="utf-8") as f:
+            header = tuple(next(csv.reader(f), ()))
+        if header != MANIFEST_COLUMNS:
+            raise ValueError(f"{manifest} has the columns {', '.join(header)}, not {', '.join(MANIFEST_COLUMNS)}: move it away or use a new folder")
+    new_file = not manifest.exists()
+    with manifest.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        if new_file:
+            writer.writerow(MANIFEST_COLUMNS)
+        yield f, writer
+
+
 def manifest_keys(manifest: Path) -> set[str]:
     if not manifest.exists():
         return set()
     with manifest.open(newline="", encoding="utf-8") as f:
-        return {row["isin"] or row["company_id"] for row in csv.DictReader(f)}
+        return {row.get("isin") or row.get("company_id") or "" for row in csv.DictReader(f)}

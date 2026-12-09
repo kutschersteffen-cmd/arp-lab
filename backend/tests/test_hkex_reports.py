@@ -134,3 +134,12 @@ def test_a_url_list_without_a_key_column_is_refused(tmp_path):
     path.write_text("name,published,url\nX,2026-01-01,https://x.test/a.pdf\n")
     with pytest.raises(ValueError, match="isin or company_id"):
         url_reports.read_urls(path)
+
+
+def test_a_manifest_with_an_old_header_is_refused_not_appended_to(tmp_path):
+    import pytest
+
+    (tmp_path / "manifest.csv").write_text("isin,file,published,title,url\n")
+    with pytest.raises(ValueError, match="has the columns isin, file"):
+        hk.fetch_reports(refs("CNE100006WS8"), tmp_path, AS_OF, http=http(), pause=0)
+    assert (tmp_path / "manifest.csv").read_text() == "isin,file,published,title,url\n"

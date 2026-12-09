@@ -14,7 +14,7 @@ from urllib.parse import quote, urlsplit, urlunsplit
 
 import httpx
 
-from arp.retrieval.hkex_reports import MANIFEST_COLUMNS, FetchReport, manifest_keys
+from arp.retrieval.hkex_reports import FetchReport, manifest_keys, open_manifest
 
 SUFFIXES = (".pdf", ".htm", ".html", ".xhtml", ".zip")
 
@@ -33,11 +33,7 @@ def download_reports(rows: list[dict], out: Path, *, http: httpx.Client) -> Fetc
     out.mkdir(parents=True, exist_ok=True)
     manifest = out / "manifest.csv"
     known, report = manifest_keys(manifest), FetchReport()
-    new_file = not manifest.exists()
-    with manifest.open("a", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        if new_file:
-            writer.writerow(MANIFEST_COLUMNS)
+    with open_manifest(manifest) as (f, writer):
         for row in rows:
             key = (row.get("isin") or row.get("company_id") or "").strip()
             if not key or key in known:

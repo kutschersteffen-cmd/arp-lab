@@ -1,0 +1,856 @@
+{
+ "generated": "2026-12-09, Claude subagent stand-in (sonnet), one call per theme, no tools",
+ "prompt": "arp.analyst.steps.propose_off_ledger: system 'You are an equity analyst. Name listed companies; never invent one. Answer with the schema only.'; Theme: <catalog theme>. Include: none. Already in the universe: none. Propose up to 15 further listed companies ...",
+ "note": "reason field dropped here; ISIN as the model gave it (unverified); theme-run members were not known, so 'already in the universe' was empty",
+ "themes": {
+  "Grid-scale battery storage": [
+   {
+    "name": "Fluence Energy",
+    "country": "US",
+    "ticker": "FLNC",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Eos Energy Enterprises",
+    "country": "US",
+    "ticker": "EOSE",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Energy Vault Holdings",
+    "country": "US",
+    "ticker": "NRGV",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Stem Inc",
+    "country": "US",
+    "ticker": "STEM",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "ESS Tech",
+    "country": "US",
+    "ticker": "GWH",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Invinity Energy Systems",
+    "country": "United Kingdom",
+    "ticker": "IES",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Gresham House Energy Storage Fund",
+    "country": "United Kingdom",
+    "ticker": "GRID",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Gore Street Energy Storage Fund",
+    "country": "United Kingdom",
+    "ticker": "GSF",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Sungrow Power Supply",
+    "country": "China",
+    "ticker": "300274",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Contemporary Amperex Technology (CATL)",
+    "country": "China",
+    "ticker": "300750",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "BYD Company",
+    "country": "China",
+    "ticker": "1211",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "LG Energy Solution",
+    "country": "South Korea",
+    "ticker": "373220",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Tesla",
+    "country": "US",
+    "ticker": "TSLA",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Wärtsilä",
+    "country": "Finland",
+    "ticker": "WRT1V",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "EVE Energy",
+    "country": "China",
+    "ticker": "300014",
+    "isin": null,
+    "role": "significant"
+   }
+  ],
+  "Electrolysers": [
+   {
+    "name": "Nel ASA",
+    "country": "Norway",
+    "ticker": "NEL",
+    "isin": "NO0010081235",
+    "role": "pure_play"
+   },
+   {
+    "name": "ITM Power plc",
+    "country": "United Kingdom",
+    "ticker": "ITM",
+    "isin": "GB00B0130H42",
+    "role": "pure_play"
+   },
+   {
+    "name": "thyssenkrupp nucera AG & Co. KGaA",
+    "country": "Germany",
+    "ticker": "NCH2",
+    "isin": "DE000NCA0001",
+    "role": "significant"
+   },
+   {
+    "name": "Plug Power Inc.",
+    "country": "United States",
+    "ticker": "PLUG",
+    "isin": "US72919P2020",
+    "role": "significant"
+   },
+   {
+    "name": "Ceres Power Holdings plc",
+    "country": "United Kingdom",
+    "ticker": "CWR",
+    "isin": "GB00B2B0DG97",
+    "role": "significant"
+   },
+   {
+    "name": "Bloom Energy Corporation",
+    "country": "United States",
+    "ticker": "BE",
+    "isin": "US0937121079",
+    "role": "significant"
+   },
+   {
+    "name": "Siemens Energy AG",
+    "country": "Germany",
+    "ticker": "ENR",
+    "isin": "DE000ENER6Y0",
+    "role": "significant"
+   },
+   {
+    "name": "Asahi Kasei Corporation",
+    "country": "Japan",
+    "ticker": "3407",
+    "isin": "JP3111200006",
+    "role": "significant"
+   },
+   {
+    "name": "Cummins Inc.",
+    "country": "United States",
+    "ticker": "CMI",
+    "isin": "US2310211063",
+    "role": "minor"
+   },
+   {
+    "name": "Enapter AG",
+    "country": "Germany",
+    "ticker": "H2O",
+    "isin": "DE000A255G02",
+    "role": "pure_play"
+   },
+   {
+    "name": "HydrogenPro ASA",
+    "country": "Norway",
+    "ticker": "HYPRO",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Industrie De Nora S.p.A.",
+    "country": "Italy",
+    "ticker": "DNR",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Next Hydrogen Solutions Inc.",
+    "country": "Canada",
+    "ticker": "NXH",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "FuelCell Energy, Inc.",
+    "country": "United States",
+    "ticker": "FCEL",
+    "isin": null,
+    "role": "minor"
+   }
+  ],
+  "Heat pump installation": [
+   {
+    "name": "Daikin Industries",
+    "country": "Japan",
+    "ticker": "6367",
+    "isin": "JP3481800005",
+    "role": "significant"
+   },
+   {
+    "name": "NIBE Industrier AB",
+    "country": "Sweden",
+    "ticker": "NIBE B",
+    "isin": "SE0015988019",
+    "role": "significant"
+   },
+   {
+    "name": "Ariston Holding N.V.",
+    "country": "Italy",
+    "ticker": "ARIS",
+    "isin": "NL0015001FS8",
+    "role": "significant"
+   },
+   {
+    "name": "Carrier Global",
+    "country": "United States",
+    "ticker": "CARR",
+    "isin": "US14448C1045",
+    "role": "significant"
+   },
+   {
+    "name": "Trane Technologies",
+    "country": "Ireland",
+    "ticker": "TT",
+    "isin": "IE00BK9ZQ967",
+    "role": "significant"
+   },
+   {
+    "name": "Lennox International",
+    "country": "United States",
+    "ticker": "LII",
+    "isin": "US5262671025",
+    "role": "significant"
+   },
+   {
+    "name": "Mitsubishi Electric",
+    "country": "Japan",
+    "ticker": "6503",
+    "isin": "JP3902400005",
+    "role": "significant"
+   },
+   {
+    "name": "Panasonic Holdings",
+    "country": "Japan",
+    "ticker": "6752",
+    "isin": "JP3866800000",
+    "role": "significant"
+   },
+   {
+    "name": "Midea Group",
+    "country": "China",
+    "ticker": "000333",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Gree Electric Appliances",
+    "country": "China",
+    "ticker": "000651",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Beijer Ref AB",
+    "country": "Sweden",
+    "ticker": "BEIJ B",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Corona Corporation",
+    "country": "Japan",
+    "ticker": "5909",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Instalco AB",
+    "country": "Sweden",
+    "ticker": "INSTAL",
+    "isin": null,
+    "role": "minor"
+   },
+   {
+    "name": "Meier Tobler Group AG",
+    "country": "Switzerland",
+    "ticker": "MTG",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Guangdong Phnix Eco-Energy Solution",
+    "country": "China",
+    "ticker": null,
+    "isin": null,
+    "role": "pure_play"
+   }
+  ],
+  "Smart Grid Infrastructure": [
+   {
+    "name": "Itron Inc",
+    "country": "United States",
+    "ticker": "ITRI",
+    "isin": "US4657411066",
+    "role": "pure_play"
+   },
+   {
+    "name": "Landis+Gyr Group AG",
+    "country": "Switzerland",
+    "ticker": "LAND",
+    "isin": "CH0371153492",
+    "role": "pure_play"
+   },
+   {
+    "name": "Alfen N.V.",
+    "country": "Netherlands",
+    "ticker": "ALFEN",
+    "isin": "NL0012817175",
+    "role": "significant"
+   },
+   {
+    "name": "Tantalus Systems Holding Inc",
+    "country": "Canada",
+    "ticker": "GRID",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Badger Meter Inc",
+    "country": "United States",
+    "ticker": "BMI",
+    "isin": "US0565251081",
+    "role": "minor"
+   },
+   {
+    "name": "Hubbell Inc",
+    "country": "United States",
+    "ticker": "HUBB",
+    "isin": "US4435106079",
+    "role": "significant"
+   },
+   {
+    "name": "Quanta Services Inc",
+    "country": "United States",
+    "ticker": "PWR",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Schneider Electric SE",
+    "country": "France",
+    "ticker": "SU",
+    "isin": "FR0000121972",
+    "role": "significant"
+   },
+   {
+    "name": "Siemens Energy AG",
+    "country": "Germany",
+    "ticker": "ENR",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "NKT A/S",
+    "country": "Denmark",
+    "ticker": "NKT",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Nexans SA",
+    "country": "France",
+    "ticker": "NEX",
+    "isin": "FR0000044448",
+    "role": "significant"
+   },
+   {
+    "name": "Hexing Electrical Co Ltd",
+    "country": "China",
+    "ticker": "603556",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Genus Power Infrastructures Ltd",
+    "country": "India",
+    "ticker": "GENUSPOWER",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "American Superconductor Corp",
+    "country": "United States",
+    "ticker": "AMSC",
+    "isin": "US0301111086",
+    "role": "significant"
+   },
+   {
+    "name": "Arteche Smart Grid Solutions (Arteche)",
+    "country": "Spain",
+    "ticker": "ART",
+    "isin": null,
+    "role": "significant"
+   }
+  ],
+  "Efficient space cooling (data centre cooling)": [
+   {
+    "name": "Vertiv Holdings",
+    "country": "United States",
+    "ticker": "VRT",
+    "isin": "US92537N1081",
+    "role": "pure_play"
+   },
+   {
+    "name": "Modine Manufacturing",
+    "country": "United States",
+    "ticker": "MOD",
+    "isin": "US6078281002",
+    "role": "significant"
+   },
+   {
+    "name": "nVent Electric",
+    "country": "Ireland",
+    "ticker": "NVT",
+    "isin": "IE00BDVJJQ56",
+    "role": "significant"
+   },
+   {
+    "name": "Munters Group",
+    "country": "Sweden",
+    "ticker": "MTRS",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Schneider Electric",
+    "country": "France",
+    "ticker": "SU",
+    "isin": "FR0000121972",
+    "role": "significant"
+   },
+   {
+    "name": "Johnson Controls International",
+    "country": "Ireland",
+    "ticker": "JCI",
+    "isin": "IE00BY7QL619",
+    "role": "significant"
+   },
+   {
+    "name": "Trane Technologies",
+    "country": "Ireland",
+    "ticker": "TT",
+    "isin": "IE00BK9ZQ967",
+    "role": "significant"
+   },
+   {
+    "name": "Carrier Global",
+    "country": "United States",
+    "ticker": "CARR",
+    "isin": "US14448C1045",
+    "role": "significant"
+   },
+   {
+    "name": "Daikin Industries",
+    "country": "Japan",
+    "ticker": "6367",
+    "isin": "JP3481800005",
+    "role": "significant"
+   },
+   {
+    "name": "AAON",
+    "country": "United States",
+    "ticker": "AAON",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Alfa Laval",
+    "country": "Sweden",
+    "ticker": "ALFA",
+    "isin": "SE0000695876",
+    "role": "minor"
+   },
+   {
+    "name": "Carel Industries",
+    "country": "Italy",
+    "ticker": "CRL",
+    "isin": null,
+    "role": "minor"
+   },
+   {
+    "name": "Shenzhen Envicool Technology",
+    "country": "China",
+    "ticker": "002837",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Auras Technology",
+    "country": "Taiwan",
+    "ticker": "3324",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Asia Vital Components",
+    "country": "Taiwan",
+    "ticker": "3017",
+    "isin": null,
+    "role": "significant"
+   }
+  ],
+  "Semiconductors (semiconductor equipment)": [
+   {
+    "name": "ASML Holding",
+    "country": "Netherlands",
+    "ticker": "ASML",
+    "isin": "NL0010273215",
+    "role": "pure_play"
+   },
+   {
+    "name": "Applied Materials",
+    "country": "United States",
+    "ticker": "AMAT",
+    "isin": "US0382221051",
+    "role": "pure_play"
+   },
+   {
+    "name": "Lam Research",
+    "country": "United States",
+    "ticker": "LRCX",
+    "isin": "US5128073062",
+    "role": "pure_play"
+   },
+   {
+    "name": "KLA Corporation",
+    "country": "United States",
+    "ticker": "KLAC",
+    "isin": "US4824801009",
+    "role": "pure_play"
+   },
+   {
+    "name": "Tokyo Electron",
+    "country": "Japan",
+    "ticker": "8035",
+    "isin": "JP3571400005",
+    "role": "pure_play"
+   },
+   {
+    "name": "Advantest",
+    "country": "Japan",
+    "ticker": "6857",
+    "isin": "JP3122400009",
+    "role": "pure_play"
+   },
+   {
+    "name": "ASM International",
+    "country": "Netherlands",
+    "ticker": "ASM",
+    "isin": "NL0000334118",
+    "role": "pure_play"
+   },
+   {
+    "name": "BE Semiconductor Industries (Besi)",
+    "country": "Netherlands",
+    "ticker": "BESI",
+    "isin": "NL0012866412",
+    "role": "pure_play"
+   },
+   {
+    "name": "Aixtron",
+    "country": "Germany",
+    "ticker": "AIXA",
+    "isin": "DE000A0WMPJ6",
+    "role": "pure_play"
+   },
+   {
+    "name": "Disco Corporation",
+    "country": "Japan",
+    "ticker": "6146",
+    "isin": "JP3548600000",
+    "role": "pure_play"
+   },
+   {
+    "name": "Lasertec",
+    "country": "Japan",
+    "ticker": "6920",
+    "isin": "JP3979200007",
+    "role": "pure_play"
+   },
+   {
+    "name": "Camtek",
+    "country": "Israel",
+    "ticker": "CAMT",
+    "isin": "IL0010952641",
+    "role": "pure_play"
+   },
+   {
+    "name": "Nova Ltd",
+    "country": "Israel",
+    "ticker": "NVMI",
+    "isin": "IL0010845571",
+    "role": "pure_play"
+   },
+   {
+    "name": "Axcelis Technologies",
+    "country": "United States",
+    "ticker": "ACLS",
+    "isin": "US0545402085",
+    "role": "pure_play"
+   },
+   {
+    "name": "SUSS MicroTec",
+    "country": "Germany",
+    "ticker": "SMHN",
+    "isin": "DE000A1K0235",
+    "role": "pure_play"
+   }
+  ],
+  "Onshore wind (wind turbine suppliers)": [
+   {
+    "name": "Vestas Wind Systems A/S",
+    "country": "Denmark",
+    "ticker": "VWS",
+    "isin": "DK0061539921",
+    "role": "pure_play"
+   },
+   {
+    "name": "Nordex SE",
+    "country": "Germany",
+    "ticker": "NDX1",
+    "isin": "DE000A0D6554",
+    "role": "pure_play"
+   },
+   {
+    "name": "Xinjiang Goldwind Science & Technology Co., Ltd.",
+    "country": "China",
+    "ticker": "002202.SZ / 2208.HK",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Ming Yang Smart Energy Group Ltd.",
+    "country": "China",
+    "ticker": "601615.SS",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Suzlon Energy Ltd.",
+    "country": "India",
+    "ticker": "SUZLON",
+    "isin": "INE040H01021",
+    "role": "pure_play"
+   },
+   {
+    "name": "Inox Wind Ltd.",
+    "country": "India",
+    "ticker": "INOXWIND",
+    "isin": "INE066P01011",
+    "role": "pure_play"
+   },
+   {
+    "name": "Siemens Energy AG",
+    "country": "Germany",
+    "ticker": "ENR",
+    "isin": "DE000ENER6Y0",
+    "role": "significant"
+   },
+   {
+    "name": "GE Vernova Inc.",
+    "country": "United States",
+    "ticker": "GEV",
+    "isin": "US36828A1016",
+    "role": "significant"
+   },
+   {
+    "name": "TPI Composites, Inc.",
+    "country": "United States",
+    "ticker": "TPIC",
+    "isin": "US87266J1043",
+    "role": "pure_play"
+   },
+   {
+    "name": "Broadwind, Inc.",
+    "country": "United States",
+    "ticker": "BWEN",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "CS Wind Corporation",
+    "country": "South Korea",
+    "ticker": "112610.KS",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Zhejiang Windey Co., Ltd.",
+    "country": "China",
+    "ticker": "300772.SZ",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Sany Renewable Energy Co., Ltd.",
+    "country": "China",
+    "ticker": "688349.SS",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Dongfang Electric Corporation Ltd.",
+    "country": "China",
+    "ticker": "1072.HK / 600875.SS",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Gurit Holding AG",
+    "country": "Switzerland",
+    "ticker": "GURN.SW",
+    "isin": null,
+    "role": "significant"
+   }
+  ],
+  "EV charging": [
+   {
+    "name": "ChargePoint Holdings",
+    "country": "US",
+    "ticker": "CHPT",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "EVgo",
+    "country": "US",
+    "ticker": "EVGO",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Blink Charging",
+    "country": "US",
+    "ticker": "BLNK",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Wallbox",
+    "country": "Spain",
+    "ticker": "WBX",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Pod Point Group Holdings",
+    "country": "United Kingdom",
+    "ticker": "POD",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Fastned",
+    "country": "Netherlands",
+    "ticker": "FAST",
+    "isin": "NL0011872650",
+    "role": "pure_play"
+   },
+   {
+    "name": "Alfen",
+    "country": "Netherlands",
+    "ticker": "ALFEN",
+    "isin": "NL0012817175",
+    "role": "significant"
+   },
+   {
+    "name": "Zaptec",
+    "country": "Norway",
+    "ticker": "ZAP",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Kempower",
+    "country": "Finland",
+    "ticker": "KEMPOWR",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "ADS-TEC Energy",
+    "country": "Ireland",
+    "ticker": "ADSE",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Beam Global",
+    "country": "US",
+    "ticker": "BEEM",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Nuvve Holding",
+    "country": "US",
+    "ticker": "NVVE",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "SK Signet",
+    "country": "South Korea",
+    "ticker": "299660",
+    "isin": null,
+    "role": "pure_play"
+   },
+   {
+    "name": "Qingdao TGOOD Electric",
+    "country": "China",
+    "ticker": "300001",
+    "isin": null,
+    "role": "significant"
+   },
+   {
+    "name": "Delta Electronics",
+    "country": "Taiwan",
+    "ticker": "2308",
+    "isin": null,
+    "role": "significant"
+   }
+  ]
+ }
+}
