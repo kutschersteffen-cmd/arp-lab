@@ -44,3 +44,7 @@ Tests: `backend/tests/test_lab_world_impact.py`.
 - GLP-1 (demand shock): `demand.py --scenario scenarios/glp1.json --segments ... --variant basis|dilusional`. Revenue
   at risk = mapped XBRL segment share x category drop. Basis = Gallup adoption 12.4 % x Cornell household cuts;
   dilusional = the plan's halving. Results: `results/glp1-*-2026-12-09.txt`. First-round effect only.
+- China export stop (rare earths, magnets, gallium): `impact.py --chain chains/rare-earths-gallium.json --scenario
+  scenarios/china-re-gallium.json ...`. Refining 91 % and magnets 94 % from the IEA, gallium from USGS; end products
+  have no direct loss and are hit only through their inputs. Result: `results/china-re-gallium-2026-12-09.txt`
+  (carmakers 70-83 %, Skyworks 90 %, Vestas 44 %, Apple 36 %). Dependences and weights are estimates; no stocks.

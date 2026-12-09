@@ -1,0 +1,75 @@
+Scenario: China stoppt den Export von Seltenen Erden, Magneten und Gallium
+
+Chain nodes (direct loss -> after propagation):
+  Seltene Erden, getrennt und raffiniert: 91% -> 91%   [IEA Global Critical Minerals Outlook 2025: China 91 % of separation and refining 2024]
+  Permanentmagnete (NdFeB, gesintert): 94% -> 97%   [IEA Global Critical Minerals Outlook 2025: China 94 % of sintered permanent magnets 2024]
+  Gallium (Primärproduktion): 100% -> 100%   [USGS MCS 2026, Gallium Primary production 2025]
+  Verbindungshalbleiter (GaAs, GaN: HF-Verstärker, Laser, Leistung): 0% -> 100%   [no direct loss (material export stop)]
+  Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 0% -> 87%   [no direct loss (material export stop)]
+  Windturbinen (Permanentmagnet-Generatoren): 0% -> 48%   [no direct loss (material export stop)]
+  Industriemotoren, Servoantriebe, Robotik: 0% -> 29%   [no direct loss (material export stop)]
+  Smartphones, Computer, Audio: 0% -> 48%   [no direct loss (material export stop)]
+  Rüstung (Lenkflugkörper, Radar, Kampfflugzeuge): 0% -> 30%   [no direct loss (material export stop)]
+
+Top 30 companies by revenue at risk:
+  1. Skyworks Solutions Inc.  90%
+       - Verbindungshalbleiter (GaAs, GaN: HF-Verstärker, Laser, Leistung): 100% supply lost x weight 0.9 (estimated)
+  2. Stellantis N.V.  83%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.95 (estimated)
+  3. Ford Motor Company  78%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.9 (estimated)
+  4. General Motors Company  78%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.9 (estimated)
+  5. Renault SA  78%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.9 (estimated)
+  6. Suzuki Motor Corp.  78%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.9 (estimated)
+  7. Toyota Motor Corp.  78%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.9 (estimated)
+  8. Bayerische Motoren Werke AG  74%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.85 (estimated)
+  9. Mercedes-Benz Group AG  74%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.85 (estimated)
+ 10. Volkswagen AG Pref  74%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.85 (estimated)
+ 11. Honda Motor Co. Ltd.  70%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.8 (estimated)
+ 12. Tesla Inc.  70%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.8 (estimated)
+ 13. DENSO CORPORATION  52%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.6 (estimated)
+ 14. Magna International Inc.  52%
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.6 (estimated)
+ 15. Vestas Wind Systems A/S  44%
+       - Windturbinen (Permanentmagnet-Generatoren): 48% supply lost x weight 0.9 (estimated)
+ 16. Apple Inc.  36%
+       - Smartphones, Computer, Audio: 48% supply lost x weight 0.75 (estimated)
+ 17. Coherent Corp.  30%
+       - Verbindungshalbleiter (GaAs, GaN: HF-Verstärker, Laser, Leistung): 100% supply lost x weight 0.3 (estimated)
+ 18. Lockheed Martin Corporation  24%
+       - Rüstung (Lenkflugkörper, Radar, Kampfflugzeuge): 30% supply lost x weight 0.8 (estimated)
+ 19. Northrop Grumman Corp.  18%
+       - Rüstung (Lenkflugkörper, Radar, Kampfflugzeuge): 30% supply lost x weight 0.6 (estimated)
+ 20. Fanuc Corporation  17%
+       - Industriemotoren, Servoantriebe, Robotik: 29% supply lost x weight 0.6 (estimated)
+ 21. Nidec Corporation  17%
+       - Industriemotoren, Servoantriebe, Robotik: 29% supply lost x weight 0.4 (estimated)
+       - Autos (Elektro und Verbrenner: Antrieb, Lenkung, Kleinmotoren): 87% supply lost x weight 0.2 (estimated)
+ 22. L3Harris Technologies Inc  15%
+       - Rüstung (Lenkflugkörper, Radar, Kampfflugzeuge): 30% supply lost x weight 0.5 (estimated)
+ 23. Rheinmetall AG  15%
+       - Rüstung (Lenkflugkörper, Radar, Kampfflugzeuge): 30% supply lost x weight 0.5 (estimated)
+ 24. GE Vernova Inc.  12%
+       - Windturbinen (Permanentmagnet-Generatoren): 48% supply lost x weight 0.25 (estimated)
+ 25. Siemens Energy AG  12%
+       - Windturbinen (Permanentmagnet-Generatoren): 48% supply lost x weight 0.25 (estimated)
+ 26. General Dynamics Corporation  12%
+       - Rüstung (Lenkflugkörper, Radar, Kampfflugzeuge): 30% supply lost x weight 0.4 (estimated)
+ 27. RTX Corporation  12%
+       - Rüstung (Lenkflugkörper, Radar, Kampfflugzeuge): 30% supply lost x weight 0.4 (estimated)
+ 28. Broadcom Inc.  10%
+       - Verbindungshalbleiter (GaAs, GaN: HF-Verstärker, Laser, Leistung): 100% supply lost x weight 0.1 (estimated)
+ 29. ABB Ltd.  9%
+       - Industriemotoren, Servoantriebe, Robotik: 29% supply lost x weight 0.3 (estimated)
+ 30. Siemens AG  9%
+       - Industriemotoren, Servoantriebe, Robotik: 29% supply lost x weight 0.3 (estimated)
