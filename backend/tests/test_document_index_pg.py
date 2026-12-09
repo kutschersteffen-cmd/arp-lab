@@ -76,6 +76,14 @@ def test_the_unreadable_and_the_no_vector_cases(settings):
     assert rows(settings.postgres_dsn, ChunkEmbeddingModel) == 0
 
 
+def test_a_nul_byte_in_a_freshly_parsed_text_is_stored_as_a_space(settings):
+    counts = index_documents([source("d1", TEXT_B.replace("Two", "Two\x00"))], settings, embed=False)
+    assert counts.documents == 1
+    with transaction(settings.postgres_dsn) as s:
+        texts = s.scalars(select(DocumentChunkModel.text).where(DocumentChunkModel.doc_id == "d1")).all()
+    assert any("Two " in t for t in texts) and not any("\x00" in t for t in texts)
+
+
 def test_a_failing_embedder_leaves_nothing_half_indexed(settings, monkeypatch):
     def boom(texts):
         raise RuntimeError("model down")

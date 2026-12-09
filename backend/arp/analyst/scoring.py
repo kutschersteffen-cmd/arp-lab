@@ -173,12 +173,13 @@ def score(case: dict, package: dict, base_universe: set[str] | None = None) -> d
     """`recall` is over the whole core list. A case with an `index` map ({company: {index: world|em|other, index_name}}) also
     gets `recall_world` and `recall_world_em`; with a `base_universe`, `recall_in_universe`, `reachable` and `core`."""
     members = package.get("universe", [])
-    resolved = {m["company_id"]: resolve(case, norm(m["name"])) for m in members}
-    found = set(resolved.values())
+    names = [resolve(case, norm(m["name"])) for m in members]  # by position: off-ledger members all have company_id None
+    resolved = {m["company_id"]: name for m, name in zip(members, names, strict=True) if m["company_id"]}
+    found = set(names)
     roles: dict[str, list[str]] = {}  # a company proposed more than once is graded once, right only if all its roles are
-    for m in members:
-        if resolved[m["company_id"]]:
-            roles.setdefault(resolved[m["company_id"]], []).append(m["role"])
+    for m, name in zip(members, names, strict=True):
+        if name:
+            roles.setdefault(name, []).append(m["role"])
     graded = [all(_role_ok(case, company, r) for r in rs) for company, rs in roles.items() if _role_ok(case, company, rs[0]) is not None]
     trace = package.get("trace", {})
     row: dict[str, float | None] = {
@@ -257,6 +258,7 @@ def format_row(label: str, metrics: dict[str, float | None]) -> str:
             cells.append(f"{key} n/a")
         else:
             cells.append(f"{key} {int(value) if key == 'excluded_hits' else format(value, '.2f')}")
+<<<<<<< HEAD
     return f"{label:<16}" + "  ".join(cells)
 
 
@@ -265,3 +267,6 @@ def format_cold(metrics: dict[str, float | None]) -> str:
     if "kalt_seconds" not in metrics:
         return ""
     return f"  kalt = Themenlauf + Analystenlauf: seconds {metrics['kalt_seconds']:.2f}  cost_usd {metrics['kalt_cost_usd']:.2f}"
+=======
+    return f"{label:<15} " + "  ".join(cells)
+>>>>>>> origin/main
