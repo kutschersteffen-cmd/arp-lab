@@ -423,7 +423,8 @@ def test_a_judgement_that_excludes_all_25_theme_run_members_drops_at_most_half_t
     pkg = _big_theme_run()
     _judge(pkg, *[(n, "exclude", "designs chips") for n in range(1, 26)])
     assert len(pkg.universe) == 13  # 25 // 2 = 12 dropped
-    assert all(m.role.value == "minor" for m in pkg.universe) and {"Core00", "Core05", "Core10", "Core15", "Core20"} <= {m.name for m in pkg.universe}  # the pure plays stay
+    assert {"Core00", "Core05", "Core10", "Core15", "Core20"} <= {m.name for m in pkg.universe}  # the pure plays stay
+    assert {m.name: m.role.value for m in pkg.universe}["Core05"] == "pure_play"  # over the cap a member keeps the role the debate gave it
     assert pkg.open_points.count("Rollenprüfung wollte 25 von 25 ausschließen: nicht übernommen") == 1
     assert sum(p.startswith("Ausgeschlossen: ") for p in pkg.open_points) == 12
 
@@ -452,3 +453,23 @@ def test_fill_gaps_ends_the_run_when_nobody_is_left(monkeypatch):
     assert (result.status, result.partial_reason, result.universe) == ("partial", "empty_universe", [])
     assert next(t.status for t in result.trace.steps if t.name == "fill_gaps") == "empty_universe"
     assert result.open_points[:2] == ["Ausgeschlossen: Nel (not a pure play)", "Leeres Universum: kein Unternehmen nach Themenlauf, Vorschlägen und Rollenprüfung"]
+
+
+def test_over_the_cap_the_members_kept_keep_their_theme_run_role():
+    pkg = _big_theme_run(n=4)
+    roles = {m.name: m.role for m in pkg.universe}
+    _judge(pkg, *[(n, "exclude", "x") for n in range(1, 5)])
+    assert len(pkg.universe) == 2 and {m.name: m.role for m in pkg.universe}.items() <= roles.items()
+
+
+def test_ties_between_equal_roles_go_to_the_member_with_the_least_evidence():
+    pkg = package()
+    pkg.brief.exclude = ["chip designers"]
+    pkg.universe = analyst_steps.members_from_matches([match(f"c{i}", f"Core{i}", est=ExposureEstimate.MINOR) for i in range(4)], [])
+    extra = pkg.universe[0].evidence[0]
+    pkg.universe[0].evidence = [extra, extra.model_copy(update={"page": 9})]  # two quotes
+    pkg.universe[1].evidence = []                                              # none
+    pkg.universe[2].evidence = [extra]                                         # one
+    pkg.universe[3].evidence = []                                              # none
+    _judge(pkg, *[(n, "exclude", "x") for n in range(1, 5)])
+    assert [m.name for m in pkg.universe] == ["Core0", "Core2"]  # the two without a quote went, the one with two and the one with one stayed
