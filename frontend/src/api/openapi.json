@@ -828,6 +828,17 @@
    },
    "AgentTurn": {
     "properties": {
+     "brief_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brief Id"
+     },
      "capability": {
       "anyOf": [
        {
@@ -922,7 +933,8 @@
        "code",
        "documents",
        "plan",
-       "edit"
+       "edit",
+       "analyst"
       ],
       "title": "Route",
       "type": "string"
@@ -947,7 +959,8 @@
        "done",
        "running",
        "draft",
-       "failed"
+       "failed",
+       "declined"
       ],
       "title": "Status",
       "type": "string"
@@ -985,6 +998,28 @@
       "minLength": 1,
       "title": "Question",
       "type": "string"
+     },
+     "routes": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "read",
+          "code",
+          "documents",
+          "plan",
+          "edit",
+          "analyst"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Routes"
      },
      "skill": {
       "anyOf": [
@@ -1662,6 +1697,67 @@
      "citation"
     ],
     "title": "AmountOut",
+    "type": "object"
+   },
+   "AnalystBrief": {
+    "properties": {
+     "base_universe": {
+      "default": "global",
+      "title": "Base Universe",
+      "type": "string"
+     },
+     "brief_id": {
+      "title": "Brief Id",
+      "type": "string"
+     },
+     "confirmed": {
+      "default": false,
+      "title": "Confirmed",
+      "type": "boolean"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "exclude": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Exclude",
+      "type": "array"
+     },
+     "include": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Include",
+      "type": "array"
+     },
+     "language": {
+      "title": "Language",
+      "type": "string"
+     },
+     "question": {
+      "title": "Question",
+      "type": "string"
+     },
+     "rating_questions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Rating Questions",
+      "type": "array"
+     },
+     "theme": {
+      "$ref": "#/components/schemas/BriefTheme"
+     }
+    },
+    "required": [
+     "question",
+     "language",
+     "theme"
+    ],
+    "title": "AnalystBrief",
     "type": "object"
    },
    "AnalyticSpec": {
@@ -4521,6 +4617,20 @@
     "title": "BriefFinancialsEvidence",
     "type": "object"
    },
+   "BriefIn": {
+    "properties": {
+     "question": {
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+     }
+    },
+    "required": [
+     "question"
+    ],
+    "title": "BriefIn",
+    "type": "object"
+   },
    "BriefQuoteEvidence": {
     "description": "A `quote` or `counter` item of a context brief's evidence pool.",
     "properties": {
@@ -4642,6 +4752,61 @@
      "text"
     ],
     "title": "BriefStatement",
+    "type": "object"
+   },
+   "BriefTheme": {
+    "description": "The catalog theme a question resolved to. `missing` means no catalog candidate matched.",
+    "properties": {
+     "catalog_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Catalog Id"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "status": {
+      "$ref": "#/components/schemas/ThemeStatus",
+      "default": "missing"
+     },
+     "taxonomy_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Taxonomy Id"
+     },
+     "taxonomy_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Taxonomy Version"
+     }
+    },
+    "title": "BriefTheme",
     "type": "object"
    },
    "BulkAcceptRequest": {
@@ -8230,6 +8395,55 @@
     ],
     "title": "Confidence",
     "type": "string"
+   },
+   "ConfirmIn": {
+    "description": "Only the fields sent change; `confirmed` becomes true either way.",
+    "properties": {
+     "exclude": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exclude"
+     },
+     "include": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Include"
+     },
+     "rating_questions": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rating Questions"
+     }
+    },
+    "title": "ConfirmIn",
+    "type": "object"
    },
    "Confirmed": {
     "properties": {
@@ -19378,7 +19592,8 @@
        "brief",
        "ask",
        "exploration",
-       "plan"
+       "plan",
+       "analyst_run"
       ],
       "title": "Source Kind",
       "type": "string"
@@ -19421,7 +19636,8 @@
       "enum": [
        "ask",
        "exploration",
-       "plan"
+       "plan",
+       "analyst_run"
       ],
       "title": "Kind",
       "type": "string"
@@ -29347,6 +29563,31 @@
     "title": "StartRequest",
     "type": "object"
    },
+   "StartRun": {
+    "properties": {
+     "brief_id": {
+      "title": "Brief Id",
+      "type": "string"
+     },
+     "cost_budget_usd": {
+      "default": 5.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Cost Budget Usd",
+      "type": "number"
+     },
+     "time_budget_s": {
+      "default": 600.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Time Budget S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "brief_id"
+    ],
+    "title": "StartRun",
+    "type": "object"
+   },
    "StepSettings": {
     "description": "Per-run overrides; a field left out keeps the app's setting.",
     "properties": {
@@ -31101,6 +31342,15 @@
     ],
     "title": "ThemeRun",
     "type": "object"
+   },
+   "ThemeStatus": {
+    "enum": [
+     "ratified",
+     "draft",
+     "missing"
+    ],
+    "title": "ThemeStatus",
+    "type": "string"
    },
    "Threshold": {
     "properties": {
@@ -35600,6 +35850,19 @@
       "title": "Field Request Budget",
       "type": "integer"
      },
+     "prefilter_top": {
+      "anyOf": [
+       {
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Run only the N companies whose indexed annual reports match the theme's seed keywords (with German terms) most densely, found by Postgres full-text search without a model call; the rest are left out of the run (`prefilter.json` in the run folder). The deep check then prefers the densest pairs. A company without an indexed report is left out. Empty: every company runs.",
+      "title": "Prefilter Top"
+     },
      "revenue_catalogue_path": {
       "anyOf": [
        {
@@ -36682,6 +36945,305 @@
     "summary": "List Agents",
     "tags": [
      "agents"
+    ]
+   }
+  },
+  "/api/analyst/briefs": {
+   "get": {
+    "description": "Every brief, newest first.",
+    "operationId": "list_briefs_api_analyst_briefs_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AnalystBrief"
+         },
+         "title": "Response List Briefs Api Analyst Briefs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Briefs",
+    "tags": [
+     "analyst"
+    ]
+   },
+   "post": {
+    "operationId": "create_brief_api_analyst_briefs_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BriefIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalystBrief"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Brief",
+    "tags": [
+     "analyst"
+    ]
+   }
+  },
+  "/api/analyst/briefs/{brief_id}": {
+   "get": {
+    "operationId": "get_brief_api_analyst_briefs__brief_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "brief_id",
+      "required": true,
+      "schema": {
+       "title": "Brief Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalystBrief"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Brief",
+    "tags": [
+     "analyst"
+    ]
+   }
+  },
+  "/api/analyst/briefs/{brief_id}/confirm": {
+   "post": {
+    "operationId": "confirm_brief_api_analyst_briefs__brief_id__confirm_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "brief_id",
+      "required": true,
+      "schema": {
+       "title": "Brief Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalystBrief"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Confirm Brief",
+    "tags": [
+     "analyst"
+    ]
+   }
+  },
+  "/api/analyst/runs": {
+   "get": {
+    "description": "The runs, newest first; `brief_id` keeps those of one brief.",
+    "operationId": "list_runs_api_analyst_runs_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Brief Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Runs Api Analyst Runs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Runs",
+    "tags": [
+     "analyst"
+    ]
+   },
+   "post": {
+    "operationId": "start_run_api_analyst_runs_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StartRun"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Start Run Api Analyst Runs Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Run",
+    "tags": [
+     "analyst"
+    ]
+   }
+  },
+  "/api/analyst/runs/{run_id}": {
+   "get": {
+    "operationId": "get_run_api_analyst_runs__run_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Run Api Analyst Runs  Run Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Run",
+    "tags": [
+     "analyst"
     ]
    }
   },

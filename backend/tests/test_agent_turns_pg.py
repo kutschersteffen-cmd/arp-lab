@@ -13,7 +13,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from arp.agent.explorations import ExplorationStore
-from arp.agent.router import TurnRouting, TurnStore
+from arp.agent.router import TurnRouting, TurnStore, system_prompt
+from arp.agent.skills import skills
+from arp.analyst.brief import BriefStore
 from arp.api.auth import Principal, authorize, current_user
 from arp.api.deps import get_llm_client, settings_dep
 from arp.api.main import app as main_app
@@ -24,6 +26,7 @@ from arp.db.models import AppDocument
 from arp.orchestration.plan_store import PlanStore
 from arp.platform.agent import catalog as cat
 from arp.platform.semantic import query_engine as qe
+from tests.analyst_fixtures import QUESTION, seed_catalog
 from tests.plan_fixtures import planned, ref, step, universe
 from tests.test_agent_explorations_pg import sandbox_service, standins  # noqa: F401  (fixtures)
 
@@ -191,8 +194,8 @@ def test_the_edit_route_is_offered_only_with_a_document(client, llm):
     ask(client)
     ask(client, context={"workspace": "home", "document": {"kind": "deck", "id": "d"}})
     first, second = (system.splitlines() for system, _ in llm.calls)
-    assert "Routes: read, code, documents, plan" in first and "Routes: read, code, documents, plan, edit" not in first
-    assert "Routes: read, code, documents, plan, edit" in second
+    assert "Routes: read, code, documents, plan, analyst" in first and "Routes: read, code, documents, plan, analyst, edit" not in first
+    assert "Routes: read, code, documents, plan, analyst, edit" in second
 
 
 def test_the_prompt_lists_read_capabilities_and_the_context(client, llm):
@@ -404,3 +407,62 @@ def test_company_ids_the_model_wrote_are_not_translated(client, llm, pg):  # AC-
     llm.routings = [routing(capability="query_facts", args={**FACTS, "company_ids": ["RWE"]})]
     turn = ask(client, context={"workspace": "argus", "company_id": "RWE"}).json()
     assert turn["status"] == "failed" and "Pass a canonical company UUID or typed ID" in turn["error"]
+
+
+# --- The analyst route (spec analyst-agent-lab D7, rows AC-23 and AC-24) -------------------------------------------------
+
+ANALYST_LINE = "analyst: build, screen or rate a universe of companies for a theme"
+
+
+def test_an_analyst_turn_stores_an_unconfirmed_brief_and_returns_its_id(client, llm, pg):  # AC-23
+    seed_catalog("Grid-scale battery storage")
+    llm.routings = [routing("analyst", standalone=QUESTION)]
+    turn = ask(client, "q").json()
+    assert (turn["route"], turn["status"], turn["error"], turn["capability"]) == ("analyst", "done", None, None)
+    brief = BriefStore(pg).get(turn["brief_id"])
+    assert brief is not None and brief.confirmed is False and brief.question == QUESTION  # the router's standalone question
+    assert brief.theme.name == "Grid-scale battery storage"
+    assert client.get(f"/api/agent/turns/{turn['turn_id']}").json()["brief_id"] == turn["brief_id"]
+
+
+def test_other_routes_carry_no_brief_id(client, llm):  # AC-24, the backend half: the other routes behave as before
+    llm.routings = [routing("code")]
+    assert ask(client).json()["brief_id"] is None
+
+
+def test_the_analyst_route_is_offered_without_a_skill_or_when_the_skill_lists_it(client, llm):
+    assert ANALYST_LINE in system_prompt(False)
+    assert ANALYST_LINE in system_prompt(True) and "Routes: read, code, documents, plan, analyst" in system_prompt(False).splitlines()
+    assert "a universe" not in system_prompt(False).split("plan: ")[1].splitlines()[0]  # the plan line no longer draws it away
+    assert ANALYST_LINE not in system_prompt(False, skill=next(s for s in skills() if s.id == "engagement-dossier"))  # lists read and documents only
+
+
+def test_a_skill_that_does_not_list_analyst_refuses_the_route(client, llm):
+    llm.routings = [routing("analyst")]
+    turn = ask(client, skill="engagement-dossier").json()
+    assert (turn["status"], turn["error"], turn["brief_id"]) == ("failed", "route analyst is not allowed by skill engagement-dossier", None)
+
+
+# --- `routes`: the composer takes only some routes (spec analyst-agent-lab AC-17) --------------------------------------
+
+
+def test_a_route_outside_routes_is_declined_and_runs_nothing(client, llm, pg):
+    llm.routings = [routing("code"), routing("read", capability="query_facts", args=FACTS)]
+    for _ in range(2):
+        turn = ask(client, "how many?", routes=["analyst", "plan"]).json()
+        assert (turn["status"], turn["error"], turn["result"], turn["exploration_id"]) == ("declined", None, None, None)
+    assert client.get("/api/agent/explorations").json() == []
+
+
+def test_a_route_inside_routes_runs(client, llm, pg):
+    seed_catalog("Grid-scale battery storage")
+    llm.routings = [routing("analyst", standalone=QUESTION)]
+    turn = ask(client, "q", routes=["analyst", "plan"]).json()
+    assert (turn["status"], BriefStore(pg).get(turn["brief_id"]) is not None) == ("done", True)
+
+
+def test_without_routes_every_route_runs(client, llm, standins, sandbox_service):  # noqa: F811
+    (standins / "explore.json").write_text(json.dumps({"s": [{"code": 'RESULT = {"n": 1}'}]}))
+    sandbox_service["reply"] = lambda body: {"status": "done", "result": {"n": 1}, "error": None}
+    llm.routings = [routing("code")]
+    assert ask(client, "how many?").json()["status"] == "done"

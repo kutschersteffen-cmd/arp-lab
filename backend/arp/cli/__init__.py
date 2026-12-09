@@ -4,6 +4,7 @@ import typer
 from typer.core import TyperGroup
 
 from arp.cli.agent import agent_app
+from arp.cli.analyst import analyst_app
 from arp.cli.authority_library import authority_library_app
 from arp.cli.backbone import backbone_app
 from arp.cli.bom import bom_app
@@ -152,5 +153,6 @@ app.add_typer(climate_app, name="climate")
 app.add_typer(retention_app, name="retention")
 app.add_typer(showcase_app, name="showcase")
 app.add_typer(agent_app, name="agent")
+app.add_typer(analyst_app, name="analyst")
 app.add_typer(worker_app, name="worker")
 app.add_typer(risk_view_app, name="risk-view")

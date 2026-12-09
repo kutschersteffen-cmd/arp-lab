@@ -22,6 +22,8 @@ from arp.api.routers import (
     agent,
     agent_board,
     agents,
+    analyst,
+    analyst_runs,
     argus,
     argus_profiles,
     argus_review,
@@ -162,6 +164,7 @@ app.include_router(company_ledger.router, dependencies=[Depends(authorize)])
 app.include_router(extraction.router, dependencies=[Depends(authorize)])
 app.include_router(documents.router, dependencies=[Depends(authorize)])
 app.include_router(discovery.router, dependencies=[Depends(authorize)])
+app.include_router(analyst_runs.router, dependencies=[Depends(authorize)])
 app.include_router(plans.router, dependencies=[Depends(authorize)])
 app.include_router(plans.templates_router, dependencies=[Depends(authorize)])
 app.include_router(agent_board.router, dependencies=[Depends(authorize)])
@@ -184,6 +187,7 @@ app.include_router(argus_profiles.router, dependencies=[Depends(authorize)])
 app.include_router(taxonomies.router, dependencies=[Depends(authorize)])
 app.include_router(authority_taxonomy.router, dependencies=[Depends(authorize)])
 app.include_router(backbone.router, dependencies=[Depends(authorize)])
+app.include_router(analyst.router, dependencies=[Depends(authorize)])
 app.include_router(theme_catalog.router, dependencies=[Depends(authorize)])
 app.include_router(theme_graph.router, dependencies=[Depends(authorize)])
 app.include_router(bom.router, dependencies=[Depends(authorize)])

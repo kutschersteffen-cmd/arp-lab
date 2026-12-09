@@ -5,16 +5,18 @@ import { AskCard } from "../components/AskCards";
 import { ExplorationCard } from "../components/ExplorationCard";
 import { MiniAppFrame } from "../components/MiniAppFrame";
 import { Orb } from "../components/Orb";
+import { AnalystStage, AnalystStream, useAnalyst, useAnalystThreads } from "../components/AnalystThread";
 import { EMPTY_DRAFT, PresentControls, PresentStage, PresentStream, usePresent, usePresentations, type PresentDraft } from "../components/PresentThread";
 import { RefinePicker, RefineStage, RefineStream, useRefine, useRefineThreads } from "../components/RefineThread";
 import { StepTabs } from "../components/StepTabs";
+import { TurnCard } from "../components/TurnCard";
 import {
   answerActions, budgetLine, chipLabel, COMPOSER_COPY, PRESENT_TURN_COPY, composerModes, composerRequest, draftPlanFromAsk, exploreFromAsk, focusAfterFromAsk, INBOX_KIND, lineDiff,
-  askingIn, nearEnd, needsYouLine, REFINE_COPY, REFINE_PLACEHOLDER, refineControls, refineDoc, sameThread, scriptLines, streamResized, wasNearEnd, sendsComposer, stepState, threadRows, threadTitle, untilCancelled, usd, type Asking, type Mode, type Selection, type ThreadRow,
+  askingIn, nearEnd, COMPOSER_ROUTES, turnKeepsCard, needsYouLine, REFINE_COPY, REFINE_PLACEHOLDER, refineControls, refineDoc, sameThread, scriptLines, streamResized, wasNearEnd, sendsComposer, stepState, threadRows, threadTitle, untilCancelled, usd, type Asking, type Mode, type Selection, type ThreadRow,
 } from "../lib/agent";
 import { ACTIVE, canReplan, resultHref, reviewHref, stepRows, type Plan } from "../lib/plans";
 import { when } from "../lib/runs";
-import type { AgentAsk, AskThread, Exploration, InboxRow, PresentationIn } from "../types";
+import type { AgentAsk, AgentTurn, AskThread, Exploration, InboxRow, PresentationIn } from "../types";
 
 const POLL_MS = 3000;
 const NARROW = "(max-width: 899.98px)";
@@ -75,6 +77,7 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
   const [waiting, setWaiting] = useState<number | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [asks, setAsks] = useState<AgentAsk[]>([]);
+  const [turns, setTurns] = useState<AgentTurn[]>([]); // composer questions the turn router sent elsewhere; shown while no thread is open
   const [asking, setAsking] = useState<Asking>(null); // the ask in flight and the thread it was sent in
   const [mode, setMode] = useState<Mode>(() => composerModes(canAsk).initial);
   const [text, setText] = useState("");
@@ -125,6 +128,10 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
   const present = usePresent(presentSel, () => loadInbox());
   const presentations = usePresentations();
   const [draft, setDraft] = useState<PresentDraft>(EMPTY_DRAFT);
+  // An analyst thread (spec analyst-agent-lab, D7): its brief and steps in the stream, its package in the stage; no composer.
+  const analystSel = selected?.kind === "analyst" ? selected.id : null;
+  const analyst = useAnalyst(analystSel);
+  const analystThreads = useAnalystThreads();
   const fixed = refine.doc !== null || presentSel !== null; // the composer talks to one document: no mode buttons
   const copy = refine.doc ? REFINE_COPY : presentSel ? PRESENT_TURN_COPY : COMPOSER_COPY[mode];
   // A Present thread that is gathering, building or failed has nothing to chat about: closed, but not sending.
@@ -192,14 +199,14 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
   useLayoutEffect(() => {
     setTab("board");
     if (briefFirst.current !== null && briefFirst.current !== planId) briefFirst.current = null;
-    const picker = refineSel === "";
+    const picker = refineSel === "" || analystSel !== null; // a list or a form, read from its top
     const top = picker || briefFirst.current !== null;
     atEnd.current = !top;
     follow.current = !top;
     setJump(false);
     const el = scroller.current;
     if (el && briefFirst.current === null) el.scrollTop = picker ? 0 : el.scrollHeight;
-  }, [planId, askId, explorationId, refineSel, presentSel]);
+  }, [planId, askId, explorationId, refineSel, presentSel, analystSel]);
   const briefFocus = useRef<string | null>(null); // the drafted plan whose brief has yet to take focus, once
   useEffect(() => {
     if (!shownPlan || shownPlan.id !== briefFocus.current) return;
@@ -318,6 +325,16 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
     setBusy(true);
     setError(null);
     try {
+      // A new composer question goes to the turn router first (spec analyst-agent-lab AC-17): only an analyst or plan turn is run and
+      // shown as its card; any other route is declined unrun, and a failed turn or router falls through to the ask below.
+      const turn = fromComposer && !sentFrom ? await api.postAgentTurn({ question, context: { workspace: "home" }, routes: [...COMPOSER_ROUTES] }).catch(() => null) : null;
+      if (turn && turnKeepsCard(turn)) {
+        if (sameThread(current.current, sentFrom)) {
+          setText("");
+          setTurns((xs) => [...xs, turn]);
+        }
+        return;
+      }
       const a = await api.agentPost<AgentAsk>(req.path, req.body);
       if (sameThread(current.current, sentFrom)) {
         if (fromComposer) setText("");
@@ -417,7 +434,7 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
     loadList();
   }
 
-  const rows = threadRows(plans, askThreads, explorations, refineThreads.threads, presentations.rows);
+  const rows = threadRows(plans, askThreads, explorations, refineThreads.threads, presentations.rows, analystThreads);
   const isSelected = (r: ThreadRow) => r.kind === selected?.kind && r.id === selected.id;
   // `id` keeps the column's and the drawer's ids apart; `close` is set inside a drawer.
   const threads = (id: string, close?: () => void) => (
@@ -468,6 +485,8 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
   const closeButton = (close?: () => void) => close && <button type="button" className="link-button" onClick={close}>Close</button>;
   const stage = (id: string, close?: () => void) => refineSel !== null ? (
     <RefineStage refine={refine} canEdit={refineCtl.undo} idPrefix={id} head={closeButton(close)} />
+  ) : analystSel !== null ? (
+    <AnalystStage a={analyst} head={closeButton(close)} />
   ) : presentSel !== null ? (
     <PresentStage p={present} canEdit={canAsk} idPrefix={id} head={closeButton(close)} onFix={(t) => {
       setText(t);
@@ -537,7 +556,7 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
 
-      <div className={refineSel !== null || presentSel !== null ? "agent-shell agent-shell-refine" : "agent-shell"}>
+      <div className={refineSel !== null || presentSel !== null || analystSel !== null ? "agent-shell agent-shell-refine" : "agent-shell"}>
         <aside className="agent-side agent-threads" aria-labelledby="agent-threads-h">{threads("agent-threads")}</aside>
 
         <section className="agent-stream" aria-label="Stream">
@@ -545,6 +564,8 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
           <div ref={content}>
           {refineSel !== null ? (
             refine.doc ? <RefineStream refine={refine} emptyLine={refineCtl.emptyLine} /> : <RefinePicker />
+          ) : analystSel !== null ? (
+            <AnalystStream a={analyst} canRun={canAsk} />
           ) : presentSel !== null ? (
             <PresentStream p={present} canEdit={canAsk} />
           ) : shownExploration ? (
@@ -563,8 +584,8 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
           ) : shownPlan ? (
             <Stream key={shownPlan.id} plan={shownPlan} busy={busy} act={act}
               onDeck={canAsk ? () => turnIntoDeck("plan", shownPlan.id, shownPlan.brief) : undefined} />
-          ) : askId || (selected === null && askingIn(asking, null)) ? (
-            <AskStream asks={asks.filter((a) => a.thread_id === askId)} asking={askingIn(asking, askId)} canAsk={canAsk} onDrafted={drafted} onExplored={explored}
+          ) : askId || (selected === null && askingIn(asking, null)) || (selected === null && turns.length > 0) ? (
+            <AskStream asks={askId ? asks.filter((a) => a.thread_id === askId) : []} turns={askId ? [] : turns} asking={askingIn(asking, askId)} canAsk={canAsk} onDrafted={drafted} onExplored={explored}
               onDeck={(a) => turnIntoDeck("ask", a.thread_id, a.question)} busy={busy} />
           ) : (
             <>
@@ -587,7 +608,7 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
               <button type="button" className="secondary" onClick={jumpToLatest}>Jump to latest</button>
             </div>
           )}
-          {(refineSel === null || (refine.doc && refineCtl.composer)) && (presentSel === null || canAsk) && (
+          {(refineSel === null || (refine.doc && refineCtl.composer)) && (presentSel === null || canAsk) && analystSel === null && (
           <form className="agent-composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
             {!fixed && (
             <div className="agent-modes" role="group" aria-label="Mode">
@@ -617,7 +638,7 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
         </section>
 
         {/* Below 900 px the stage lives in its drawer only, so the Board polls and draws once. */}
-        <aside className={refineSel !== null || presentSel !== null ? "agent-side agent-stage refine-stage" : "agent-side agent-stage"} aria-label="Stage">{!narrow && stage("agent-stage")}</aside>
+        <aside className={refineSel !== null || presentSel !== null || analystSel !== null ? "agent-side agent-stage refine-stage" : "agent-side agent-stage"} aria-label="Stage">{!narrow && stage("agent-stage")}</aside>
       </div>
       {drawer && (
         <DrawerDialog key={drawer} side={drawer === "threads" ? "left" : "right"} label={drawer === "threads" ? "Threads" : "Stage"} onClose={() => setDrawer(null)}>
@@ -737,11 +758,17 @@ type FromAsk = {
 
 /** An ask thread, oldest ask first: each question, then its answer card or error, the buttons for an answer, and a
  * link card per plan or exploration started from it. `asking` is the question in flight, shown with `Working…`. */
-function AskStream({ asks, asking, canAsk, onDrafted, onExplored, onDeck, busy }: FromAsk & {
-  asks: AgentAsk[]; asking: string | null; canAsk: boolean;
+function AskStream({ asks, turns, asking, canAsk, onDrafted, onExplored, onDeck, busy }: FromAsk & {
+  asks: AgentAsk[]; turns: AgentTurn[]; asking: string | null; canAsk: boolean;
 }) {
   return (
     <ol className="agent-calls" aria-label="Asks">
+      {turns.map((t) => (
+        <li key={t.turn_id} className="ask-turn">
+          <p className="ask-question">{t.question}</p>
+          <TurnCard turn={t} />
+        </li>
+      ))}
       {asks.map((a) => <AskTurn key={a.id} ask={a} canAsk={canAsk} onDrafted={onDrafted} onExplored={onExplored} onDeck={onDeck} busy={busy} />)}
       {asking !== null && (
         <li className="ask-turn">

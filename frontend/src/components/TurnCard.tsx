@@ -57,6 +57,9 @@ function TurnBody({ turn: t }: { turn: AgentTurn }) {
   if (t.route === "code") return <><p>Explored with code.</p>{exploration}</>;
   if (t.route === "plan") return <><p>A plan was drafted for your approval.</p><a href={`#/agent/${t.plan_id}`}>Review plan</a></>;
   if (t.route === "documents") return <><p>Reading the documents in the Research Desk.</p><a href={`#/argus/desk/${t.desk_chat_id}`}>Open in Research Desk</a></>;
+  // The analyst route comes with the agent layer (spec analyst-agent-lab, D7); the generated turn type does not list it yet.
+  const brief = t as { route: string; brief_id?: string | null };
+  if (brief.route === "analyst" && brief.brief_id) return <><p>An analyst brief was drafted for your confirmation.</p><a href={`#/agent/analyst/${encodeURIComponent(brief.brief_id)}`}>Brief prüfen</a></>;
   return null;
 }
 

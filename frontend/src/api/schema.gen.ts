@@ -380,6 +380,99 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/analyst/briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Briefs
+         * @description Every brief, newest first.
+         */
+        get: operations["list_briefs_api_analyst_briefs_get"];
+        put?: never;
+        /** Create Brief */
+        post: operations["create_brief_api_analyst_briefs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analyst/briefs/{brief_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Brief */
+        get: operations["get_brief_api_analyst_briefs__brief_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analyst/briefs/{brief_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Brief */
+        post: operations["confirm_brief_api_analyst_briefs__brief_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analyst/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Runs
+         * @description The runs, newest first; `brief_id` keeps those of one brief.
+         */
+        get: operations["list_runs_api_analyst_runs_get"];
+        put?: never;
+        /** Start Run */
+        post: operations["start_run_api_analyst_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analyst/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_run_api_analyst_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/argus/flows": {
         parameters: {
             query?: never;
@@ -9392,6 +9485,8 @@ export interface components {
         };
         /** AgentTurn */
         AgentTurn: {
+            /** Brief Id */
+            brief_id?: string | null;
             /** Capability */
             capability: string | null;
             /** Desk Chat Id */
@@ -9416,7 +9511,7 @@ export interface components {
              * Route
              * @enum {string}
              */
-            route: "read" | "code" | "documents" | "plan" | "edit";
+            route: "read" | "code" | "documents" | "plan" | "edit" | "analyst";
             /** Skill */
             skill?: string | null;
             /** Standalone Question */
@@ -9425,7 +9520,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "done" | "running" | "draft" | "failed";
+            status: "done" | "running" | "draft" | "failed" | "declined";
             /** Thread Id */
             thread_id: string;
             /** Turn Id */
@@ -9436,6 +9531,8 @@ export interface components {
             context: components["schemas"]["TurnContext"];
             /** Question */
             question: string;
+            /** Routes */
+            routes?: ("read" | "code" | "documents" | "plan" | "edit" | "analyst")[] | null;
             /** Skill */
             skill?: string | null;
             /** Thread Id */
@@ -9686,6 +9783,34 @@ export interface components {
             shown: string;
             /** Year */
             year: number;
+        };
+        /** AnalystBrief */
+        AnalystBrief: {
+            /**
+             * Base Universe
+             * @default global
+             */
+            base_universe: string;
+            /** Brief Id */
+            brief_id?: string;
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+            /** Created At */
+            created_at?: string;
+            /** Exclude */
+            exclude?: string[];
+            /** Include */
+            include?: string[];
+            /** Language */
+            language: string;
+            /** Question */
+            question: string;
+            /** Rating Questions */
+            rating_questions?: string[];
+            theme: components["schemas"]["BriefTheme"];
         };
         /**
          * AnalyticSpec
@@ -10929,6 +11054,11 @@ export interface components {
             /** Rnd Pct Change */
             rnd_pct_change?: number | null;
         };
+        /** BriefIn */
+        BriefIn: {
+            /** Question */
+            question: string;
+        };
         /**
          * BriefQuoteEvidence
          * @description A `quote` or `counter` item of a context brief's evidence pool.
@@ -10973,6 +11103,22 @@ export interface components {
             evidence_ids?: string[];
             /** Text */
             text: string;
+        };
+        /**
+         * BriefTheme
+         * @description The catalog theme a question resolved to. `missing` means no catalog candidate matched.
+         */
+        BriefTheme: {
+            /** Catalog Id */
+            catalog_id?: string | null;
+            /** Name */
+            name?: string | null;
+            /** @default missing */
+            status: components["schemas"]["ThemeStatus"];
+            /** Taxonomy Id */
+            taxonomy_id?: string | null;
+            /** Taxonomy Version */
+            taxonomy_version?: number | null;
         };
         /** BulkAcceptRequest */
         BulkAcceptRequest: {
@@ -12137,6 +12283,18 @@ export interface components {
          * @enum {string}
          */
         Confidence: "high" | "medium" | "low";
+        /**
+         * ConfirmIn
+         * @description Only the fields sent change; `confirmed` becomes true either way.
+         */
+        ConfirmIn: {
+            /** Exclude */
+            exclude?: string[] | null;
+            /** Include */
+            include?: string[] | null;
+            /** Rating Questions */
+            rating_questions?: string[] | null;
+        };
         /** Confirmed */
         Confirmed: {
             /** Confirmed */
@@ -16076,7 +16234,7 @@ export interface components {
              * Source Kind
              * @enum {string}
              */
-            source_kind: "brief" | "ask" | "exploration" | "plan";
+            source_kind: "brief" | "ask" | "exploration" | "plan" | "analyst_run";
             /** Status */
             status: string;
             /** Title */
@@ -16092,7 +16250,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "ask" | "exploration" | "plan";
+            kind: "ask" | "exploration" | "plan" | "analyst_run";
         };
         /** PresentationSources */
         PresentationSources: {
@@ -19716,6 +19874,21 @@ export interface components {
             /** Universe Path */
             universe_path?: string | null;
         };
+        /** StartRun */
+        StartRun: {
+            /** Brief Id */
+            brief_id: string;
+            /**
+             * Cost Budget Usd
+             * @default 5
+             */
+            cost_budget_usd: number;
+            /**
+             * Time Budget S
+             * @default 600
+             */
+            time_budget_s: number;
+        };
         /**
          * StepSettings
          * @description Per-run overrides; a field left out keeps the app's setting.
@@ -20326,6 +20499,11 @@ export interface components {
             /** Run Id */
             run_id: string;
         };
+        /**
+         * ThemeStatus
+         * @enum {string}
+         */
+        ThemeStatus: "ratified" | "draft" | "missing";
         /** Threshold */
         Threshold: {
             /** Citations */
@@ -21834,6 +22012,11 @@ export interface components {
              */
             field_request_budget: number;
             /**
+             * Prefilter Top
+             * @description Run only the N companies whose indexed annual reports match the theme's seed keywords (with German terms) most densely, found by Postgres full-text search without a model call; the rest are left out of the run (`prefilter.json` in the run folder). The deep check then prefers the densest pairs. A company without an indexed report is left out. Empty: every company runs.
+             */
+            prefilter_top?: number | null;
+            /**
              * Revenue Catalogue Path
              * @description Server-side path to a structured revenue/capex catalogue CSV (see POST /api/revenue-catalogue/suggest-mapping).
              */
@@ -22554,6 +22737,226 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentOut"][];
+                };
+            };
+        };
+    };
+    list_briefs_api_analyst_briefs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalystBrief"][];
+                };
+            };
+        };
+    };
+    create_brief_api_analyst_briefs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalystBrief"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_brief_api_analyst_briefs__brief_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalystBrief"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_brief_api_analyst_briefs__brief_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalystBrief"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runs_api_analyst_runs_get: {
+        parameters: {
+            query?: {
+                brief_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_run_api_analyst_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartRun"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_api_analyst_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

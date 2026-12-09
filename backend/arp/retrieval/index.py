@@ -10,14 +10,14 @@ from __future__ import annotations
 import hashlib
 import logging
 import threading
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 from uuid import UUID
 
 import numpy as np
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -26,6 +26,7 @@ from arp.db.companies import lookup
 from arp.db.models import Document, IdScheme
 from arp.db.postgres_models import ChunkEmbeddingModel, DocumentChunkModel, DocumentSectionModel, SectionHitModel
 from arp.db.session import require_dsn, transaction
+from arp.ingestion.outline import page_at, page_starts, text_page_breaks
 from arp.retrieval import embeddings
 from arp.retrieval.sections import CHUNKER_VERSION, Chunk, Section, chunks_of, embedded_string, sections_of
 from arp.schemas.common import DocType, SourceDocument
@@ -172,8 +173,13 @@ def _vectors(chunks: list[Chunk], sections: list[Section]) -> list[np.ndarray]:
 
 def index_registry(settings: Settings, store: DocumentContentStore, *, companies: list[UUID] | None, embed: bool) -> IndexCounts:
     """Indexes every registered document (of these companies, or all). One document is held in memory at a time."""
+    return index_rows(settings, store, _registry_rows(require_dsn(settings), companies), embed=embed)
+
+
+def index_rows(settings: Settings, store: DocumentContentStore, rows: Iterable[Document], *, embed: bool) -> IndexCounts:
+    """Indexes the given registry rows, one document in memory at a time."""
     counts = IndexCounts()
-    for row in _registry_rows(require_dsn(settings), companies):
+    for row in rows:
         doc = _load(row, store)
         if doc is None:
             counts.unreadable += 1
@@ -208,10 +214,44 @@ def _load(row: Document, store: DocumentContentStore) -> SourceDocument | None:
     if cached is None:
         return None
     version, parsed = cached
+    # An HTML filing has no pages: numbered text pages stand in, so a hit still says roughly where in the report it sits.
+    page_breaks = parsed.page_breaks or (text_page_breaks(parsed.full_text) if _is_html(row) else [])
+    full_text = parsed.full_text.replace("\x00", " ")  # Postgres text cannot hold NUL; a space keeps every offset
     return SourceDocument(
         doc_id=row.doc_id, company_id=str(row.company_id), doc_type=DocType(row.doc_type), title=row.title,
-        full_text=parsed.full_text, content_key=row.content_key, parser_version=version,
-        page_breaks=parsed.page_breaks, table_spans=parsed.table_spans)
+        full_text=full_text, content_key=row.content_key, parser_version=version,
+        page_breaks=page_breaks, table_spans=parsed.table_spans)
+
+
+def _is_html(row: Document) -> bool:
+    return (row.local_path or row.source_url or "").lower().split("?")[0].endswith((".htm", ".html", ".xhtml"))
+
+
+def repage_row(settings: Settings, store: DocumentContentStore, row: Document) -> int:
+    """Brings the page numbers of an already indexed HTML document up to its text pages (it was indexed when every
+    chunk said page 1); returns how many chunks changed. Writes nothing for a document with real pages."""
+    c, s = DocumentChunkModel, DocumentSectionModel
+    dsn = require_dsn(settings)
+    if not _is_html(row):
+        return 0
+    with transaction(dsn) as session:
+        if (session.scalar(select(func.max(c.page)).where(c.doc_id == row.doc_id)) or 1) > 1:
+            return 0  # numbered already
+    doc = _load(row, store)
+    if doc is None:
+        return 0
+    starts, key, version = page_starts(doc), *_identity(doc)
+    with transaction(dsn) as session:
+        chunks = [{"chunk_id": cid, "page": page_at(starts, at)} for cid, at, page in session.execute(
+            select(c.chunk_id, c.char_start, c.page).where(c.doc_id == doc.doc_id, c.parser_version == version)).all()
+            if page != page_at(starts, at)]
+        sections = [{"section_id": sid, "page_start": page_at(starts, a), "page_end": page_at(starts, max(a, b - 1))}
+                    for sid, a, b in session.execute(select(s.section_id, s.char_start, s.char_end).where(
+                        s.content_key == key, s.parser_version == version)).all()]
+        if chunks:  # an empty list would run a bare UPDATE
+            session.execute(update(c), chunks)
+            session.execute(update(s), sections)
+    return len(chunks)
 
 
 def _parse_local(row: Document, store: DocumentContentStore):

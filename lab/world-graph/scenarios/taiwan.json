@@ -1,0 +1,5 @@
+{"id": "taiwan", "label": "Taiwan fällt aus (Liefer- und Absatzstopp)", "kind": "country_outage",
+ "countries": ["TWN"], "geo_labels": ["TW", "Taiwan", "Taiwan, Province of China"],
+ "controls": ["US0378331005", "US67066G1040", "US0079031078", "US7475251036", "US11135F1012",
+              "US5738741041", "NL0010273215", "US0382221051", "US5128073062", "US4824801009"],
+ "controls_note": "Pre-registered 2026-12-09 before the first run: Apple, NVIDIA, AMD, Qualcomm, Broadcom, Marvell, ASML, Applied Materials, Lam Research, KLA. Gate Paket A: all 10 in the top 25."}

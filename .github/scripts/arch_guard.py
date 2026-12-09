@@ -105,7 +105,9 @@ LEGACY_DOMAINS: dict[str, str] = {
     "smart_search": "data_hub",
     # shared kernel: infrastructure and cross-cutting features
     "agent": SHARED,
+    "analyst": SHARED,
     "agent_board": SHARED,
+    "analyst": SHARED,
     "ask": SHARED,
     "compute": SHARED,
     "compute_client": SHARED,

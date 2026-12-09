@@ -1,0 +1,4 @@
+{"id": "hormuz", "label": "Straße von Hormus gesperrt (Rohöl und LNG aus dem Golf)", "kind": "route_closure",
+ "countries": ["SAU", "ARE", "KWT", "IRQ", "IRN", "QAT", "BHR"], "geo_labels": [],
+ "bypass": {"2709.00": 0.18},
+ "note": "Short-run worst case: no stocks, no strategic reserve release. Crude bypass 2.6 of ~14.5 mb/d (EIA 2025: Saudi East-West and UAE Fujairah pipelines) = 18 %; LNG has no bypass. Oman ships outside the strait and is not counted. Prices are not modelled, so producers outside the Gulf show no gain; airlines and other fuel buyers are hit through price, not volume."}

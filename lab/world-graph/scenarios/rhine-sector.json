@@ -1,0 +1,8 @@
+{"id": "rhine_low_water", "label": "Rhein-Niedrigwasser wie Herbst 2018 (ein Quartal)", "kind": "route_closure",
+ "shocks": [
+  {"region": "DE", "sectors": ["Inland water transport"], "pct": -30,
+   "source": "Destatis: inland waterway freight 2018 -11 % for the year, concentrated in Q3-Q4 (estimate: -30 % in the low-water quarter)"},
+  {"region": "NL", "sectors": ["Inland water transport"], "pct": -15,
+   "source": "estimate: Rhine leg of Dutch inland shipping, half the German cut"}
+ ],
+ "note": "Value-based IO understates a logistics bottleneck: transport is a small share of input value, so losses come out small. Expect German chemicals, refining, steel and coal power at the top; 2018 reality: BASF cut Ludwigshafen output (about 250 M EUR EBIT hit), Covestro, Thyssenkrupp and Uniper reported effects."}

@@ -27,6 +27,21 @@ def page_starts(doc: SourceDocument) -> list[int]:
     return [b for b in doc.page_breaks if b > 0]
 
 
+TEXT_PAGE_CHARS = 3_000
+
+
+def text_page_breaks(text: str, size: int = TEXT_PAGE_CHARS) -> list[int]:
+    """Page starts (page 1's 0 included) for text whose source has no pages, such as an SEC HTML filing: a new "page"
+    about every `size` characters, cut at the last line break in the final fifth of the span."""
+    breaks, start = [0], 0
+    while len(text) - start > size:
+        end = start + size
+        cut = text.rfind("\n", end - size // 5, end)
+        start = cut + 1 if cut >= 0 else end
+        breaks.append(start)
+    return breaks
+
+
 def page_at(starts: list[int], offset: int) -> int:
     return bisect.bisect_right(starts, offset) + 1
 

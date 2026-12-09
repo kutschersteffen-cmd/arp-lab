@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import {
-  answerActions, budgetLine, canAccept, canTurnIntoPlan, chipLabel, composerModes, composerRequest, ctrlJTarget, draftPlanFromAsk, exploreFromAsk, focusAfterFromAsk, INBOX_KIND, lineDiff,
+  answerActions, budgetLine, canAccept, canTurnIntoPlan, chipLabel, composerModes, composerRequest, turnKeepsCard, ctrlJTarget, draftPlanFromAsk, exploreFromAsk, focusAfterFromAsk, INBOX_KIND, lineDiff,
   askingIn, COMPOSER_COPY, draftPlanFromExploration, explorationBadge, focusAfterDraft, nearEnd, needsYouLine, resultTable, scriptLines, streamResized, wasNearEnd, sendsComposer, stepState,
   sameThread, threadRows, threadTitle, untilCancelled, usd,
 } from "../src/lib/agent.ts";
@@ -332,4 +332,16 @@ test("the same thread is the same kind and id, not the same object (AC-1, AC-2)"
   assert.equal(sameThread({ kind: "plan", id: "p1" }, { kind: "plan", id: "p2" }), false);
   assert.equal(sameThread({ kind: "plan", id: "p1" }, null), false);
   assert.equal(sameThread(null, { kind: "ask", id: "t1" }), false);
+});
+
+test("analyst threads join the list with their own chip, sorted by time (analyst-agent-lab AC-17)", () => {
+  const plans = [{ id: "p", brief: "x", status: "draft", created_at: "2026-12-08T10:00:00Z" }] as unknown as Plan[];
+  const rows = threadRows(plans, [], [], [], [], [{ brief_id: "b1", title: "Netzspeicher", run_id: "r1", status: "running", created_at: "2026-12-08T11:00:00Z" }]);
+  assert.deepEqual(rows.map((r) => [r.kind, r.id, r.title, r.status]), [["analyst", "b1", "Netzspeicher", "running"], ["plan", "p", "x", "draft"]]);
+});
+
+test("turnKeepsCard: only a finished analyst or plan turn keeps its card; the rest go to the ask path", () => {
+  for (const route of ["analyst", "plan"]) assert.equal(turnKeepsCard({ route, status: "done" }), true);
+  assert.equal(turnKeepsCard({ route: "analyst", status: "failed" }), false);
+  for (const route of ["read", "code", "documents", "edit"]) assert.equal(turnKeepsCard({ route, status: "declined" }), false);
 });

@@ -3,6 +3,7 @@
 import type { AgentAsk, AskThread, Exploration, InboxRow, PresentationRow, RefineHistoryItem, RefineThread, RefineTurn } from "../types";
 import { askErrorText } from "./askError.ts";
 import type { Plan } from "./plans";
+import type { AnalystMemo } from "./analyst";
 
 /** A chip: a plan or step status as a person reads it (`awaiting_review` reads `awaiting review`). */
 export const chipLabel = (status: string): string => status.replace(/_/g, " ");
@@ -89,7 +90,7 @@ export type Mode = "Ask" | "Plan" | "Explore" | "Present";
 
 /** The selected thread: a plan, an ask thread, an exploration, a Refine thread or a Present thread (its report id).
  * A Refine selection's id is `<kind>/<doc_id>` (see `refineDoc`), or "" for the picker. */
-export type Selection = { kind: "plan" | "ask" | "exploration" | "refine" | "presentation"; id: string } | null;
+export type Selection = { kind: "plan" | "ask" | "exploration" | "refine" | "presentation" | "analyst"; id: string } | null;
 
 /** Whether two selections name the same thread: both none, or the same kind and id. Never compares the objects:
  * App builds a new selection on every render. */
@@ -122,6 +123,13 @@ export function composerRequest(mode: Mode, text: string, selected: Selection): 
   if (mode === "Explore") return { path: "/api/agent/explorations", body: { question: text } };
   return { path: "/api/agent/asks", body: selected?.kind === "ask" ? { question: text, thread_id: selected.id } : { question: text } };
 }
+
+/** The routes the composer's turn may run: everything else is declined and goes to the ask path. */
+export const COMPOSER_ROUTES = ["analyst", "plan"] as const;
+
+/** Whether a composer question's turn stays as its own card: it ran one of `COMPOSER_ROUTES` and did not fail. */
+export const turnKeepsCard = (turn: { route: string; status: string }): boolean =>
+  (COMPOSER_ROUTES as readonly string[]).includes(turn.route) && turn.status !== "failed" && turn.status !== "declined";
 
 /** Where Ctrl/⌘J goes: the Agent screen with no thread selected, or nowhere for a viewer. */
 export const ctrlJTarget = (canAsk: boolean): string | null => (canAsk ? "#/agent" : null);
@@ -179,7 +187,7 @@ export function untilCancelled<T>(load: Promise<T>, onValue: (v: T) => void, onE
 
 /** One row of the thread list: a plan, an ask thread, an exploration or a Refine thread (its chip is its label).
  * `created_at` is the time the list sorts by: a Refine thread's newest turn. */
-export type ThreadRow = { kind: "plan" | "ask" | "exploration" | "refine" | "presentation"; id: string; title: string; status: string; created_at: string };
+export type ThreadRow = { kind: "plan" | "ask" | "exploration" | "refine" | "presentation" | "analyst"; id: string; title: string; status: string; created_at: string };
 
 /** A Present thread's chip, from its report's status (spec presentation-agent, slice 5). */
 export function presentChip(status: string): string {
@@ -189,16 +197,17 @@ export function presentChip(status: string): string {
   return status; // storyline_ready reads `storyline ready`; failed
 }
 
-/** Plans, ask threads, explorations, Refine threads and Present threads in one list, newest first by `created_at` (a
+/** Plans, ask threads, explorations, Refine threads, Present threads and analyst threads in one list, newest first by `created_at` (a
  * Refine thread by `last_turn_at`, a Present thread by `updated_at`). */
 export function threadRows(plans: Plan[], asks: AskThread[], explorations: Exploration[] = [], refines: RefineThread[] = [],
-  presentations: PresentationRow[] = []): ThreadRow[] {
+  presentations: PresentationRow[] = [], analysts: AnalystMemo[] = []): ThreadRow[] {
   return [
     ...plans.map((p) => ({ kind: "plan" as const, id: p.id, title: threadTitle(p.brief), status: p.status, created_at: p.created_at })),
     ...asks.map((a) => ({ kind: "ask" as const, id: a.thread_id, title: a.title, status: a.status, created_at: a.created_at })),
     ...explorations.map((e) => ({ kind: "exploration" as const, id: e.id, title: threadTitle(e.question), status: e.label, created_at: e.created_at })),
     ...refines.map((r) => ({ kind: "refine" as const, id: `${r.kind}/${r.doc_id}`, title: r.title, status: r.status, created_at: r.last_turn_at })),
     ...presentations.map((p) => ({ kind: "presentation" as const, id: p.report_id, title: p.title, status: presentChip(p.status), created_at: p.updated_at })),
+    ...analysts.map((a) => ({ kind: "analyst" as const, id: a.brief_id, title: a.title, status: a.status, created_at: a.created_at })),
   ].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 }
 
