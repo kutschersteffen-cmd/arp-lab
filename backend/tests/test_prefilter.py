@@ -98,3 +98,13 @@ async def test_run_covers_the_shortlist_and_the_budget_goes_to_the_densest_pair(
     assert rows["thin"].evidence_status == "not_assessed"
     assert store.load_manifest(run_id).params["prefilter_top"] == 2
     assert prefilter.load(store.run_dir(run_id)) is not None
+
+
+def test_a_shortlist_without_a_hit_refuses_the_run(tmp_path, pg):
+    settings = _settings(tmp_path)
+    store = RunStore(pg, settings.runs_dir)
+    companies = _indexed(settings, ["none"])  # its report never says "battery storage"
+
+    with pytest.raises(prefilter.EmptyShortlist):
+        create_theme_run(_THEME, companies, settings, store, extraction_schema=registered_schema(_ACTIVITY), prefilter_top=5)
+    assert store.list_runs("theme") == []  # no run was created

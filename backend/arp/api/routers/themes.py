@@ -24,6 +24,7 @@ from arp.research.company_exposure import load_run_exposure
 from arp.research.exposure_layers import LayerSettingsError, load_run_layers, parse_as_of
 from arp.research.indirect_exposure.factory import resolve_indirect_exposure_model
 from arp.research.pipeline import create_theme_run, execute_theme_run
+from arp.research.prefilter import EmptyShortlist
 from arp.research.rd_exposure.resolver import RDResolverContext
 from arp.research.revenue_exposure.catalogue import by_company as catalogue_by_company
 from arp.research.revenue_exposure.catalogue import load_catalogue
@@ -114,6 +115,13 @@ class RunRequest(BaseModel):
     )
 
 
+def _create_theme_run_or_422(*args, **kwargs) -> str:
+    try:
+        return create_theme_run(*args, **kwargs)
+    except EmptyShortlist as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
 @router.post("/runs")
 async def start_theme_run(
     req: RunRequest,
@@ -187,7 +195,7 @@ async def start_theme_run(
         )
 
     def _create() -> str:
-        return create_theme_run(
+        return _create_theme_run_or_422(
             theme, companies, settings, run_store,
             universe_path=req.universe_path,
             use_sample_io=req.use_sample_io,

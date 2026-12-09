@@ -260,6 +260,8 @@ def create_theme_run(
     densities: prefilter.PairScores | None = None
     if prefilter_top is not None:  # the run covers only the `prefilter_top` companies whose indexed reports match the theme best
         companies, densities = prefilter.shortlist(theme, companies, prefilter_top, settings)
+        if not companies:
+            raise prefilter.EmptyShortlist("No indexed report matches the theme's keywords; index the reports first (annual-index).")
     job_manager = JobManager(run_store)
     manifest = job_manager.create_run(
         "theme",

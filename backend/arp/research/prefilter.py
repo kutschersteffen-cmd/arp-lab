@@ -21,6 +21,12 @@ from arp.schemas.common import CompanyRef
 from arp.schemas.thematic import ThemeDefinition
 
 FILE = "prefilter.json"
+
+
+class EmptyShortlist(ValueError):
+    """No company has an indexed report that matches the theme's keywords."""
+
+
 PairScores = dict[tuple[str, str], float]  # (company_id, activity_id) -> density
 
 
