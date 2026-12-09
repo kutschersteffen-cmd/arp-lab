@@ -35827,6 +35827,19 @@
       "title": "Field Request Budget",
       "type": "integer"
      },
+     "prefilter_top": {
+      "anyOf": [
+       {
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Run only the N companies whose indexed annual reports match the theme's seed keywords (with German terms) most densely, found by Postgres full-text search without a model call; the rest are left out of the run (`prefilter.json` in the run folder). The deep check then prefers the densest pairs. A company without an indexed report is left out. Empty: every company runs.",
+      "title": "Prefilter Top"
+     },
      "revenue_catalogue_path": {
       "anyOf": [
        {

@@ -178,6 +178,11 @@ def _tsquery(req: EvidenceRequest) -> str | None:
     return " | ".join(sorted(terms)) or None
 
 
+def keyword_tsquery(keywords: list[str]) -> str | None:
+    """The OR query `find_evidence` builds from keywords alone; None when there is nothing to search."""
+    return _tsquery(EvidenceRequest(company_id="", query="", keywords=keywords))
+
+
 def _term_weights(req: EvidenceRequest) -> dict[str, float]:
     """The words that rank a chunk: the keywords' at full weight, the query's other words at a trickle (all at full weight
     when there are no keywords)."""

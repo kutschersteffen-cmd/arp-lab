@@ -95,6 +95,15 @@ class RunRequest(BaseModel):
             "`evidence_status` `not_assessed`. Empty: every pair goes on."
         ),
     )
+    prefilter_top: int | None = Field(
+        default=None, ge=1,
+        description=(
+            "Run only the N companies whose indexed annual reports match the theme's seed keywords (with German terms) "
+            "most densely, found by Postgres full-text search without a model call; the rest are left out of the run "
+            "(`prefilter.json` in the run folder). The deep check then prefers the densest pairs. A company without an "
+            "indexed report is left out. Empty: every company runs."
+        ),
+    )
     field_request_budget: int = Field(
         default=0, ge=0,
         description=(
@@ -190,6 +199,7 @@ async def start_theme_run(
             extraction_schema=schema,
             deep_check_budget=req.deep_check_budget,
             field_request_budget=req.field_request_budget,
+            prefilter_top=req.prefilter_top,
         )
 
     async def _run(run_id: str, llm, verifier_llm) -> None:
@@ -212,7 +222,7 @@ async def start_theme_run(
     )
     return {
         "run_id": run_id,
-        "company_count": len(companies),
+        "company_count": len(run_store.load_companies(run_id) or companies),  # the shortlist, with `prefilter_top`
         "indirect_exposure_enabled": indirect_model is not None,
         "revenue_exposure_enabled": revenue_resolver is not None,
         "rd_exposure_enabled": rd_resolver is not None,

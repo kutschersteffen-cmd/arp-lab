@@ -18,6 +18,7 @@ from arp.job_runtime.run_events import log_event
 from arp.job_runtime.step_tally import tally_run
 from arp.platform.cost_tracker import combine_usage, estimate_cost_usd
 from arp.platform.llm.base import LLMClient, LLMUsage
+from arp.research import prefilter
 from arp.research.field_budget import request_budgeted_fields
 from arp.research.funnel import funnel_query
 from arp.research.funnel_thresholds import thresholds_for
@@ -102,10 +103,12 @@ def _with_screen_cost(result: CompanyMatchesResult, screen: Screening | None) ->
 
 def deep_check_pairs(
     theme: ThemeDefinition, screenings: dict[str, Screening], budget: int | None, resolved: set[tuple[str, str]] = frozenset(),
+    density: prefilter.PairScores | None = None,
 ) -> set[tuple[str, str]]:
     """The first `budget` pairs still `not_assessed` after screening (all of them without a budget): best funnel
-    `entail_positive` first, then `rerank_max`, then `company_id`, then the activity's place in the theme; a missing
-    number sorts last. A pair in `resolved` (a field request settled its revenue) uses no budget."""
+    `entail_positive` first, then `rerank_max`, then the prefilter `density` (highest first), then `company_id`, then the
+    activity's place in the theme; a missing number sorts last. A pair in `resolved` (a field request settled its revenue)
+    uses no budget."""
     order = {a.activity_id: i for i, a in enumerate(theme.activities)}
     pending = [m for sc in screenings.values() for m in sc.matches
                if m.evidence_status == "not_assessed" and (m.company_id, m.activity_id) not in resolved]
@@ -114,7 +117,7 @@ def deep_check_pairs(
         f = m.funnel
         entail = f.entail_positive if f else -math.inf
         rerank = f.rerank_max if f and f.rerank_max is not None else -math.inf
-        return (-entail, -rerank, m.company_id, order[m.activity_id])
+        return (-entail, -rerank, -(density or {}).get((m.company_id, m.activity_id), 0.0), m.company_id, order[m.activity_id])
 
     return {(m.company_id, m.activity_id) for m in sorted(pending, key=key)[:budget]}
 
@@ -236,6 +239,7 @@ def create_theme_run(
     extraction_schema: DataPointSchema | None = None,
     deep_check_budget: int | None = None,
     field_request_budget: int = 0,
+    prefilter_top: int | None = None,
 ) -> str:
     """Creates the run manifest synchronously (fast, file-only) so an API
     caller gets a run_id back immediately; execute_theme_run does the actual
@@ -252,6 +256,10 @@ def create_theme_run(
     # run_company_batch, which reads the stored set) gets it too. API and CLI both create runs here.
     sectors = IssuerSectorStore(settings.identifier_map_path.with_name("issuer_sectors.json"), dsn=settings.postgres_dsn)
     companies = apply_master_all(companies, sectors)
+    considered = len(companies)
+    densities: prefilter.PairScores | None = None
+    if prefilter_top is not None:  # the run covers only the `prefilter_top` companies whose indexed reports match the theme best
+        companies, densities = prefilter.shortlist(theme, companies, prefilter_top, settings)
     job_manager = JobManager(run_store)
     manifest = job_manager.create_run(
         "theme",
@@ -272,6 +280,7 @@ def create_theme_run(
             "extraction_schema_version": extraction_schema.version if extraction_schema else None,
             "deep_check_budget": deep_check_budget,
             "field_request_budget": field_request_budget,
+            "prefilter_top": prefilter_top,
         },
         len(companies),
         model=settings.llm_model,
@@ -280,6 +289,8 @@ def create_theme_run(
     )
     run_dir = run_store.run_dir(manifest.run_id)
     (run_dir / "theme.json").write_text(theme.model_dump_json(indent=2))
+    if densities is not None:
+        prefilter.save(run_dir, densities, of=considered)
     if catalogue_mapping:
         (run_dir / "catalogue_mapping.json").write_text(json.dumps([m.model_dump(mode="json") for m in catalogue_mapping], indent=2))
     return manifest.run_id
@@ -426,6 +437,10 @@ async def execute_theme_run(
     """
     manifest = run_store.load_manifest(run_id)
     params = manifest.params if manifest else {}
+    density = prefilter.load(run_store.run_dir(run_id))
+    if density is not None:  # the callers pass the whole universe; the run covers the shortlist
+        shortlisted = {company_id for company_id, _ in density}
+        companies = [c for c in companies if c.company_id in shortlisted]
     schema = None  # the run's schema version: with the funnel on, its fields give the search terms
     if params.get("extraction_schema_id") and params.get("extraction_schema_version"):
         schema = SchemaRegistry(settings.postgres_dsn).get(params["extraction_schema_id"], params["extraction_schema_version"])
@@ -462,7 +477,7 @@ async def execute_theme_run(
                     theme, screenings, schema, field_budget, {c.company_id: c for c in companies}, registry=registry, llm=llm,
                     verifier_llm=verifier_llm, settings=settings, save=lambda sc: _save_screening(run_store, run_id, sc))
                 requests_done.write_text(json.dumps(sorted(resolved)))
-            deep = deep_check_pairs(theme, screenings, budget, resolved) | resolved
+            deep = deep_check_pairs(theme, screenings, budget, resolved, density) | resolved
         await run_company_batch(
             run_id,
             companies,
