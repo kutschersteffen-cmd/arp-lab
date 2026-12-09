@@ -350,3 +350,18 @@ def test_funnel_query_of_an_unedited_schema_equals_the_one_without_a_schema():
     schema = build_taxonomy_schema(t)
     for activity in t.theme.activities:
         assert funnel_query(t.theme, activity, schema) == funnel_query(t.theme, activity)
+
+
+def test_cli_ratify_registers_the_schema(pg, tmp_path, monkeypatch):  # the CLI ratify matches the API's: a theme run needs it
+    from typer.testing import CliRunner
+
+    from arp.cli.taxonomy import taxonomy_app
+    from arp.config import get_settings
+
+    monkeypatch.setenv("ARP_TAXONOMIES_DIR", str(tmp_path / "taxonomies"))
+    get_settings.cache_clear()
+    created = TaxonomyStore(tmp_path / "taxonomies", dsn=pg).create("Grid", _taxonomy().theme, DerivationMethod.MANUAL)
+    result = CliRunner().invoke(taxonomy_app, ["ratify", created.taxonomy_id, "--by", "ana"])
+    assert result.exit_code == 0, result.output
+    saved = SchemaRegistry(pg).get(f"sch_{created.taxonomy_id}_v1", None)
+    assert saved.release_flag is False and saved.fields
