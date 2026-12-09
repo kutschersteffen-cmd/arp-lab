@@ -1,0 +1,16 @@
+{"id": "hormuz", "label": "Straße von Hormus gesperrt (Öl, Ölprodukte, LNG aus dem Golf)", "kind": "route_closure",
+ "shocks": [
+  {"region": "WM", "sectors": ["Extraction of crude petroleum and services related to crude oil extraction, excluding surveying"], "pct": -42,
+   "source": "EIA 2025: ~14.5 mb/d crude and condensate through Hormuz, 2.6 mb/d bypass capacity; ~28 mb/d Middle East crude output (estimate) -> ~42 %"},
+  {"region": "WM", "sectors": ["Extraction of natural gas and services related to natural gas extraction, excluding surveying", "Extraction, liquefaction, and regasification of other petroleum and gaseous materials"], "pct": -16,
+   "source": "EIA 2025: ~1/5 of world LNG (Qatar, UAE) through Hormuz, no bypass; ~110 of ~700 bcm Middle East gas output (estimate) -> ~16 %"},
+  {"region": "WM", "sectors": ["Petroleum Refinery"], "pct": -30,
+   "source": "EIA 2025: ~5.5 mb/d products through Hormuz; ~30 % of Middle East refinery output (estimate)"}
+ ],
+ "direct": [
+  {"isin": "FR0000120271", "share": 0.2, "note": "UAE, Qatar, Iraq upstream, ~20 % of production (estimate)"},
+  {"isin": "GB0007980591", "share": 0.15, "note": "UAE onshore concession, Rumaila (Iraq), ~15 % of production (estimate)"},
+  {"isin": "GB00BP6MXD84", "share": 0.1, "note": "Qatar LNG and Pearl GTL, ~10 % of production (estimate)"},
+  {"isin": "US30233Q1085", "share": 0.07, "note": "Qatar LNG, Upper Zakum (UAE), ~7 % of production (estimate)"}
+ ],
+ "note": "Short-run worst case in value terms (EXIOBASE 2022, M EUR): no stocks, no rerouting beyond the bypass pipelines, no strategic reserve release. Prices are not modelled, so producers outside the Gulf (Equinor, US shale) show no gain."}

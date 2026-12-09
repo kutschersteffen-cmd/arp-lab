@@ -1,0 +1,3 @@
+{"id": "china_re_gallium", "label": "China stoppt den Export von Seltenen Erden, Magneten und Gallium", "kind": "export_stop",
+ "usgs_countries": ["China"], "countries": ["CHN"], "geo_labels": [],
+ "note": "Short-run worst case: no stocks, no substitution, no recycling. Only supply is hit; Chinese retaliation on sales is not modelled. Producers outside China (Lynas, MP Materials, Shin-Etsu) would gain; not modelled. Reality check from April 2025, when China put licences on seven rare earths and magnets: Ford stopped its Chicago Explorer plant for a week in May, Suzuki stopped Swift production in June."}

@@ -1,0 +1,40 @@
+{
+  "id": "copper",
+  "label": "Kupfer: Mine, Raffinade, Draht und Kabel, Stromtechnik",
+  "note": "Curated for WG-4 (lab). Mine and refinery shares from USGS; the rest from BACI export shares. Company weights and mine shares are estimates from annual reports, to be replaced by WG-5 disclosures.",
+  "nodes": [
+    {"id": "mine", "label": "Kupfererz (Minenproduktion)", "stage": "raw", "usgs": {"commodity": "Copper", "measure": "Mine production"}},
+    {"id": "refined", "label": "Raffiniertes Kupfer (Kathoden)", "stage": "material", "usgs": {"commodity": "Copper", "measure": "Refinery production"}},
+    {"id": "wire", "label": "Kupferdraht", "stage": "semi", "hs": ["7408.11", "7408.19"]},
+    {"id": "cable", "label": "Isolierte Kabel", "stage": "semi", "hs": ["8544.42", "8544.49", "8544.60"]},
+    {"id": "grid_equipment", "label": "Transformatoren, Schaltanlagen, Stromverteilung", "stage": "end", "hs": ["8504.21", "8504.22", "8504.23", "8535.21", "8535.29", "8537.10", "8537.20"]},
+    {"id": "connectors", "label": "Steckverbinder", "stage": "end", "hs": ["8536.69", "8536.90"]},
+    {"id": "motors", "label": "Elektromotoren und Generatoren", "stage": "end", "hs": ["8501.52", "8501.53", "8502.13"]},
+    {"id": "autos_ev", "label": "Elektroautos", "stage": "end", "hs": ["8703.80"]}
+  ],
+  "edges": [
+    {"from": "mine", "to": "refined"},
+    {"from": "refined", "to": "wire"}, {"from": "wire", "to": "cable"},
+    {"from": "cable", "to": "grid_equipment"}, {"from": "refined", "to": "grid_equipment"},
+    {"from": "refined", "to": "connectors"}, {"from": "wire", "to": "motors"},
+    {"from": "motors", "to": "autos_ev", "dependence": 0.5}, {"from": "cable", "to": "autos_ev", "dependence": 0.5}
+  ],
+  "companies": [
+    {"isin": "GB0000456144", "name": "Antofagasta", "direct": {"share": 1.0, "note": "all mines in Chile (estimate)"}},
+    {"isin": "CA5503721063", "name": "Lundin Mining", "direct": {"share": 0.6, "note": "Candelaria and Caserones in Chile (estimate)"}},
+    {"isin": "CA8787422044", "name": "Teck Resources", "direct": {"share": 0.5, "note": "Quebrada Blanca (Chile), Antamina 22.5 % (Peru) (estimate)"}},
+    {"isin": "AU000000BHP4", "name": "BHP", "direct": {"share": 0.3, "note": "Escondida, Spence, Pampa Norte in Chile (estimate)"}},
+    {"isin": "US35671D8570", "name": "Freeport-McMoRan", "direct": {"share": 0.2, "note": "Cerro Verde in Peru (estimate)"}},
+    {"isin": "JE00B4T3BW64", "name": "Glencore", "direct": {"share": 0.1, "note": "Collahuasi (Chile), Antamina (Peru) stakes (estimate)"}},
+    {"isin": "GB0007188757", "name": "Rio Tinto", "direct": {"share": 0.06, "note": "30 % of Escondida (Chile) (estimate)"}},
+    {"isin": "IT0004176001", "name": "Prysmian", "nodes": {"cable": 0.9}},
+    {"isin": "US4435106079", "name": "Hubbell", "nodes": {"grid_equipment": 0.6}},
+    {"isin": "IE00B8KQN827", "name": "Eaton", "nodes": {"grid_equipment": 0.5}},
+    {"isin": "FR0000121972", "name": "Schneider Electric", "nodes": {"grid_equipment": 0.6}},
+    {"isin": "US92537N1081", "name": "Vertiv", "nodes": {"grid_equipment": 0.6}},
+    {"isin": "US36828A1016", "name": "GE Vernova", "nodes": {"grid_equipment": 0.3, "motors": 0.3}},
+    {"isin": "DE000ENER6Y0", "name": "Siemens Energy", "nodes": {"grid_equipment": 0.4}},
+    {"isin": "US0320951017", "name": "Amphenol", "nodes": {"connectors": 0.5}},
+    {"isin": "US88160R1014", "name": "Tesla", "nodes": {"autos_ev": 0.8}}
+  ]
+}

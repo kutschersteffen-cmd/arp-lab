@@ -1,0 +1,52 @@
+$ python3 lab/world-graph/impact.py --chain lab/world-graph/chains/hormuz-energy.json --scenario lab/world-graph/scenarios/hormuz.json --year 2024 --top 20 --segments company_segments.csv --names strata-msci-world.json
+
+Scenario: Straße von Hormus gesperrt (Rohöl und LNG aus dem Golf)
+Upper bound: no stocks, no substitution, and a node's own loss counts again through its inputs.
+
+Chain nodes (direct loss -> after propagation):
+  Rohöl für Raffinerien in Japan: 75% -> 75%   [BACI 2024, JPN imports HS 2709.00 (73.1 bn USD): 93% from the outage countries x import dependence 99% (Japan imports almost all crude (estimate 99 %)) x (1 - bypass 18%)]
+  Rohöl für Raffinerien in den USA: 3% -> 3%   [BACI 2024, USA imports HS 2709.00 (169.2 bn USD): 9% from the outage countries x import dependence 40% (US crude imports ~6.5 of ~16 mb/d refinery runs (estimate)) x (1 - bypass 18%)]
+  Rohöl für Raffinerien in Spanien: 7% -> 7%   [BACI 2024, ESP imports HS 2709.00 (35.6 bn USD): 8% from the outage countries x import dependence 100% (no domestic crude (estimate)) x (1 - bypass 18%)]
+  Rohöl für Raffinerien in Österreich: 11% -> 11%   [BACI 2024, AUT imports HS 2709.00 (4.7 bn USD): 15% from the outage countries x import dependence 90% (small domestic production (estimate)) x (1 - bypass 18%)]
+  LNG für Japan: 6% -> 6%   [BACI 2024, JPN imports HS 2711.11 (40.2 bn USD): 6% from the outage countries x import dependence 98% (Japan imports almost all gas as LNG (estimate))]
+  Petrochemie in Japan (Naphtha): 0% -> 38%   [no direct loss; hit through crude_jp]
+
+Top 20 companies by revenue at risk:
+  1. ENEOS Holdings Inc.  53%
+       - Rohöl für Raffinerien in Japan: 75% supply lost x weight 0.7 (estimated)
+  2. Idemitsu Kosan Co. Ltd.  53%
+       - Rohöl für Raffinerien in Japan: 75% supply lost x weight 0.7 (estimated)
+  3. Inpex Corporation  35%
+       - 35% of own output in the outage countries: Abu Dhabi offshore concessions, ~1/3 of production (estimate)
+  4. TotalEnergies SE  20%
+       - 20% of own output in the outage countries: UAE, Qatar, Iraq upstream, ~20 % of production (estimate)
+  5. Mitsubishi Chemical Group Corporation  19%
+       - Petrochemie in Japan (Naphtha): 38% supply lost x weight 0.5 (estimated)
+  6. BP PLC  15%
+       - 15% of own output in the outage countries: UAE onshore concession, Rumaila (Iraq), ~15 % of production (estimate)
+  7. Asahi Kasei Corporation  11%
+       - Petrochemie in Japan (Naphtha): 38% supply lost x weight 0.3 (estimated)
+  8. Toray Industries Inc.  11%
+       - Petrochemie in Japan (Naphtha): 38% supply lost x weight 0.3 (estimated)
+  9. Shell Plc  10%
+       - 10% of own output in the outage countries: Qatar LNG and Pearl GTL, ~10 % of production (estimate)
+ 10. Exxonmobil Holdings Corporation  7%
+       - 7% of own output in the outage countries: Qatar LNG, Upper Zakum (UAE), ~7 % of production (estimate)
+ 11. Osaka Gas Co. Ltd.  5%
+       - LNG für Japan: 6% supply lost x weight 0.8 (estimated)
+ 12. TOKYO GAS Co. Ltd.  5%
+       - LNG für Japan: 6% supply lost x weight 0.8 (estimated)
+ 13. OMV Aktiengesellschaft  3%
+       - Rohöl für Raffinerien in Österreich: 11% supply lost x weight 0.3 (estimated)
+ 14. Marathon Petroleum Corporation  3%
+       - Rohöl für Raffinerien in den USA: 3% supply lost x weight 0.9 (estimated)
+ 15. Valero Energy Corporation  3%
+       - Rohöl für Raffinerien in den USA: 3% supply lost x weight 0.9 (estimated)
+ 16. Repsol SA  3%
+       - Rohöl für Raffinerien in Spanien: 7% supply lost x weight 0.4 (estimated)
+ 17. Chubu Electric Power CompanyIncorporated  2%
+       - LNG für Japan: 6% supply lost x weight 0.4 (estimated)
+ 18. Phillips 66  2%
+       - Rohöl für Raffinerien in den USA: 3% supply lost x weight 0.6 (estimated)
+ 19. Kansai Electric Power Company Incorporated  2%
+       - LNG für Japan: 6% supply lost x weight 0.3 (estimated)
