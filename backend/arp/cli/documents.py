@@ -129,6 +129,26 @@ def documents_annual_index(
         typer.echo(f"  {line}", err=True)
 
 
+@documents_app.command("ingest-local")
+def documents_ingest_local(
+    manifest: Path = typer.Option(..., "--manifest", exists=True, dir_okay=False, help="CSV: isin, file, published (YYYY-MM-DD), optional title, url."),
+    files: Path = typer.Option(..., "--files", exists=True, file_okay=False, help="Folder the manifest's file names are relative to."),
+) -> None:
+    """Registers downloaded annual reports (PDF, HTML, ESEF .xhtml/.zip) under their company; index them with annual-index."""
+    from arp.db.session import require_dsn
+    from arp.retrieval.local_ingest import ManifestError, ingest_local_reports
+
+    settings = get_settings()
+    try:
+        report = ingest_local_reports(require_dsn(settings), _registry(), settings.documents_dir, manifest, files)
+    except ManifestError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from exc
+    typer.echo(report.summary())
+    for line in report.problems:
+        typer.echo(f"  {line}", err=True)
+
+
 @documents_app.command("coverage")
 def documents_coverage(
     universe: str = typer.Option(..., "--universe", help="Universe name, e.g. msci_world; with --universe-file, its label (em, other)."),

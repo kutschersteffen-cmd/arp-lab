@@ -261,12 +261,12 @@ def _company_refs(session: Session, companies: list[m.Company]) -> dict:
     a document's company by, so a document lands on the ledger company, not on a new one named after the key."""
     ids = identifiers(session, [c.id for c in companies])
     return {c.id: CompanyRef(
-        company_id=_universe_key(session, c), entity_id=c.id, name=c.name, country=c.country, sector=c.sector,
+        company_id=universe_key(session, c), entity_id=c.id, name=c.name, country=c.country, sector=c.sector,
         ticker=ids.get((c.id, "TICKER")) or None, cik=ids.get((c.id, "CIK")) or None,
         lei=ids.get((c.id, "LEI")) or None, isin=ids.get((c.id, "ISIN")) or None) for c in companies}
 
 
-def _universe_key(session: Session, company: m.Company) -> str:
+def universe_key(session: Session, company: m.Company) -> str:
     """The company's UNIVERSE id; a company without one (a STRATA import registers ISIN, CIK and ticker only) gets its
     own UUID recorded as that id, so every later fetch files its documents on it."""
     scheme = str(m.IdScheme.UNIVERSE)
