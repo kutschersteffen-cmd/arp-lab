@@ -33,6 +33,8 @@ def eval_packages(
             continue
         rows[case["id"]] = scoring.score(case, json.loads(file.read_text(encoding="utf-8")), base_universe)
         typer.echo(scoring.format_row(case["id"], rows[case["id"]]))
+        if cold := scoring.format_cold(rows[case["id"]]):
+            typer.echo(cold)
         if show_names and base_universe is not None:
             typer.echo(f"  not in universe: {', '.join(scoring.unreachable(case, base_universe)) or '-'}")
     if not rows:
@@ -40,6 +42,8 @@ def eval_packages(
         raise typer.Exit(code=1)
     totals = scoring.aggregate(list(rows.values()))
     typer.echo(scoring.format_row("ALL", totals))
+    if cold := scoring.format_cold(totals):
+        typer.echo(cold)
     if not gate:
         return
     limits = json.loads(thresholds.read_text(encoding="utf-8")) if thresholds else scoring.DEFAULT_THRESHOLDS

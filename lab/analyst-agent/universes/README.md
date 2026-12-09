@@ -57,6 +57,8 @@ the `vector` extension, `ARP_POSTGRES_DSN`, `ARP_DOCUMENT_STORE_DIR`, `ARP_DOCUM
     arp documents annual-index --universe proposed --universe-file $D/proposed_universe.csv             # no --embed
     arp documents coverage --universe proposed --universe-file $D/proposed_universe.csv --missing proposed_missing.csv
 
+`ingest-local` files each report under the company's ledger UUID (`documents_dir/<UUID>/10-K/`), the folder a theme run reads, and records that UUID as a universe id of the company. Files an older `ingest-local` put under the universe key (e.g. `NEL-ASA`) are not read by a run: run `ingest-local` again, or link the folder (no symlink list needed after that).
+
 The World ledger (`import-strata`) is not needed for this universe. Add `--embed` to the second `annual-index` only for a shortlist
 (about 6 chunks/s on 4 cores).
 
