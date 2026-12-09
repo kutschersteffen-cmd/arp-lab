@@ -173,9 +173,10 @@ def score(case: dict, package: dict, base_universe: set[str] | None = None) -> d
     """`recall` is over the whole core list. A case with an `index` map ({company: {index: world|em|other, index_name}}) also
     gets `recall_world` and `recall_world_em`; with a `base_universe`, `recall_in_universe`, `reachable` and `core`."""
     members = package.get("universe", [])
-    resolved = {m["company_id"]: resolve(case, norm(m["name"])) for m in members}
-    found = set(resolved.values())
-    graded = [ok for m in members if (ok := _role_ok(case, resolved[m["company_id"]], m["role"])) is not None]
+    names = [resolve(case, norm(m["name"])) for m in members]  # by position: off-ledger members all have company_id None
+    resolved = {m["company_id"]: name for m, name in zip(members, names, strict=True) if m["company_id"]}
+    found = set(names)
+    graded = [ok for m, name in zip(members, names, strict=True) if (ok := _role_ok(case, name, m["role"])) is not None]
     trace = package.get("trace", {})
     row: dict[str, float | None] = {
         "recall": _recall(case["core"], found),
@@ -245,4 +246,4 @@ def format_row(label: str, metrics: dict[str, float | None]) -> str:
             cells.append(f"{key} n/a")
         else:
             cells.append(f"{key} {int(value) if key == 'excluded_hits' else format(value, '.2f')}")
-    return f"{label:<16}" + "  ".join(cells)
+    return f"{label:<15} " + "  ".join(cells)
