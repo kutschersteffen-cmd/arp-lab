@@ -68,6 +68,7 @@ const PARTIAL_REASON: Record<string, string> = {
   time_budget: "The time budget ran out.",
   cost_budget: "The cost budget ran out.",
   cold_theme: "The theme is not ready (not in the catalog, still a draft, or without a theme run), so this is a preview.",
+  empty_universe: "No company is left in the universe: the theme run, the proposals and the role check gave none.",
   not_wired: "A step of this lab build is not connected yet.",
   stale: "The run stopped without a sign of life (more than twice its time budget).",
 };

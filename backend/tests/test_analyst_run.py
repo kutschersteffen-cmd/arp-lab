@@ -418,3 +418,67 @@ def test_the_listing_check_is_a_format_check_with_a_place_and_says_so():
     members, dropped = analyst_steps.members_from_proposals(proposals, [], [])
     assert [m.name for m in members] == ["Fluence", "Toyo"] and dropped == ["Pod Point", "Sunfire", "Odd"]
     assert {m.source for m in members} == {"proposal"}
+
+
+def _big_theme_run(n=25, brief_exclude=("chip designers",)):
+    pkg = package()
+    pkg.brief.exclude = list(brief_exclude)
+    pkg.universe = analyst_steps.members_from_matches(
+        [match(f"c{i}", f"Core{i:02d}", est=ExposureEstimate.PURE_PLAY if i % 5 == 0 else ExposureEstimate.MINOR) for i in range(n)], [])
+    return pkg
+
+
+def test_a_judgement_that_excludes_all_25_theme_run_members_drops_at_most_half_the_weakest_first():
+    pkg = _big_theme_run()
+    _judge(pkg, *[(n, "exclude", "designs chips") for n in range(1, 26)])
+    assert len(pkg.universe) == 13  # 25 // 2 = 12 dropped
+    assert {"Core00", "Core05", "Core10", "Core15", "Core20"} <= {m.name for m in pkg.universe}  # the pure plays stay
+    assert {m.name: m.role.value for m in pkg.universe}["Core05"] == "pure_play"  # over the cap a member keeps the role the debate gave it
+    assert pkg.open_points.count("Rollenprüfung wollte 25 von 25 ausschließen: nicht übernommen") == 1
+    assert sum(p.startswith("Ausgeschlossen: ") for p in pkg.open_points) == 12
+
+
+def test_a_judgement_within_half_is_taken_as_it_is_and_says_nothing_more():
+    pkg = _big_theme_run()
+    _judge(pkg, *[(n, "exclude", "designs chips") for n in (2, 3, 4)])
+    assert len(pkg.universe) == 22 and len(pkg.open_points) == 3 and all(p.startswith("Ausgeschlossen: ") for p in pkg.open_points)
+
+
+def test_without_exclude_notes_a_theme_run_member_is_never_dropped_however_many_the_judgement_wants():
+    pkg = _big_theme_run(brief_exclude=())
+    _judge(pkg, *[(n, "exclude", "x") for n in range(1, 26)])
+    assert len(pkg.universe) == 25 and all(m.role.value == "minor" for m in pkg.universe)
+
+
+def test_fill_gaps_ends_the_run_when_nobody_is_left(monkeypatch):
+    from arp.retrieval import evidence as ev
+
+    monkeypatch.setattr(ev, "find_evidence", lambda req, settings: type("E", (), {"passages": []})())
+    pkg = package()
+    pkg.universe = analyst_steps.members_from_proposals(
+        [analyst_steps.ProposedCompany(name="Nel", ticker="NEL", exchange="Oslo", reason="r")], [], [])[0]
+    result = run(pkg, {"fill_gaps": analyst_steps.fill_gaps_step(None)}, StandInLLM(answer=analyst_steps.RoleJudgement(
+        members=[analyst_steps.RoleCall(n=1, role="exclude", reason="not a pure play")])))
+    assert (result.status, result.partial_reason, result.universe) == ("partial", "empty_universe", [])
+    assert next(t.status for t in result.trace.steps if t.name == "fill_gaps") == "empty_universe"
+    assert result.open_points[:2] == ["Ausgeschlossen: Nel (not a pure play)", "Leeres Universum: kein Unternehmen nach Themenlauf, Vorschlägen und Rollenprüfung"]
+
+
+def test_over_the_cap_the_members_kept_keep_their_theme_run_role():
+    pkg = _big_theme_run(n=4)
+    roles = {m.name: m.role for m in pkg.universe}
+    _judge(pkg, *[(n, "exclude", "x") for n in range(1, 5)])
+    assert len(pkg.universe) == 2 and {m.name: m.role for m in pkg.universe}.items() <= roles.items()
+
+
+def test_ties_between_equal_roles_go_to_the_member_with_the_least_evidence():
+    pkg = package()
+    pkg.brief.exclude = ["chip designers"]
+    pkg.universe = analyst_steps.members_from_matches([match(f"c{i}", f"Core{i}", est=ExposureEstimate.MINOR) for i in range(4)], [])
+    extra = pkg.universe[0].evidence[0]
+    pkg.universe[0].evidence = [extra, extra.model_copy(update={"page": 9})]  # two quotes
+    pkg.universe[1].evidence = []                                              # none
+    pkg.universe[2].evidence = [extra]                                         # one
+    pkg.universe[3].evidence = []                                              # none
+    _judge(pkg, *[(n, "exclude", "x") for n in range(1, 5)])
+    assert [m.name for m in pkg.universe] == ["Core0", "Core2"]  # the two without a quote went, the one with two and the one with one stayed

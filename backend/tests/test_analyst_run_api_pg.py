@@ -18,6 +18,7 @@ from arp.config import get_settings
 from arp.db.json_document_repo import JsonDocumentRepo
 from arp.db.runs import RunStore
 from arp.job_runtime.job_manager import JobManager
+from arp.schemas.thematic import MatchVerdict
 from tests.test_analyst_run import StandInLLM, calling, match
 
 
@@ -260,3 +261,12 @@ def test_the_proposals_are_capped_and_the_brief_exclude_list_applies():
     many = [ProposedCompany(name=f"Zeta{i}", ticker=f"Z{i}", exchange="XETRA", reason="r") for i in range(50)]
     members, _ = analyst_steps.members_from_proposals(many, [], exclude=["zeta0"])
     assert len(members) == 39 and members[0].name == "Zeta1"  # 40 proposals are read, the excluded one of them is dropped
+
+
+def test_the_universe_step_ends_the_run_when_the_theme_run_and_the_proposals_give_nobody(pg, tmp_path):
+    store = theme_run(pg, tmp_path, matches=[match("c1", "Acme", verdict=MatchVerdict.EXCLUDE)])
+    pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
+        question="q", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
+    with pytest.raises(analyst_steps.StopRun) as stop:
+        asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=UniverseProposals())))
+    assert stop.value.reason == "empty_universe"
