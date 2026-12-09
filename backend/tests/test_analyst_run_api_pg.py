@@ -107,14 +107,23 @@ def test_universe_step_reads_the_theme_run_of_the_briefs_taxonomy_version(pg, tm
     assert [m.name for m in pkg.universe] == ["Acme"]
 
 
-def test_a_partly_finished_theme_run_counts_when_it_is_the_newest_with_matches(pg, tmp_path):
-    store = theme_run(pg, tmp_path, matches=[match("old", "Old")])
+def test_without_a_completed_run_the_newest_partly_finished_one_with_matches_counts(pg, tmp_path):
+    store = theme_run(pg, tmp_path, matches=[match("old", "Old")], failed=1)
     theme_run(pg, tmp_path, matches=[match("c1", "Acme")], failed=2, store=store)
     theme_run(pg, tmp_path, matches=[], failed=1, store=store)  # newest, but without matches: skipped
     pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
         question="q", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
     asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=OffLedgerProposals())))
     assert [m.name for m in pkg.universe] == ["Acme"] and pkg.open_points == ["Themenlauf unvollständig"]
+
+
+def test_a_completed_theme_run_beats_a_newer_partly_finished_one_of_the_same_version(pg, tmp_path):
+    store = theme_run(pg, tmp_path, matches=[match("c1", "Acme")])
+    theme_run(pg, tmp_path, matches=[match("c2", "Beta")], failed=1, store=store)
+    pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
+        question="q", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
+    asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=OffLedgerProposals())))
+    assert [m.name for m in pkg.universe] == ["Acme"] and pkg.open_points == []
 
 
 def test_universe_step_without_a_finished_theme_run_is_a_cold_theme(pg, tmp_path):

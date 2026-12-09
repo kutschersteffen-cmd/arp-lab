@@ -284,43 +284,68 @@ def test_a_rationale_is_cut_at_a_sentence_end_not_at_an_abbreviation():
     assert cut("Sells 40 percent") == "Sells 40 percent" and cut("") == ""
 
 
-def test_a_rationale_number_the_evidence_lacks_becomes_a_claim_from_the_evidence():
-    """AC-14 root cause: the claim said "3.0 GWh", the one quote did not, so every claim was unsupported."""
-    member = analyst_steps.members_from_matches([match(rationale="Runs 3.0 GWh of storage. More.",
-                                                       quote="Intro without figures. Revenue grew 12 percent in 2025. Outlook.")], [])
-    claim = analyst_steps.claims_from_universe(member)[0]
-    assert claim.text == "Acme: Revenue grew 12 percent in 2025." and 12.0 in claim.numbers and 3.0 not in claim.numbers
-    assert [e.quote for e in claim.evidence] == ["Intro without figures. Revenue grew 12 percent in 2025. Outlook."]
-    assert check_claims([claim])[0].verdict == "supported"
+def test_a_rationale_number_no_quote_holds_stays_an_unsupported_claim_and_an_open_point_and_the_deck_row_hides_it(monkeypatch):
+    """The claim is never swapped for another number of the evidence: the deck must not state "3.0 GWh" without a quote."""
+    from arp.analyst.deck import universe_rows
 
-
-def test_a_member_whose_evidence_has_no_number_gets_no_claim_for_a_rationale_with_numbers(monkeypatch):
-    members = analyst_steps.members_from_matches([match(rationale="Runs 3.0 GWh. More.", quote="No figures here."),
-                                                  match("c2", "Beta", rationale="Pure play. More.", quote="No figures here.")], [])
-    assert [c.text for c in analyst_steps.claims_from_universe(members)] == ["Beta: Pure play"]
-    monkeypatch.setattr(PORTS, "check", lambda claims: [])
+    members = analyst_steps.members_from_matches([match(rationale="Runs 3.0 GWh of storage. More.",
+                                                        quote="Intro without figures. Revenue grew 12 percent in 2025. Outlook.")], [])
+    claim = analyst_steps.claims_from_universe(members)[0]
+    assert claim.text == "Acme: Runs 3.0 GWh of storage" and claim.numbers == [3.0]
+    monkeypatch.setattr(PORTS, "check", check_claims)
     pkg = package()
     pkg.universe = members
     asyncio.run(analyst_steps.check(pkg, StandInLLM()))
-    assert pkg.open_points == ["Keine Zahl im Beleg: Acme"]
+    assert [v.verdict.value for v in pkg.verdicts] == ["unsupported"] and pkg.open_points == ["Nicht belegt: Acme: Runs 3.0 GWh of storage"]
+    assert universe_rows(pkg)[0]["Begründung"] == "Begründung ohne Beleg"
 
 
-def test_fill_gaps_takes_the_passage_with_a_number_and_the_checked_claims_then_cover_it(monkeypatch):
+def test_the_deck_shows_the_reason_of_a_supported_claim_and_of_a_member_without_a_numbered_claim(monkeypatch):
+    from arp.analyst.deck import universe_rows
+
+    members = analyst_steps.members_from_matches([match(), match("c2", "Beta", rationale="Pure play. More.", quote="No figures here.")], [])
+    monkeypatch.setattr(PORTS, "check", check_claims)
+    pkg = package()
+    pkg.universe = members
+    asyncio.run(analyst_steps.check(pkg, StandInLLM()))
+    assert [r["Begründung"] for r in universe_rows(pkg)] == ["Sells 40 percent", "Pure play"] and pkg.open_points == []
+
+
+def test_fill_gaps_searches_with_the_rationale_and_adds_the_passage_that_holds_its_number(monkeypatch):
     """Netzspeicher-like: the theme run cites a quote without a figure, the rationale names one; evidence_cov was 0.00."""
-    from arp.analyst.check import check as check_claims
-    from arp.analyst.ports import PORTS
     from arp.analyst.scoring import _evidence_cov
     from arp.retrieval import evidence as ev
 
+    long_text = "Backlog. " + "Filler sentence about nothing. " * 30 + "Deployed capacity reached 3.0 GWh in 2025. Next year more."
     passages = [type("P", (), {"doc_id": "d1", "page": 1, "text": "Our mission is clean power."})(),
-                type("P", (), {"doc_id": "d2", "page": 7, "text": "Backlog. Deployed capacity reached 3.0 GWh in 2025. More."})()]
+                type("P", (), {"doc_id": "d2", "page": 7, "text": long_text})()]
     seen = []
-    monkeypatch.setattr(ev, "find_evidence", lambda req, settings: seen.append(req.k) or type("E", (), {"passages": passages})())
+    monkeypatch.setattr(ev, "find_evidence", lambda req, settings: seen.append((req.query, req.k)) or type("E", (), {"passages": passages})())
     monkeypatch.setattr(PORTS, "check", check_claims)
     pkg = package()
     pkg.universe = analyst_steps.members_from_matches(
         [match(rationale="Deployed 3.0 GWh of storage. More.", quote="A pure play in storage.")], [])
     asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, None))
-    assert seen == [3] and [(e.doc_id, e.page, e.quote) for e in pkg.universe[0].evidence][-1] == ("d2", 7, "Deployed capacity reached 3.0 GWh in 2025.")
+    assert seen == [("Deployed 3.0 GWh of storage", 3)]
+    assert [(e.doc_id, e.page, e.quote) for e in pkg.universe[0].evidence][-1] == ("d2", 7, "Deployed capacity reached 3.0 GWh in 2025.")  # not cut
     asyncio.run(analyst_steps.check(pkg, None))
     assert _evidence_cov(pkg.model_dump(mode="json")) == 1.0 and pkg.open_points == []
+
+
+def test_fill_gaps_leaves_a_member_alone_whose_quote_holds_the_number_and_flags_one_without_a_report(monkeypatch):
+    from arp.retrieval import evidence as ev
+
+    monkeypatch.setattr(ev, "find_evidence", lambda req, settings: type("E", (), {"passages": []})())
+    pkg = package()
+    pkg.universe = analyst_steps.members_from_matches([match(), match("c2", "Beta", rationale="Pure play. More.", quote="q"),
+                                                       match("c3", "Gamma", rationale="Pure play. More.", page=None)], [])
+    pkg.universe[1].evidence = []
+    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, None))
+    assert pkg.open_points == ["Kein Seitenbeleg für Beta", "Kein Seitenbeleg für Gamma"]
+
+
+def test_the_sentence_split_knows_german_abbreviations():
+    cut = analyst_steps.first_sentence
+    assert cut("Betreibt z. B. Speicher, ca. 3 GWh, u. a. in Bayern. Mehr.") == "Betreibt z. B. Speicher, ca. 3 GWh, u. a. in Bayern"
+    assert cut("Siehe Nr. 5 und bzw. Abb. 2. Mehr.") == "Siehe Nr. 5 und bzw. Abb. 2"
+    assert cut("Umsatz 5 Mio. Euro im Jahr. Mehr.") == "Umsatz 5 Mio. Euro im Jahr"

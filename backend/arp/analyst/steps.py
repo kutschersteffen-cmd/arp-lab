@@ -18,6 +18,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from arp.analyst.check import numbers_in
+from arp.analyst.deck import claim_text
 from arp.analyst.models import (
     AnalystPackage,
     Claim,
@@ -42,7 +43,8 @@ from arp.schemas.thematic import CompanyMatch, ExposureEstimate, MatchVerdict
 log = logging.getLogger(__name__)
 
 _SENTENCE_END = re.compile(r"[.!?](?=\s+[A-Z0-9\"“(])")
-_ABBREVIATION = re.compile(r"(?:\b[A-Z]|\b(?:Inc|Corp|Ltd|Co|No|Nos|vs|St|Dr|Mr|Mrs|Ms|Jr|Sr|Mt|approx|etc|e\.g|i\.e))\.$")
+_ABBREVIATION = re.compile(
+    r"(?:\b[A-Za-z]|\b(?:Inc|Corp|Ltd|Co|No|Nos|vs|St|Dr|Mr|Mrs|Ms|Jr|Sr|Mt|Prof|approx|etc|e\.g|i\.e|bzw|ca|Nr|Abb|ggf|vgl|Hrsg|Mio|Mrd|Tsd))\.$")
 
 
 def sentences(text: str) -> list[str]:
@@ -65,9 +67,21 @@ def first_sentence(text: str) -> str:
     return first[:-1] if first.endswith(".") and not _ABBREVIATION.search(first) else first
 
 
-def number_sentence(text: str, limit: int = 300) -> str | None:
-    """The first sentence of the text that holds a number, cut to `limit` characters; None when no sentence has one."""
-    return next((x[:limit] for x in sentences(text) if numbers_in(x)), None)
+def holds(text: str, numbers: list[float]) -> bool:
+    """Every number is a value the text can mean (the checker's reading, so 1.234 is 1.234 and 1234)."""
+    found = numbers_in(text)
+    return all(any(math.isclose(n, v, rel_tol=1e-9) for v in found) for n in numbers)
+
+
+def quote_around(text: str, numbers: list[float]) -> str:
+    """The fewest consecutive sentences of the text that hold all the numbers, uncut; the whole text when no run does."""
+    parts = sentences(text)
+    for size in range(1, len(parts) + 1):
+        for i in range(len(parts) - size + 1):
+            run = " ".join(parts[i:i + size])
+            if holds(run, numbers):
+                return run
+    return text
 
 
 _ROLE = {ExposureEstimate.PURE_PLAY: Role.PURE_PLAY, ExposureEstimate.SIGNIFICANT: Role.SIGNIFICANT, ExposureEstimate.MINOR: Role.MINOR}
@@ -199,14 +213,14 @@ async def propose_off_ledger(package: AnalystPackage, llm: LLMClient) -> list[Of
 
 
 def universe_step(run_store: RunStore) -> Step:
-    """The members of the newest theme run of the brief's taxonomy version that has matches (a partly finished run too)."""
+    """The members of the brief's taxonomy version's theme run that has matches: the newest completed one, else the newest partly finished one."""
 
     async def universe(package: AnalystPackage, llm: LLMClient) -> None:
         theme = package.brief.theme
         runs = sorted((r for r in run_store.list_runs("theme") if r.status in (JobStatus.COMPLETED, JobStatus.PARTIALLY_COMPLETED)
                        and r.params.get("taxonomy_id") == theme.taxonomy_id and r.params.get("taxonomy_version") == theme.taxonomy_version),
-                      key=lambda r: r.created_at, reverse=True)
-        for run in runs:  # the newest run with matches; a partly finished one counts, with an open point
+                      key=lambda r: (r.status == JobStatus.COMPLETED, r.created_at), reverse=True)
+        for run in runs:  # a completed run with matches first, else the newest partly finished one (with an open point)
             matches = await asyncio.to_thread(load_theme_run_matches, run_store, run.run_id)
             if matches:
                 break
@@ -223,31 +237,36 @@ def universe_step(run_store: RunStore) -> Step:
 
 
 def fill_gaps_step(settings: Settings) -> Step:
-    """For each ledger member whose evidence holds no number, the first of three passages of its indexed report that does
-    (else the first passage); no model call. Members outside the ledger have no report we can find: an open point."""
+    """Evidence from the document index for ledger members; no model call. A member whose rationale has numbers that none
+    of its quotes holds is searched with the rationale as the query (3 passages), and the first passage that holds the
+    numbers is added, quoted around them. A member without any evidence also gets the theme's passage. Members outside
+    the ledger have no report we can find: an open point."""
 
     async def fill_gaps(package: AnalystPackage, llm: LLMClient) -> None:
         from arp.retrieval.evidence import EvidenceRequest, find_evidence
 
-        query = " ".join([package.brief.theme.name or package.brief.question, *package.brief.include])
+        theme_query = " ".join([package.brief.theme.name or package.brief.question, *package.brief.include])
         for member in package.universe:
             if member.company_id is None:  # only reports G indexed under a ledger id count; "Bericht im Lauf holen" is not built
                 if not member.evidence:
                     package.open_points.append(f"Kein Bericht: {member.name}")
                 continue
-            if any(numbers_in(e.quote) for e in member.evidence):
-                continue
-            try:
-                request = EvidenceRequest(company_id=member.company_id, query=query, k=3)
-                found = (await asyncio.to_thread(find_evidence, request, settings)).passages  # off the loop: the time budget can cut in
-            except Exception:  # a company without an index must not end the run; it becomes an open point
-                log.warning("no evidence search for %s", member.company_id, exc_info=True)
-                found = []
-            numeric = next((p for p in found if number_sentence(p.text)), None)
-            if numeric:
-                member.evidence = _unique([*member.evidence, Evidence(doc_id=numeric.doc_id, page=numeric.page, quote=number_sentence(numeric.text))])
-            elif found and not member.evidence:
-                member.evidence = [Evidence(doc_id=found[0].doc_id, page=found[0].page, quote=found[0].text[:300])]
+            numbers = numbers_in(member.reason)
+            queries = [q for q, wanted in ((member.reason, numbers and not any(holds(e.quote, numbers) for e in member.evidence)),
+                                           (theme_query, not member.evidence)) if wanted]
+            for query in queries:
+                try:
+                    request = EvidenceRequest(company_id=member.company_id, query=query, k=3)
+                    found = (await asyncio.to_thread(find_evidence, request, settings)).passages  # off the loop: the time budget can cut in
+                except Exception:  # a company without an index must not end the run; it becomes an open point
+                    log.warning("no evidence search for %s", member.company_id, exc_info=True)
+                    continue
+                hit = next((p for p in found if numbers and holds(p.text, numbers)), None)
+                if hit:
+                    member.evidence = _unique([*member.evidence, Evidence(doc_id=hit.doc_id, page=hit.page, quote=quote_around(hit.text, numbers))])
+                    break
+                if found and not member.evidence:
+                    member.evidence = [Evidence(doc_id=found[0].doc_id, page=found[0].page, quote=found[0].text[:300])]
             if not member.evidence:
                 package.open_points.append(f"Kein Seitenbeleg für {member.name}")
 
@@ -263,34 +282,15 @@ async def rating(package: AnalystPackage, llm: LLMClient) -> None:
     package.open_points.extend(result.get("notes", []) if isinstance(result, dict) else getattr(result, "notes", []))  # D's notes
 
 
-def _holds(quote: str, numbers: list[float]) -> bool:
-    found = numbers_in(quote)
-    return all(any(math.isclose(n, v, rel_tol=1e-9) for v in found) for n in numbers)
-
-
-def claim_of(member: UniverseMember, claim_id: str) -> Claim | None:
-    """Why the member belongs to the theme, with the numbers of that sentence. A rationale whose numbers the member's
-    evidence does not hold is no claim: the claim is then the sentence of the evidence that has a number, so it
-    cannot say more than its quote. None when the rationale has numbers and no evidence holds one."""
-    text, numbers = f"{member.name}: {member.reason}", list(dict.fromkeys(numbers_in(member.reason)))
-    if not numbers or not member.evidence or any(_holds(e.quote, numbers) for e in member.evidence):
-        return Claim(claim_id=claim_id, text=text, numbers=numbers, evidence=member.evidence)
-    cited = next((e for e in member.evidence if number_sentence(e.quote)), None)
-    if cited is None:
-        return None
-    sentence = number_sentence(cited.quote)
-    return Claim(claim_id=claim_id, text=f"{member.name}: {sentence}", numbers=list(dict.fromkeys(numbers_in(sentence))), evidence=[cited])
-
-
 def claims_from_universe(universe: list[UniverseMember]) -> list[Claim]:
-    """One claim per member that can have one; the id is the member's position, so a member without a claim leaves a gap."""
-    return [c for i, m in enumerate(universe, 1) if (c := claim_of(m, f"claim_{i}"))]
+    """One claim per member: why it belongs to the theme, with the numbers in that sentence and the pages it cites. The claim
+    stays the rationale; a number no quote holds makes it `unsupported` and an open point, never a different claim."""
+    return [Claim(claim_id=f"claim_{i}", text=claim_text(m), numbers=list(dict.fromkeys(numbers_in(m.reason))), evidence=m.evidence)
+            for i, m in enumerate(universe, 1)]
 
 
 async def check(package: AnalystPackage, llm: LLMClient) -> None:
     package.claims = claims_from_universe(package.universe)
-    claimed = {c.claim_id for c in package.claims}
-    package.open_points += [f"Keine Zahl im Beleg: {m.name}" for i, m in enumerate(package.universe, 1) if f"claim_{i}" not in claimed]
     verdicts = await call_port(PORTS.check, package.claims, llm=llm)
     package.verdicts = [ClaimVerdict.model_validate(v, from_attributes=True) for v in verdicts]
     text = {c.claim_id: c.text for c in package.claims}
