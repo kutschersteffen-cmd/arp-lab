@@ -155,6 +155,17 @@ def test_theme_run_and_cold_metrics_are_ceilings_in_a_gate(tmp_path):
     assert ok.exit_code == 0
 
 
+@pytest.mark.parametrize("key,needs", [
+    ("kalt_seconds", "needs theme_run_seconds and theme_run_cost_usd in the package trace"),
+    ("recall_world_em", "needs an `index` map in every case"),
+    ("recall_in_universe", "needs --universe"),
+])
+def test_a_threshold_on_a_metric_the_input_cannot_give_says_what_it_needs(tmp_path, key, needs):
+    case = _case()
+    result = _run(tmp_path, case, _package(case), "--gate", "--thresholds", _limits(tmp_path, {key: 1}))
+    assert result.exit_code == 2 and f"threshold '{key}' {needs}" in " ".join(result.output.replace("│", " ").split())
+
+
 def test_no_universe_means_no_reachable_columns(tmp_path):
     case = _case()
     row = next(line for line in _run(tmp_path, case, _package(case)).output.splitlines() if line.startswith("t1"))

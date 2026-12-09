@@ -2,7 +2,7 @@
 
 `arp analyst eval --cases <cases.jsonl> --packages <dir> [--gate] [--thresholds <file>] [--universe data/holdings/MSCI_World.xlsx [--show-names]]`
 scores one package per case (`<dir>/<case id>.json`, format `AnalystPackage` in SPEC.md). `--gate` uses the AC-19 thresholds
-unless `--thresholds` names a JSON file `{metric: limit}` (a metric the eval does not report is an error). Quality metrics are
+unless `--thresholds` names a JSON file `{metric: limit}` (a metric the eval does not report is an error; the keys are `recall`, `role_acc`, `evidence_cov`, `spearman`, `seconds`, `cost_usd`, `excluded_hits` and, when the input carries them, `recall_world`, `recall_world_em` (an `index` map in every case), `recall_in_universe` (`--universe`), `theme_run_seconds`, `theme_run_cost_usd`, `kalt_seconds`, `kalt_cost_usd` (theme run numbers in the package trace); `seconds`, `cost_usd`, `excluded_hits` and the theme run and kalt keys are ceilings, the rest floors). Quality metrics are
 means over cases, `seconds` and `cost_usd` are p90 per run.
 
 How each metric is read:

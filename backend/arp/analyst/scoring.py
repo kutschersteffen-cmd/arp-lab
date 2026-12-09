@@ -68,6 +68,12 @@ def same_company(a: str, b: str) -> bool:
     return len(short) >= 5 and len(long_) - len(short) <= 2 and long_.startswith(short)
 
 
+THEME_RUN_NEED = "theme_run_seconds and theme_run_cost_usd in the package trace"
+NEEDS = {  # metrics that exist only when the input carries what they are computed from
+    "theme_run_seconds": THEME_RUN_NEED, "theme_run_cost_usd": THEME_RUN_NEED, "kalt_seconds": THEME_RUN_NEED, "kalt_cost_usd": THEME_RUN_NEED,
+    "recall_world": "an `index` map in every case", "recall_world_em": "an `index` map in every case",
+    "recall_in_universe": "--universe",
+}
 _HOLDING = {"holding", "holdings", "reit"}  # dropped only by the looser second pass, see `resolve`
 
 
@@ -232,9 +238,10 @@ def aggregate(rows: list[dict[str, float | None]]) -> dict[str, float | None]:
 
 
 def gate_failures(totals: dict[str, float | None], thresholds: dict[str, float], missing: list[str]) -> list[str]:
-    unknown = set(thresholds) - set(totals)
-    if unknown:
-        raise ValueError(f"unknown threshold {sorted(unknown)[0]!r}: use one of {', '.join(k for k in totals if k not in ('core', 'reachable'))}")
+    for key in sorted(set(thresholds) - set(totals)):
+        if key in NEEDS:
+            raise ValueError(f"threshold {key!r} needs {NEEDS[key]}")
+        raise ValueError(f"unknown threshold {key!r}: use one of {', '.join(sorted(set(totals) | set(NEEDS) - {'core', 'reachable'}))}")
     failures = [f"GATE FAIL {case}: no package" for case in missing]
     for key, limit in thresholds.items():
         value = totals[key]
