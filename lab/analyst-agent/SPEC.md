@@ -47,7 +47,7 @@ This is a prototype in arp-lab (see `LAB.md`); after Steffen's verdict it is por
 | G index | M5 (early) | full-text index of the latest annual report for MSCI World companies (data job); then MSCI EM and off-ledger pure plays of the catalog themes in the eval set (D3) | documents in the index |
 | H thread | M1 | Agent-screen thread `#/agent/analyst/<brief_id>`: brief, progress, package (D7) | none |
 
-Slice E rules: the checker is deterministic (no model call). A number counts as quoted if any evidence quote contains it in German or English format; a hyphen after a word character is a range, not a minus; a claim without numbers and with a non-blank quote is `supported` with the reason "quoted, but the claim has no numbers to check".
+Slice E rules: the checker is deterministic (no model call). A claim number counts as quoted only if an evidence quote contains it, in German or English format, with the same unit: the unit is the word after the number in the claim text (`%`, `GWh`, `employees`, a scale word with its currency), and a bare year (1900 to 2100) has no unit. A number without a unit is never `supported` below 10 and needs only to appear in the quote from 10 up. A hyphen after a word character is a range, not a minus. A claim without numbers and with a non-blank quote is `supported` with the reason "quoted, but the claim has no numbers to check".
 
 Interfaces (pydantic, in `backend/arp/analyst/models.py`, written by slice B first and only extended later):
 

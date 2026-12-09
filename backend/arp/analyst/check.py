@@ -18,6 +18,7 @@ _SPACED_RE = re.compile(r"\d{1,3}(?: \d{3})+(?!\d)")
 # easily a footnote, a list item or a count of something else, so it is never supported; years and larger numbers still need
 # to appear in the quote.
 _MIN_BARE_NUMBER = 10
+_MIN_YEAR, _MAX_YEAR = 1900, 2100
 _UNIT_ALIASES = {
     **dict.fromkeys(("%", "percent", "prozent", "pct"), "%"),
     **dict.fromkeys(("eur", "euro", "euros", "\u20ac"), "eur"),
@@ -29,39 +30,7 @@ _UNIT_ALIASES = {
 }
 _CURRENCIES = {"eur", "usd", "gbp"}
 _SCALES = {"million", "billion", "thousand"}
-_STOP_WORDS = frozenset(
-    [
-        "a",
-        "an",
-        "and",
-        "are",
-        "as",
-        "at",
-        "by",
-        "for",
-        "from",
-        "in",
-        "is",
-        "of",
-        "on",
-        "or",
-        "per",
-        "the",
-        "to",
-        "vs",
-        "was",
-        "were",
-        "with",
-        "und",
-        "oder",
-        "von",
-        "im",
-        "in",
-        "der",
-        "die",
-        "das",
-    ]
-)
+_STOP_WORDS = frozenset(re.findall(r"\w+", "a an and as at by for in is of on or per the to vs und oder von im der die das"))
 _AFTER_RE = re.compile(r"\.?[ \u00a0]?(%|[^\W\d_][\w/]*|[\u20ac$\u00a3])")
 _BEFORE_RE = re.compile(r"(?:^|[\s(])(EUR|USD|GBP|[\u20ac$\u00a3])\s?$", re.IGNORECASE)
 
@@ -73,8 +42,14 @@ def _occurrences(text: str) -> list[tuple[list[float], frozenset[str] | None]]:
     out = []
     for token, start, end in found:
         values = [v for mark in ("point", "comma") if (v := parse_number(token, mark)[0]) is not None]
-        out.append((list(dict.fromkeys(values)), _unit(text, start, end)))
+        unit = None if _is_year(token) else _unit(text, start, end)
+        out.append((list(dict.fromkeys(values)), unit))
     return out
+
+
+def _is_year(token: str) -> bool:
+    """A bare four-digit year is written without a unit on both sides ("In 2024 ..." and "During 2024, ...")."""
+    return token.isdigit() and _MIN_YEAR <= int(token) <= _MAX_YEAR
 
 
 def numbers_in(text: str) -> list[float]:

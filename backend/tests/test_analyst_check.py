@@ -126,3 +126,8 @@ def test_a_year_or_number_from_10_up_needs_no_unit_but_must_be_in_the_quote():
     assert check([_claim("x", [2030.0], "Net zero by 2030.", text="Net zero by 2030")])[0].verdict == "supported"
     assert check([_claim("x", [12.0], "12 sites", text="see section 12")])[0].verdict == "supported"
     assert check([_claim("x", [2031.0], "Net zero by 2030.", text="Net zero by 2031")])[0].verdict == "unsupported"
+
+
+def test_a_year_has_no_unit_on_either_side():
+    claim = _claim("x", [2024.0, 3.0], "During 2024, the company deployed 3.0 GWh", text="In 2024 Fluence deployed 3.0 GWh")
+    assert check([claim])[0].verdict == "supported"
