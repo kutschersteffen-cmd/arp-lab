@@ -13,7 +13,7 @@ from arp.cli import app as cli
 from arp.config import Settings
 from arp.db import models as m
 from arp.db.companies import resolve
-from arp.db.postgres_models import ChunkEmbeddingModel, DocumentChunkModel
+from arp.db.postgres_models import ChunkEmbeddingModel, DocumentChunkModel, DocumentSectionModel
 from arp.db.session import transaction
 from arp.retrieval import embeddings
 from arp.retrieval import sections as sec
@@ -67,13 +67,14 @@ def ledger(pg, store):
     return ids
 
 
-def register(dsn: str, store: DocumentContentStore, company, key: str, published: date, doc_type: str = "10-K") -> str:
+def register(dsn: str, store: DocumentContentStore, company, key: str, published: date, doc_type: str = "10-K",
+             text: str | None = None, source_url: str | None = None) -> str:
     """A registry row whose parsed text is already in the content store, as after `arp documents warm`."""
-    store.store(key, key_kind="file_bytes", parser_version="pv1", source_suffix=".htm", byte_size=1, text=TEXT + key,
+    store.store(key, key_kind="file_bytes", parser_version="pv1", source_suffix=".htm", byte_size=1, text=text or TEXT + key,
                 page_breaks=[], table_spans=[], parse_report={})
     with transaction(dsn) as s:
         s.add(m.Document(doc_id=f"doc_{key}", company_id=company, doc_type=doc_type, title=key, content_key=key,
-                         published_at=published))
+                         published_at=published, source_url=source_url))
     return f"doc_{key}"
 
 
@@ -86,6 +87,22 @@ def test_only_the_latest_report_of_each_universe_company_is_indexed(settings, st
     report = index_latest_annual_reports(settings, store, "msci_world", AS_OF)
     assert (report.indexed, report.no_report, report.failed) == (1, 2, [])  # Beta's report is too old, Gamma has none
     assert chunk_docs(settings.postgres_dsn) == {"doc_alpha-new"}
+
+
+def test_a_missing_company_says_why(settings, store, ledger, tmp_path):
+    index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    with transaction(settings.postgres_dsn) as s:
+        why = {c.name: c.reason for c in coverage(s, "msci_world", AS_OF).missing}
+    assert why == {"Beta": f"latest annual report too old ({AS_OF - timedelta(days=730)})", "Gamma": "no annual report registered"}
+    register(settings.postgres_dsn, store, ledger["Gamma"], "gamma-new", AS_OF - timedelta(days=10))
+    with transaction(settings.postgres_dsn) as s:
+        assert {c.reason for c in coverage(s, "msci_world", AS_OF).missing if c.name == "Gamma"} == {"registered, not indexed"}
+
+
+def test_a_report_older_than_a_year_and_a_half_is_never_indexed_however_it_got_registered(settings, store, ledger):
+    register(settings.postgres_dsn, store, ledger["Gamma"], "gamma-2011", date(2011, 6, 24), doc_type="20-F")
+    report = index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    assert report.no_report == 2 and "doc_gamma-2011" not in chunk_docs(settings.postgres_dsn)
 
 
 def test_a_rerun_skips_what_is_indexed_and_no_vectors_are_stored(settings, store, ledger, monkeypatch):
@@ -204,6 +221,74 @@ def test_limit_and_progress(settings, store, ledger):
     assert seen == [(1, 1)] and report.indexed == 1  # Alpha comes first by name
 
 
+LONG = "".join(f"Paragraph {i} about grid-scale battery storage and lithium supply. " * 3 + "\n" for i in range(150))
+
+
+def pages_of(dsn: str, doc_id: str) -> list[int]:
+    with transaction(dsn) as s:
+        return sorted(set(s.scalars(select(DocumentChunkModel.page).where(DocumentChunkModel.doc_id == doc_id))))
+
+
+def test_text_page_breaks_cut_at_line_breaks_and_cover_the_text():
+    from arp.ingestion.outline import text_page_breaks
+
+    breaks = text_page_breaks(LONG)
+    assert breaks[0] == 0 and breaks == sorted(set(breaks)) and breaks[-1] < len(LONG)
+    assert all(LONG[b - 1] == "\n" for b in breaks[1:])
+    assert all(b - a <= 3_000 for a, b in zip(breaks, [*breaks[1:], len(LONG)], strict=True))
+    assert text_page_breaks("short text") == [0]
+
+
+def test_an_html_filing_gets_text_pages_and_a_file_without_markup_keeps_page_one(settings, store, ledger):
+    register(settings.postgres_dsn, store, ledger["Gamma"], "gamma-10k", AS_OF - timedelta(days=5), text=LONG,
+             source_url="https://www.sec.gov/Archives/edgar/data/1/000000000026000001/gamma-20251231.htm")
+    index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    assert len(pages_of(settings.postgres_dsn, "doc_gamma-10k")) > 3
+    assert pages_of(settings.postgres_dsn, "doc_alpha-new") == [1]  # no source_url: not known to be HTML
+
+
+def test_a_nul_byte_in_the_text_does_not_stop_the_report_from_being_indexed(settings, store, ledger):
+    register(settings.postgres_dsn, store, ledger["Gamma"], "gamma-nul", AS_OF - timedelta(days=5), text="# Item 1\nbattery\x00storage systems\n")
+    report = index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    assert report.failed == [] and "doc_gamma-nul" in chunk_docs(settings.postgres_dsn)
+
+
+def test_a_report_indexed_on_page_one_gets_its_text_pages_on_the_next_run(settings, store, ledger):
+    doc_id = register(settings.postgres_dsn, store, ledger["Gamma"], "gamma-10k", AS_OF - timedelta(days=5), text=LONG,
+                      source_url="https://www.sec.gov/Archives/edgar/data/1/000000000026000001/gamma-20251231.htm")
+    index_documents([SourceDocument(doc_id=doc_id, company_id=str(ledger["Gamma"]), doc_type=DocType.ANNUAL_REPORT_10K, title="t",
+                                    full_text=LONG, content_key="gamma-10k", parser_version="pv1")], settings, embed=False)
+    assert pages_of(settings.postgres_dsn, doc_id) == [1]
+    again = index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    assert again.repaged > 0 and len(pages_of(settings.postgres_dsn, doc_id)) > 3
+    with transaction(settings.postgres_dsn) as s:
+        assert s.scalar(select(func.max(DocumentSectionModel.page_end))) > 3
+    assert index_latest_annual_reports(settings, store, "msci_world", AS_OF).repaged == 0
+
+
+def fake_vectors(texts):
+    import numpy as np
+
+    return np.ones((len(texts), 384), dtype=np.float32)
+
+
+def vector_count(dsn: str) -> int:
+    with transaction(dsn) as s:
+        return s.scalar(select(func.count()).select_from(ChunkEmbeddingModel))
+
+
+def test_embed_stores_a_vector_per_chunk_and_adds_them_to_an_index_without(settings, store, ledger, monkeypatch):
+    index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    assert vector_count(settings.postgres_dsn) == 0
+    monkeypatch.setattr(embeddings, "embed_texts", fake_vectors)
+    again = index_latest_annual_reports(settings, store, "msci_world", AS_OF, embed=True)
+    with transaction(settings.postgres_dsn) as s:
+        chunks = s.scalar(select(func.count()).select_from(DocumentChunkModel))
+    assert (again.indexed, again.unchanged) == (0, 1) and vector_count(settings.postgres_dsn) == chunks > 0
+    monkeypatch.setattr(embeddings, "embed_texts", lambda texts: (_ for _ in ()).throw(AssertionError("all chunks have vectors")))
+    assert index_latest_annual_reports(settings, store, "msci_world", AS_OF, embed=True).unchanged == 1
+
+
 def test_cli_coverage_prints_the_count_and_writes_the_missing(settings, store, ledger, tmp_path):
     index_latest_annual_reports(settings, store, "msci_world", AS_OF)
     out = tmp_path / "missing.csv"
@@ -212,6 +297,7 @@ def test_cli_coverage_prints_the_count_and_writes_the_missing(settings, store, l
     assert res.stdout == "msci_world: 1/3 companies with their latest annual report in the full-text index\n"
     assert [r["name"] for r in csv.DictReader(out.open())] == ["Beta", "Gamma"]
     assert next(csv.DictReader(out.open()))["isin"] == "XS0000000001"
+    assert [r["reason"] for r in csv.DictReader(out.open())][1] == "no annual report registered"
 
 
 def test_cli_rejects_an_unknown_universe(settings, store, ledger):
@@ -315,3 +401,64 @@ def test_cli_rejects_an_unreadable_universe_file(settings, store, ledger, tmp_pa
     path.write_bytes(b"not a workbook")
     res = CliRunner().invoke(cli, ["documents", "coverage", "--universe", "em", "--universe-file", str(path)])
     assert res.exit_code != 0
+
+
+def local_registry(documents_dir, store):
+    from arp.ingestion.local_files import LocalFileDocumentSource
+    from arp.ingestion.registry import DocumentSourceRegistry
+
+    return DocumentSourceRegistry([LocalFileDocumentSource(documents_dir, content_store=store)])
+
+
+def write_manifest(path, rows):
+    path.write_text("isin,file,published,title,url\n" + "".join(",".join(r) + "\n" for r in rows))
+
+
+def test_downloaded_reports_are_registered_under_the_ledger_company_and_indexed(settings, store, ledger, tmp_path):
+    from arp.retrieval.local_ingest import ingest_local_reports
+
+    files = tmp_path / "dl"
+    files.mkdir()
+    (files / "gamma.txt").write_text(TEXT + "gamma annual report")
+    manifest = tmp_path / "manifest.csv"
+    write_manifest(manifest, [
+        ("XS0000000002", "gamma.txt", (AS_OF - timedelta(days=40)).isoformat(), "Gamma AR 2025", "https://example.test/gamma.pdf"),
+        ("XS0000000002", "missing.txt", "2026-01-01", "", ""),
+        ("XS9999999999", "gamma.txt", "2026-01-01", "", ""),
+        ("XS0000000002", "gamma.txt", "01.02.2026", "", "")])
+    with transaction(settings.postgres_dsn) as s:
+        companies_before = s.scalar(select(func.count()).select_from(m.Company))
+    report = ingest_local_reports(settings.postgres_dsn, local_registry(tmp_path / "docs", store), tmp_path / "docs", manifest, files)
+    assert report.registered == 1
+    assert [p.split(": ")[1] for p in report.problems] == [
+        "file not found in the folder", "company not in the ledger", "published must be YYYY-MM-DD, got '01.02.2026'"]
+    with transaction(settings.postgres_dsn) as s:
+        assert s.scalar(select(func.count()).select_from(m.Company)) == companies_before
+        doc = s.scalars(select(m.Document).where(m.Document.company_id == ledger["Gamma"])).one()
+        assert (doc.published_at, doc.title, doc.source_url, doc.doc_type) == (
+            AS_OF - timedelta(days=40), "Gamma AR 2025", "https://example.test/gamma.pdf", "10-K")
+    indexed = index_latest_annual_reports(settings, store, "msci_world", AS_OF)
+    assert indexed.indexed == 2  # Alpha and the ingested Gamma report
+    with transaction(settings.postgres_dsn) as s:
+        assert coverage(s, "msci_world", AS_OF).indexed == 2
+
+
+def test_a_manifest_without_the_required_columns_is_refused(tmp_path):
+    from arp.retrieval.local_ingest import ManifestError, read_manifest
+
+    path = tmp_path / "m.csv"
+    path.write_text("isin,file\nX,y\n")
+    with pytest.raises(ManifestError, match="missing column published"):
+        read_manifest(path)
+
+
+def test_a_file_outside_the_folder_is_not_copied(settings, store, ledger, tmp_path):
+    from arp.retrieval.local_ingest import ingest_local_reports
+
+    files = tmp_path / "dl"
+    files.mkdir()
+    (tmp_path / "secret.txt").write_text(TEXT)
+    manifest = tmp_path / "manifest.csv"
+    write_manifest(manifest, [("XS0000000002", "../secret.txt", "2026-01-01", "", "")])
+    report = ingest_local_reports(settings.postgres_dsn, local_registry(tmp_path / "docs", store), tmp_path / "docs", manifest, files)
+    assert report.registered == 0 and not (tmp_path / "docs").exists()

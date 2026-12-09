@@ -24,7 +24,7 @@ BYD is `core` for Netzspeicher. Pure plays outside MSCI World/EM stay in `core` 
 ## Page convention
 
 `page` is the **physical, 1-based PDF page**, counted the way ingestion counts `page_breaks`, not the printed page number.
-Every fact now comes from a PDF report (SEC filings that exist only as HTML were swapped for PDF facts, because HTML has no pages in ingestion).
+Every fact now comes from a PDF report (SEC filings that exist only as HTML were swapped for PDF facts, because HTML has no pages in ingestion: the annual-report index numbers such a filing in text pages of about 3,000 characters, which are not printed or PDF pages).
 For the ASML extract the PDF has 6 pages (printed 53/54 = PDF 5/6). Values are as reported, in the unit given (`m` = million, `bn` = billion).
 Fiscal year = the latest full year available on 2026-12-08 at the time of drafting (Tokyo Electron, Daikin and the KLA and Lam 10-Ks end in March or June 2025).
 All 40 values were read from the downloaded PDFs and checked again against the stated PDF page by a script.
