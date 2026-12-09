@@ -7,12 +7,12 @@ ess-tech,ESS Tech,GWH,,US,,other,Grid-scale battery storage
 invinity-energy-systems,Invinity Energy Systems,IES,,United Kingdom,,other,Grid-scale battery storage
 gresham-house-energy-storage-fund,Gresham House Energy Storage Fund,GRID,,United Kingdom,,other,Grid-scale battery storage
 gore-street-energy-storage-fund,Gore Street Energy Storage Fund,GSF,,United Kingdom,,other,Grid-scale battery storage
-sungrow-power-supply,Sungrow Power Supply,300274,,China,,em,Grid-scale battery storage
-contemporary-amperex-technology-catl,Contemporary Amperex Technology (CATL),300750,,China,,em,Grid-scale battery storage
-byd-company,BYD Company,1211,,China,,em,Grid-scale battery storage
-lg-energy-solution,LG Energy Solution,373220,,South Korea,,em,Grid-scale battery storage
+sungrow-power-supply,Sungrow Power Supply,300274,,China,CNE1000018M7,em,Grid-scale battery storage
+contemporary-amperex-technology-catl,Contemporary Amperex Technology (CATL),300750,,China,CNE100003662,em,Grid-scale battery storage
+byd-company,BYD Company,1211,,China,CNE100000296,em,Grid-scale battery storage
+lg-energy-solution,LG Energy Solution,373220,,South Korea,KR7373220003,em,Grid-scale battery storage
 w-rtsil,Wärtsilä,WRT1V,,Finland,,other,Grid-scale battery storage
-eve-energy,EVE Energy,300014,,China,,em,Grid-scale battery storage
+eve-energy,EVE Energy,300014,,China,CNE100000GS4,em,Grid-scale battery storage
 nel-asa,Nel ASA,NEL,,Norway,NO0010081235,other,Electrolysers
 itm-power-plc,ITM Power plc,ITM,,United Kingdom,GB00B0130H42,other,Electrolysers
 thyssenkrupp-nucera-ag-co-kgaa,thyssenkrupp nucera AG & Co. KGaA,NCH2,,Germany,DE000NCA0001,other,Electrolysers
@@ -22,7 +22,7 @@ hydrogenpro-asa,HydrogenPro ASA,HYPRO,,Norway,,other,Electrolysers
 industrie-de-nora-s-p-a,Industrie De Nora S.p.A.,DNR,,Italy,,other,Electrolysers
 next-hydrogen-solutions-inc,Next Hydrogen Solutions Inc.,NXH,1130713,Canada,,other,Electrolysers
 fuelcell-energy-inc,"FuelCell Energy, Inc.",FCEL,886128,United States,,other,Electrolysers
-midea-group,Midea Group,000333,,China,,em,Heat pump installation
+midea-group,Midea Group,000333,,China,CNE100006M58,em,Heat pump installation
 gree-electric-appliances,Gree Electric Appliances,000651,,China,,other,Heat pump installation
 corona-corporation,Corona Corporation,5909,,Japan,,other,Heat pump installation
 instalco-ab,Instalco AB,INSTAL,,Sweden,,other,Heat pump installation
@@ -43,9 +43,9 @@ modine-manufacturing,Modine Manufacturing,MOD,67347,United States,US6078281002,o
 munters-group,Munters Group,MTRS,,Sweden,,other,Efficient space cooling (data centre cooling)
 aaon,AAON,AAON,824142,United States,,other,Efficient space cooling (data centre cooling)
 carel-industries,Carel Industries,CRL,,Italy,,other,Efficient space cooling (data centre cooling)
-shenzhen-envicool-technology,Shenzhen Envicool Technology,002837,,China,,em,Efficient space cooling (data centre cooling)
+shenzhen-envicool-technology,Shenzhen Envicool Technology,002837,,China,CNE100002CC3,em,Efficient space cooling (data centre cooling)
 auras-technology,Auras Technology,3324,,Taiwan,,other,Efficient space cooling (data centre cooling)
-asia-vital-components,Asia Vital Components,3017,,Taiwan,,em,Efficient space cooling (data centre cooling)
+asia-vital-components,Asia Vital Components,3017,,Taiwan,TW0003017000,em,Efficient space cooling (data centre cooling)
 aixtron,Aixtron,AIXA,,Germany,DE000A0WMPJ6,other,Semiconductors (semiconductor equipment)
 camtek,Camtek,CAMT,,Israel,IL0010952641,other,Semiconductors (semiconductor equipment)
 axcelis-technologies,Axcelis Technologies,ACLS,1113232,United States,US0545402085,other,Semiconductors (semiconductor equipment)
@@ -60,7 +60,7 @@ broadwind-inc,"Broadwind, Inc.",BWEN,1120370,United States,,other,Onshore wind (
 cs-wind-corporation,CS Wind Corporation,112610.KS,,South Korea,,other,Onshore wind (wind turbine suppliers)
 zhejiang-windey-co-ltd,"Zhejiang Windey Co., Ltd.",300772.SZ,,China,,other,Onshore wind (wind turbine suppliers)
 sany-renewable-energy-co-ltd,"Sany Renewable Energy Co., Ltd.",688349.SS,,China,,other,Onshore wind (wind turbine suppliers)
-dongfang-electric-corporation-ltd,Dongfang Electric Corporation Ltd.,1072.HK,,China,,em,Onshore wind (wind turbine suppliers)
+dongfang-electric-corporation-ltd,Dongfang Electric Corporation Ltd.,1072.HK,,China,CNE000000J28,em,Onshore wind (wind turbine suppliers)
 gurit-holding-ag,Gurit Holding AG,GURN.SW,,Switzerland,,other,Onshore wind (wind turbine suppliers)
 chargepoint-holdings,ChargePoint Holdings,CHPT,1777393,US,,other,EV charging
 evgo,EVgo,EVGO,1821159,US,,other,EV charging
@@ -75,4 +75,4 @@ beam-global,Beam Global,BEEM,1398805,US,,other,EV charging
 nuvve-holding,Nuvve Holding,NVVE,1836875,US,,other,EV charging
 sk-signet,SK Signet,299660,,South Korea,,other,EV charging
 qingdao-tgood-electric,Qingdao TGOOD Electric,300001,,China,,other,EV charging
-delta-electronics,Delta Electronics,2308,,Taiwan,,em,EV charging
+delta-electronics,Delta Electronics,2308,,Taiwan,TW0002308004,em,EV charging

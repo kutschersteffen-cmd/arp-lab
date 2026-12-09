@@ -44,15 +44,30 @@ off-ledger proposal step (`arp.analyst.steps.propose_off_ledger`, same system pr
 No model key exists in the cloud, so a Claude subagent stood in (one call per theme, no tools, "already in the universe" empty because
 no theme run was available; the reason sentences were not kept). `data/build_proposed_universe.py` turns it into
 `data/proposed_universe.csv`: 77 companies outside MSCI World (ISINs are as the model gave them, unchecked; CIK from the SEC ticker list
-for US tickers). Use it like the other universe files:
+for US tickers). Use it like the other universe files. Clean rebuild of the scratch ledger from the proposed universe (no gold-derived report, no vectors; run from the repo root, a Postgres with
+the `vector` extension, `ARP_POSTGRES_DSN`, `ARP_DOCUMENT_STORE_DIR`, `ARP_DOCUMENTS_DIR`, `ARP_EDGAR_USER_AGENT` set; about 10 minutes):
 
-    arp documents annual-index --universe proposed --universe-file lab/analyst-agent/data/proposed_universe.csv --fetch
-    arp documents coverage --universe proposed --universe-file lab/analyst-agent/data/proposed_universe.csv --missing proposed_missing.csv
+    arp db upgrade
+    U=lab/analyst-agent/universes; D=lab/analyst-agent/data
+    arp documents annual-index --universe proposed --universe-file $D/proposed_universe.csv --fetch      # EDGAR: 19 filers
+    arp documents fetch-hkex --universe-file $D/proposed_universe.csv --aliases $U/hkex_aliases.csv --out /tmp/hk     # 4 reports
+    arp documents fetch-urls --urls $D/report_urls.csv --out /tmp/urls                                  # 44 reports
+    arp documents ingest-local --manifest /tmp/hk/manifest.csv --files /tmp/hk
+    arp documents ingest-local --manifest /tmp/urls/manifest.csv --files /tmp/urls                      # about 6 min (pypdf)
+    arp documents annual-index --universe proposed --universe-file $D/proposed_universe.csv             # no --embed
+    arp documents coverage --universe proposed --universe-file $D/proposed_universe.csv --missing proposed_missing.csv
 
-Measured on the scratch ledger: 23 of 77 (EDGAR for 19 US filers and earlier registered reports); the other 54 have no source yet.
+The World ledger (`import-strata`) is not needed for this universe. Add `--embed` to the second `annual-index` only for a shortlist
+(about 6 chunks/s on 4 cores).
 
-`data/report_urls.csv` lists the three proposed companies whose report no source reached and whose link was found on the investor page or
-the exchange (LG Energy Solution, Sungrow, EVE Energy), with a `language` column; the rest of the 54 still need a link or a local file
-(`arp documents fetch-urls --urls data/report_urls.csv --out DIR`, then `ingest-local`). Not English: LG ES (Korean business report; English
-financial statements exist), EVE (Chinese). The full-text index uses the `simple` configuration, so English theme keywords find nothing in
-Korean or Chinese text; count such a company as indexed, not as findable by an English query.
+Measured on a freshly built scratch ledger: EDGAR alone 19 of 77; with HKEXnews and the URL list **66 of 77**, 66 documents, 83,353 chunks,
+all published 2025-12-17 or later (inside the 548-day window), no vectors. Still without a source (11): ESS Tech, Auras Technology,
+Asia Vital Components, Camtek, Suzlon, TPI Composites, CS Wind, Wallbox, Pod Point (PDF not readable by pypdf), ADS-TEC Energy, SK Signet.
+The `reason` column of `proposed_missing.csv` says so.
+
+`data/report_urls.csv` (44 rows, one per company, keyed by ISIN for EM-index companies and by `company_id` for the others) holds links found
+on the investor page, the exchange or a filing site, all checked to download as PDF. The `language` column marks what is not English:
+LG ES (Korean; English financial statements exist), EVE, Gree, Hexing, Envicool, Windey, Sany Renewable, Phnix, TGOOD (Chinese), Corona
+(Japanese), Meier Tobler (German), Industrie De Nora (Italian). `note` marks partial documents (financial statements only: Delta, Enapter,
+Tantalus; Sungrow English summary). The full-text index uses the `simple` configuration, so English theme keywords find nothing in
+Korean, Chinese or Japanese text; count such a company as indexed, not as findable by an English query.
