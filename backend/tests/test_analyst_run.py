@@ -7,6 +7,7 @@ import pytest
 from pydantic import BaseModel
 
 from arp.analyst import steps as analyst_steps
+from arp.analyst.check import check as check_claims
 from arp.analyst.models import AnalystBrief, AnalystPackage, BriefTheme, ClaimVerdict, Rating, RunBudget, ThemeStatus, Verdict
 from arp.analyst.ports import PORTS, call_port
 from arp.analyst.run import STEP_NAMES, StopRun, run_package
@@ -151,8 +152,8 @@ def test_step_may_end_the_run_with_its_own_reason():
 
 
 def match(company="c1", name="Acme", verdict=MatchVerdict.INCLUDE, est=ExposureEstimate.SIGNIFICANT, rationale="Sells 40 percent. More.",
-          page=3) -> CompanyMatch:
-    cite = Citation(doc_id="doc_1", doc_type=DocType.ANNUAL_REPORT_10K, quote="q", grounded=page is not None, page=page)
+          page=3, quote="We sell 40 percent of our output as storage.") -> CompanyMatch:
+    cite = Citation(doc_id="doc_1", doc_type=DocType.ANNUAL_REPORT_10K, quote=quote, grounded=page is not None, page=page)
     return CompanyMatch(company_id=company, name=name, activity_id="a", activity_name="A", verdict=verdict, exposure_estimate=est,
                         confidence=0.8, adjudicator_rationale=rationale, citations=[cite])
 
@@ -219,7 +220,8 @@ def test_wire_registers_the_rating_check_and_deck_ports(monkeypatch):
 
 
 def test_claim_numbers_use_the_checkers_parser_so_german_and_signed_numbers_survive():
-    member = analyst_steps.members_from_matches([match("c1", rationale="Umsatz 1.234,5 Mio und -3,2 Prozent. Mehr.")], [])
+    member = analyst_steps.members_from_matches([match("c1", rationale="Umsatz 1.234,5 Mio und -3,2 Prozent. Mehr.",
+                                                       quote="Der Umsatz betrug 1.234,5 Mio und sank um -3,2 Prozent.")], [])
     numbers = analyst_steps.claims_from_universe(member)[0].numbers
     assert 1234.5 in numbers and -3.2 in numbers
 
@@ -272,3 +274,53 @@ def test_off_ledger_members_get_no_band_and_an_open_point(monkeypatch):
                     analyst_steps.off_ledger_members([analyst_steps.OffLedgerCompany(name="Nel", reason="r")], [], [])[0]]
     asyncio.run(analyst_steps.rating(pkg, StandInLLM()))
     assert pkg.open_points == ["Ohne Band (nicht im Ledger): Nel"]
+
+
+def test_a_rationale_is_cut_at_a_sentence_end_not_at_an_abbreviation():
+    cut = analyst_steps.first_sentence
+    assert cut("AES builds storage and has a U.S. fleet of 3.0 GWh. More text.") == "AES builds storage and has a U.S. fleet of 3.0 GWh"
+    assert cut("Tesla Inc. sells packs. More.") == "Tesla Inc. sells packs"
+    assert cut("Sold in the U.S. And abroad.") == "Sold in the U.S. And abroad"  # a capital after an initial is no sentence start
+    assert cut("Sells 40 percent") == "Sells 40 percent" and cut("") == ""
+
+
+def test_a_rationale_number_the_evidence_lacks_becomes_a_claim_from_the_evidence():
+    """AC-14 root cause: the claim said "3.0 GWh", the one quote did not, so every claim was unsupported."""
+    member = analyst_steps.members_from_matches([match(rationale="Runs 3.0 GWh of storage. More.",
+                                                       quote="Intro without figures. Revenue grew 12 percent in 2025. Outlook.")], [])
+    claim = analyst_steps.claims_from_universe(member)[0]
+    assert claim.text == "Acme: Revenue grew 12 percent in 2025." and 12.0 in claim.numbers and 3.0 not in claim.numbers
+    assert [e.quote for e in claim.evidence] == ["Intro without figures. Revenue grew 12 percent in 2025. Outlook."]
+    assert check_claims([claim])[0].verdict == "supported"
+
+
+def test_a_member_whose_evidence_has_no_number_gets_no_claim_for_a_rationale_with_numbers(monkeypatch):
+    members = analyst_steps.members_from_matches([match(rationale="Runs 3.0 GWh. More.", quote="No figures here."),
+                                                  match("c2", "Beta", rationale="Pure play. More.", quote="No figures here.")], [])
+    assert [c.text for c in analyst_steps.claims_from_universe(members)] == ["Beta: Pure play"]
+    monkeypatch.setattr(PORTS, "check", lambda claims: [])
+    pkg = package()
+    pkg.universe = members
+    asyncio.run(analyst_steps.check(pkg, StandInLLM()))
+    assert pkg.open_points == ["Keine Zahl im Beleg: Acme"]
+
+
+def test_fill_gaps_takes_the_passage_with_a_number_and_the_checked_claims_then_cover_it(monkeypatch):
+    """Netzspeicher-like: the theme run cites a quote without a figure, the rationale names one; evidence_cov was 0.00."""
+    from arp.analyst.check import check as check_claims
+    from arp.analyst.ports import PORTS
+    from arp.analyst.scoring import _evidence_cov
+    from arp.retrieval import evidence as ev
+
+    passages = [type("P", (), {"doc_id": "d1", "page": 1, "text": "Our mission is clean power."})(),
+                type("P", (), {"doc_id": "d2", "page": 7, "text": "Backlog. Deployed capacity reached 3.0 GWh in 2025. More."})()]
+    seen = []
+    monkeypatch.setattr(ev, "find_evidence", lambda req, settings: seen.append(req.k) or type("E", (), {"passages": passages})())
+    monkeypatch.setattr(PORTS, "check", check_claims)
+    pkg = package()
+    pkg.universe = analyst_steps.members_from_matches(
+        [match(rationale="Deployed 3.0 GWh of storage. More.", quote="A pure play in storage.")], [])
+    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, None))
+    assert seen == [3] and [(e.doc_id, e.page, e.quote) for e in pkg.universe[0].evidence][-1] == ("d2", 7, "Deployed capacity reached 3.0 GWh in 2025.")
+    asyncio.run(analyst_steps.check(pkg, None))
+    assert _evidence_cov(pkg.model_dump(mode="json")) == 1.0 and pkg.open_points == []

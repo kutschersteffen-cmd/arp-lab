@@ -87,11 +87,13 @@ def test_unknown_brief_unconfirmed_brief_and_unknown_run(api, pg):
     assert api.post("/api/analyst/runs", json={"brief_id": unconfirmed, "time_budget_s": 0}).status_code == 422
 
 
-def theme_run(pg, tmp_path, taxonomy_version=1, matches=()):
-    store = RunStore(pg, tmp_path)
+def theme_run(pg, tmp_path, taxonomy_version=1, matches=(), failed=0, store=None):
+    store = store or RunStore(pg, tmp_path)
     run_id = JobManager(store).create_run(
         "theme", {"taxonomy_id": "tax_1", "taxonomy_version": taxonomy_version}, company_count=len(matches)).run_id
     store.append_result(run_id, {"company_matches": [m.model_dump(mode="json") for m in matches]})
+    if failed:
+        JobManager(store).record_progress(run_id, failed_delta=failed)
     JobManager(store).finish_run(run_id)
     return store
 
@@ -103,6 +105,16 @@ def test_universe_step_reads_the_theme_run_of_the_briefs_taxonomy_version(pg, tm
         question="q", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
     asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=OffLedgerProposals())))
     assert [m.name for m in pkg.universe] == ["Acme"]
+
+
+def test_a_partly_finished_theme_run_counts_when_it_is_the_newest_with_matches(pg, tmp_path):
+    store = theme_run(pg, tmp_path, matches=[match("old", "Old")])
+    theme_run(pg, tmp_path, matches=[match("c1", "Acme")], failed=2, store=store)
+    theme_run(pg, tmp_path, matches=[], failed=1, store=store)  # newest, but without matches: skipped
+    pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
+        question="q", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
+    asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=OffLedgerProposals())))
+    assert [m.name for m in pkg.universe] == ["Acme"] and pkg.open_points == ["Themenlauf unvollständig"]
 
 
 def test_universe_step_without_a_finished_theme_run_is_a_cold_theme(pg, tmp_path):
