@@ -66,6 +66,36 @@ def test_demand_shock_sums_segment_share_times_drop_and_reports_missing_rows():
     assert missing == ["Gone: Nothing"]
 
 
+def test_demand_drop_outside_the_us_is_scaled_and_segment_rows_win_over_product_rows(tmp_path):
+    demand = _demand()
+    scenario = {"variants": {"v": {"drops": {"snacks": 0.1}, "non_us_scale": 0.25}},
+                "exposures": [{"isin": "A", "name": "SnackCo", "segment": "Snacks", "category": "snacks", "us_share": 0.4}]}
+    rows = {("A", "Snacks"): {"share_of_axis": "0.5", "fiscal_year": "2025", "form": "10-K", "accession": "x"}}
+    out, _ = demand.at_risk(scenario, "v", rows)
+    assert out[0]["revenue_at_risk"] == round(0.5 * 0.1 * (0.4 + 0.6 * 0.25), 4)
+    csv_path = tmp_path / "seg.csv"
+    csv_path.write_text("company_id,axis_kind,segment,share_of_axis\nA,product,Snacks,0.9\nA,segment,Snacks,0.5\n")
+    assert demand.segment_rows(csv_path)[("A", "Snacks")]["share_of_axis"] == "0.5"
+
+
+def test_supply_hits_add_up_over_nodes_and_cap_at_one():
+    chain = {"nodes": [{"id": "a", "label": "A"}, {"id": "b", "label": "B"}], "edges": [],
+             "companies": [{"isin": "D", "name": "DellCo", "nodes": {"a": 0.5, "b": 0.3}},
+                           {"isin": "M", "name": "MaxCo", "nodes": {"a": 1.0}, "direct": {"share": 0.5, "note": "x"}}]}
+    rows = {r["isin"]: r for r in impact.rank(chain, {}, {"a": 0.8, "b": 0.5}, {}, {})}
+    assert rows["D"]["supply_hit"] == round(0.5 * 0.8 + 0.3 * 0.5, 4)
+    assert rows["M"]["impact"] == 1.0
+
+
+def test_revenue_shares_add_up_over_outage_labels(tmp_path):
+    csv_path = tmp_path / "seg.csv"
+    csv_path.write_text("company_id,axis_kind,segment,share_of_axis,fiscal_year,form,accession\n"
+                        "C,geography,Chile,0.2,2025,10-K,a\nC,geography,Peru,0.1,2025,10-K,a\n"
+                        "C,geography,US,0.7,2025,10-K,a\n")
+    share, note = impact.geo_shares(csv_path, {"Chile", "Peru"})["C"]
+    assert round(share, 6) == 0.3 and "Chile" in note and "Peru" in note
+
+
 def test_direct_output_share_counts_as_supply_hit():
     chain = {"nodes": [], "edges": [], "companies": [{"isin": "M", "name": "MineCo", "direct": {"share": 0.6, "note": "Chile"}}]}
     rows = impact.rank(chain, {}, {}, {}, {})

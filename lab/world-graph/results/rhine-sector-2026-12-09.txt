@@ -1,3 +1,5 @@
+$ python3 lab/world-graph/sectors.py --scenario lab/world-graph/scenarios/rhine-sector.json --top 25
+
 Scenario: Rhein-Niedrigwasser wie Herbst 2018 (ein Quartal)
 
 Shocks:

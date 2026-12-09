@@ -1,5 +1,8 @@
+$ python3 lab/world-graph/demand.py --scenario lab/world-graph/scenarios/glp1.json --variant basis
+
 Scenario: GLP-1: weniger Snacks, Süßwaren, Alkohol und Fast Food (basis)
 12.4 % of US adults take GLP-1 for weight loss (Gallup, Oct 2025) x cut per GLP-1 household (Cornell, J. Marketing Research, Dec 2025)
+  outside the US: x 0.25 (assumption: GLP-1 use for weight loss outside the US about a quarter of the US level)
   savory_snacks: -1.2%   [12.4 % x 10.1 % (Cornell)]
   sweets: -1.1%   [12.4 % x 9 % (assumption: Cornell says sweets fell, no number in the summary)]
   alcohol: -1.2%   [12.4 % x 10 % (assumption: no Cornell number)]
@@ -7,35 +10,35 @@ Scenario: GLP-1: weniger Snacks, Süßwaren, Alkohol und Fast Food (basis)
 
 Revenue at risk:
   1. Constellation Brands  1.2%
-       - Beer = 91% of FY2026 revenue (SEC XBRL 10-K, 0000016918-26-000011) x alcohol -1.2%
-       - Constellation Wines And Spirits = 9% of FY2026 revenue (SEC XBRL 10-K, 0000016918-26-000011) x alcohol -1.2%
-  2. Diageo  1.2%
-       - Spirits = 79% of FY2026 revenue (SEC XBRL 20-F, 0001628280-26-057529) x alcohol -1.2%
-       - Beer = 16% of FY2026 revenue (SEC XBRL 20-F, 0001628280-26-057529) x alcohol -1.2%
-       - Ready To Drink = 4% of FY2026 revenue (SEC XBRL 20-F, 0001628280-26-057529) x alcohol -1.2%
-  3. Hershey  1.1%
-       - North America Confectionery = 81% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-008586) x sweets -1.1%
-       - North America Salty Snacks = 11% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-008586) x savory_snacks -1.2%
-       - International = 8% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-008586) x sweets -1.1%
-  4. AB InBev  1.1%
-       - Beer Business = 89% of FY2025 revenue (SEC XBRL 20-F, 0001193125-26-088105) x alcohol -1.2%
-  5. Mondelez  1.0%
-       - Biscuits = 48% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-005345) x sweets -1.1%
-       - Chocolate = 33% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-005345) x sweets -1.1%
-       - Gum and Candy = 11% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-005345) x sweets -1.1%
-  6. McDonald's  1.0%
-       - U.S. Market = 40% of FY2025 revenue (SEC XBRL 10-K, 0000063908-26-000035) x fast_food -1.0%
-       - International Operated Markets = 51% of FY2025 revenue (SEC XBRL 10-K, 0000063908-26-000035) x fast_food -1.0%
-       - International Developmental Licensed Markets and Corporate = 9% of FY2025 revenue (SEC XBRL 10-K, 0000063908-26-000035) x fast_food -1.0%
-  7. Yum! Brands  1.0%
-       - Franchise and property revenue = 100% of FY2025 revenue (SEC XBRL 10-K, 0001041061-26-000084) x fast_food -1.0%
-  8. PepsiCo  0.6%
-       - PepsiCo Foods North America = 29% of FY2025 revenue (SEC XBRL 10-K, 0000077476-26-000007) x savory_snacks -1.2%
-       - Latin America Foods (Segment) = 11% of FY2025 revenue (SEC XBRL 10-K, 0000077476-26-000007) x savory_snacks -1.2%
-       - Asia Pacific Foods (Segment) = 5% of FY2025 revenue (SEC XBRL 10-K, 0000077476-26-000007) x savory_snacks -1.2%
-  9. General Mills  0.4%
-       - Snacks = 22% of FY2026 revenue (SEC XBRL 10-K, 0001628280-26-046466) x savory_snacks -1.2%
-       - Baking mixes and ingredients = 10% of FY2026 revenue (SEC XBRL 10-K, 0001628280-26-046466) x sweets -1.1%
-       - Super-premium ice cream = 4% of FY2026 revenue (SEC XBRL 10-K, 0001628280-26-046466) x sweets -1.1%
- 10. Monster Beverage  0.0%
-       - Alcohol Brands = 2% of FY2025 revenue (SEC XBRL 10-K, 0001104659-26-020831) x alcohol -1.2%
+       - Beer = 91% of FY2026 revenue (SEC XBRL 10-K, 0000016918-26-000011) x alcohol -1.24%
+       - Constellation Wines And Spirits = 9% of FY2026 revenue (SEC XBRL 10-K, 0000016918-26-000011) x alcohol -1.24%
+  2. Hershey  1.1%
+       - North America Confectionery = 81% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-008586) x sweets -1.10%
+       - North America Salty Snacks = 11% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-008586) x savory_snacks -1.25%
+       - International = 8% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-008586) x sweets -0.27% (0% US, estimate)
+  3. McDonald's  0.5%
+       - U.S. Market = 40% of FY2025 revenue (SEC XBRL 10-K, 0000063908-26-000035) x fast_food -0.99%
+       - International Operated Markets = 51% of FY2025 revenue (SEC XBRL 10-K, 0000063908-26-000035) x fast_food -0.25% (0% US, estimate)
+       - International Developmental Licensed Markets and Corporate = 9% of FY2025 revenue (SEC XBRL 10-K, 0000063908-26-000035) x fast_food -0.25% (0% US, estimate)
+  4. Diageo  0.5%
+       - Spirits = 79% of FY2026 revenue (SEC XBRL 20-F, 0001628280-26-057529) x alcohol -0.56% (27% US, estimate)
+       - Beer = 16% of FY2026 revenue (SEC XBRL 20-F, 0001628280-26-057529) x alcohol -0.50% (20% US, estimate)
+       - Ready To Drink = 4% of FY2026 revenue (SEC XBRL 20-F, 0001628280-26-057529) x alcohol -0.56% (27% US, estimate)
+  5. AB InBev  0.5%
+       - Beer Business = 89% of FY2025 revenue (SEC XBRL 20-F, 0001193125-26-088105) x alcohol -0.54% (25% US, estimate)
+  6. Mondelez  0.5%
+       - Biscuits = 48% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-005345) x sweets -0.52% (30% US, estimate)
+       - Chocolate = 33% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-005345) x sweets -0.52% (30% US, estimate)
+       - Gum and Candy = 11% of FY2025 revenue (SEC XBRL 10-K, 0001628280-26-005345) x sweets -0.52% (30% US, estimate)
+  7. General Mills  0.4%
+       - Snacks = 22% of FY2026 revenue (SEC XBRL 10-K, 0001628280-26-046466) x savory_snacks -1.25%
+       - Baking mixes and ingredients = 10% of FY2026 revenue (SEC XBRL 10-K, 0001628280-26-046466) x sweets -1.10%
+       - Super-premium ice cream = 4% of FY2026 revenue (SEC XBRL 10-K, 0001628280-26-046466) x sweets -1.10%
+  8. PepsiCo  0.4%
+       - PepsiCo Foods North America = 29% of FY2025 revenue (SEC XBRL 10-K, 0000077476-26-000007) x savory_snacks -1.25%
+       - Latin America Foods (Segment) = 11% of FY2025 revenue (SEC XBRL 10-K, 0000077476-26-000007) x savory_snacks -0.31% (0% US, estimate)
+       - Asia Pacific Foods (Segment) = 5% of FY2025 revenue (SEC XBRL 10-K, 0000077476-26-000007) x savory_snacks -0.31% (0% US, estimate)
+  9. Monster Beverage  0.0%
+       - Alcohol Brands = 2% of FY2025 revenue (SEC XBRL 10-K, 0001104659-26-020831) x alcohol -1.24%
+
+Mapped segments not found in the segment data: Yum! Brands: Franchise and property revenue

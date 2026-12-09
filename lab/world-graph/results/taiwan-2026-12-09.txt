@@ -1,4 +1,7 @@
+$ python3 lab/world-graph/impact.py --chain lab/world-graph/chains/semiconductors.json --scenario lab/world-graph/scenarios/taiwan.json --year 2024 --top 40 --segments company_segments.csv --names strata-msci-world.json
+
 Scenario: Taiwan fällt aus (Liefer- und Absatzstopp)
+Upper bound: no stocks, no substitution, and a node's own loss counts again through its inputs.
 
 Chain nodes (direct loss -> after propagation):
   Siliziumwafer (dotiert): 8% -> 8%   [BACI 2024, HS 3818.00, world exports 18 bn USD]
@@ -28,76 +31,76 @@ Top 40 companies by revenue at risk:
   4. Advanced Micro Devices Inc. *  80%
        - Prozessoren und Controller: 85% supply lost x weight 0.9 (estimated)
        - 15.0% of FY2025 revenue in TW (SEC XBRL 10-K, 0000002488-26-000018)
-  5. Astera Labs Inc.  76%
-       - Sonstige integrierte Schaltungen: 66% supply lost x weight 1.0 (estimated)
-       - 29.0% of FY2025 revenue in TW (SEC XBRL 10-K, 0001736297-26-000010)
-  6. Monolithic Power Systems Inc.  73%
-       - Sonstige integrierte Schaltungen: 66% supply lost x weight 1.0 (estimated)
-       - 19.7% of FY2025 revenue in TW (SEC XBRL 10-K, 0001437749-26-006113)
-  7. HP Inc.  69%
-       - Notebooks und PCs: 86% supply lost x weight 0.8 (estimated)
-  8. QUALCOMM Incorporated *  68%
-       - Prozessoren und Controller: 85% supply lost x weight 0.8 (estimated)
-  9. Marvell Technology Inc. *  68%
-       - Sonstige integrierte Schaltungen: 66% supply lost x weight 0.9 (estimated)
-       - 20.2% of FY2026 revenue in TW (SEC XBRL 10-K, 0001835632-26-000011)
- 10. Credo Technology Group Holding Ltd.  67%
-       - Sonstige integrierte Schaltungen: 66% supply lost x weight 1.0 (estimated)
-       - 1.7% of FY2026 revenue in TW (SEC XBRL 10-K, 0001628280-26-043303)
- 11. Cisco Systems Inc.  60%
-       - Netzwerktechnik: 86% supply lost x weight 0.7 (estimated)
- 12. Hewlett Packard Enterprise Co.  53%
+  5. Hewlett Packard Enterprise Co.  79%
        - Server, Rechenzentrumstechnik: 88% supply lost x weight 0.6 (estimated)
        - Netzwerktechnik: 86% supply lost x weight 0.3 (estimated)
- 13. Dell Technologies Inc. Class C  44%
+  6. Dell Technologies Inc. Class C  78%
        - Server, Rechenzentrumstechnik: 88% supply lost x weight 0.5 (estimated)
        - Notebooks und PCs: 86% supply lost x weight 0.4 (estimated)
- 14. Broadcom Inc. *  43%
-       - Sonstige integrierte Schaltungen: 66% supply lost x weight 0.6 (estimated)
-       - 5.0% of FY2025 revenue in TW (SEC XBRL 10-K, 0001730168-25-000121)
- 15. Micron Technology Inc.  43%
-       - Speicherchips: 34% supply lost x weight 1.0 (estimated)
-       - 12.7% of FY2026 revenue in TW (SEC XBRL 10-K, 0000723125-26-000023)
- 16. Apple Inc. *  43%
+  7. Astera Labs Inc.  76%
+       - Sonstige integrierte Schaltungen: 66% supply lost x weight 1.0 (estimated)
+       - 29.0% of FY2025 revenue in TW (SEC XBRL 10-K, 0001736297-26-000010)
+  8. Monolithic Power Systems Inc.  73%
+       - Sonstige integrierte Schaltungen: 66% supply lost x weight 1.0 (estimated)
+       - 19.7% of FY2025 revenue in TW (SEC XBRL 10-K, 0001437749-26-006113)
+  9. HP Inc.  69%
+       - Notebooks und PCs: 86% supply lost x weight 0.8 (estimated)
+ 10. QUALCOMM Incorporated *  68%
+       - Prozessoren und Controller: 85% supply lost x weight 0.8 (estimated)
+ 11. Marvell Technology Inc. *  68%
+       - Sonstige integrierte Schaltungen: 66% supply lost x weight 0.9 (estimated)
+       - 20.2% of FY2026 revenue in TW (SEC XBRL 10-K, 0001835632-26-000011)
+ 12. Credo Technology Group Holding Ltd.  67%
+       - Sonstige integrierte Schaltungen: 66% supply lost x weight 1.0 (estimated)
+       - 1.7% of FY2026 revenue in TW (SEC XBRL 10-K, 0001628280-26-043303)
+ 13. Cisco Systems Inc.  60%
+       - Netzwerktechnik: 86% supply lost x weight 0.7 (estimated)
+ 14. Apple Inc. *  60%
        - Smartphones: 85% supply lost x weight 0.5 (estimated)
        - Notebooks und PCs: 86% supply lost x weight 0.2 (estimated)
+ 15. Broadcom Inc. *  46%
+       - Sonstige integrierte Schaltungen: 66% supply lost x weight 0.6 (estimated)
+       - 10.1% of FY2025 revenue in TW (SEC XBRL 10-K, 0001730168-25-000121)
+ 16. Micron Technology Inc.  43%
+       - Speicherchips: 34% supply lost x weight 1.0 (estimated)
+       - 12.7% of FY2026 revenue in TW (SEC XBRL 10-K, 0000723125-26-000023)
  17. Skyworks Solutions Inc.  38%
        - Sonstige integrierte Schaltungen: 66% supply lost x weight 0.5 (estimated)
        - 7.4% of FY2026 revenue in TW (SEC XBRL 10-K, 0000004127-26-000055)
  18. Intel Corporation  36%
        - Prozessoren und Controller: 85% supply lost x weight 0.3 (estimated)
        - 14.5% of FY2025 revenue in TW (SEC XBRL 10-K, 0000050863-26-000011)
- 19. Tesla Inc.  34%
+ 19. Teradyne Inc.  36%
+       - 36.2% of FY2025 revenue in TW (SEC XBRL 10-K, 0001193125-26-059002)
+ 20. Tesla Inc.  34%
        - Elektroautos: 43% supply lost x weight 0.8 (estimated)
- 20. NXP Semiconductors NV  32%
+ 21. NXP Semiconductors NV  32%
        - Sonstige integrierte Schaltungen: 66% supply lost x weight 0.4 (estimated)
        - 7.1% of FY2025 revenue in TW (SEC XBRL 10-K, 0001413447-26-000008)
- 21. KLA Corporation *  27%
+ 22. KLA Corporation *  27%
        - 26.8% of FY2026 revenue in TW (SEC XBRL 10-K, 0000319201-26-000027)
- 22. Seagate Technology Holdings PLC  26%
+ 23. Seagate Technology Holdings PLC  26%
        - Server, Rechenzentrumstechnik: 88% supply lost x weight 0.3 (estimated)
- 23. Western Digital Corporation  26%
+ 24. Western Digital Corporation  26%
        - Server, Rechenzentrumstechnik: 88% supply lost x weight 0.3 (estimated)
- 24. ASML Holding NV *  26%
+ 25. ASML Holding NV *  26%
        - 25.5% of FY2025 revenue in TW (SEC XBRL 20-F, 0001628280-26-011378)
- 25. Entegris Inc.  23%
+ 26. Applied Materials Inc. *  24%
+       - 24.2% of FY2025 revenue in TW (SEC XBRL 10-K, 0001628280-25-056742)
+ 27. Entegris Inc.  23%
        - 23.0% of FY2025 revenue in TW (SEC XBRL 10-K, 0001101302-26-000012)
- 26. Lam Research Corporation *  22%
+ 28. Lam Research Corporation *  22%
        - 22.5% of FY2026 revenue in TW (SEC XBRL 10-K, 0000707549-26-000037)
- 27. Analog Devices Inc.  20%
+ 29. Analog Devices Inc.  20%
        - Sonstige integrierte Schaltungen: 66% supply lost x weight 0.3 (estimated)
- 28. Microchip Technology Incorporated  20%
+ 30. Microchip Technology Incorporated  20%
        - Sonstige integrierte Schaltungen: 66% supply lost x weight 0.3 (estimated)
- 29. Teradyne Inc.  18%
-       - 18.1% of FY2025 revenue in TW (SEC XBRL 10-K, 0001193125-26-059002)
- 30. STMicroelectronics NV  13%
+ 31. Qnity Electronics Inc.  15%
+       - 14.9% of FY2025 revenue in TW (SEC XBRL 10-K, 0002058873-26-000010)
+ 32. STMicroelectronics NV  13%
        - Sonstige integrierte Schaltungen: 66% supply lost x weight 0.2 (estimated)
- 31. Texas Instruments Incorporated  13%
+ 33. Texas Instruments Incorporated  13%
        - Sonstige integrierte Schaltungen: 66% supply lost x weight 0.2 (estimated)
- 32. Applied Materials Inc. *  13%
-       - 12.8% of FY2025 revenue in TW (SEC XBRL 10-K, 0001628280-25-056742)
- 33. Qnity Electronics Inc.  6%
-       - 6.3% of FY2025 revenue in TW (SEC XBRL 10-K, 0002058873-26-000010)
  34. ON Semiconductor Corporation  2%
        - Dioden, Transistoren, Leistungshalbleiter: 6% supply lost x weight 0.3 (estimated)
 

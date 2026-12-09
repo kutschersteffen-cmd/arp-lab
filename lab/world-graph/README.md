@@ -33,7 +33,10 @@ servers, PCs, phones, network, EVs), 24 edges, 27 mapped companies. Node loss = 
 (foundry, OSAT) or BACI export share of the node's HS codes; propagation = Leontief bottleneck (no substitution, no
 inventories: the short-run worst case). Company impact combines the supply hit (estimated weights) with the revenue
 share sold into Taiwan (XBRL geography). Result of 2026-12-09: `results/taiwan-2026-12-09.txt`. Pre-registered controls:
-8 of 10 in the top 25 (Lam Research 26th, Applied Materials 32nd: only their Taiwan revenue counts so far); 10 of 10 in the top 40.
+8 of 10 in the top 25 (Applied Materials 26th, Lam Research 28th: only their Taiwan revenue counts so far); 10 of 10 in the top 40.
+All rankings are upper bounds: no stocks, no substitution, and a node's own loss counts again through its inputs.
+A company's supply hit adds node loss x weight (its share of revenue from that node) over its nodes, capped at 100 %.
+Revenue shares divide by the reported total (export_segments.py), not by the sum of overlapping geography members.
 Tests: `backend/tests/test_lab_world_impact.py`.
 
 ## WG-4 light: copper and GLP-1
@@ -41,9 +44,9 @@ Tests: `backend/tests/test_lab_world_impact.py`.
 - Copper (Chile and Peru out): `impact.py --chain chains/copper.json --scenario scenarios/copper.json ...`. Mine and
   refinery nodes read USGS shares; miners carry a `direct` share of own output in Chile/Peru (estimates). Result:
   `results/copper-2026-12-09.txt`. Miners elsewhere would gain from the price; not modelled yet.
-- GLP-1 (demand shock): `demand.py --scenario scenarios/glp1.json --segments ... --variant basis|dilusional`. Revenue
+- GLP-1 (demand shock): `demand.py --scenario scenarios/glp1.json --segments ... --variant basis|delusional`. Revenue
   at risk = mapped XBRL segment share x category drop. Basis = Gallup adoption 12.4 % x Cornell household cuts;
-  dilusional = the plan's halving. Results: `results/glp1-*-2026-12-09.txt`. First-round effect only.
+  outside the US the basis drop is scaled by 0.25 (assumption) per segment's US share; delusional = the plan's halving. Results: `results/glp1-*-2026-12-09.txt`. First-round effect only.
 - China export stop (rare earths, magnets, gallium): `impact.py --chain chains/rare-earths-gallium.json --scenario
   scenarios/china-re-gallium.json ...`. Refining 91 % and magnets 94 % from the IEA, gallium from USGS; end products
   have no direct loss and are hit only through their inputs. Result: `results/china-re-gallium-2026-12-09.txt`

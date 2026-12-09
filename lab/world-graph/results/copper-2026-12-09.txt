@@ -1,4 +1,7 @@
+$ python3 lab/world-graph/impact.py --chain lab/world-graph/chains/copper.json --scenario lab/world-graph/scenarios/copper.json --year 2024 --top 25 --segments company_segments.csv --names strata-msci-world.json
+
 Scenario: Kupfer: Chile und Peru fallen aus (Minen und Raffinerien)
+Upper bound: no stocks, no substitution, and a node's own loss counts again through its inputs.
 
 Chain nodes (direct loss -> after propagation):
   Kupfererz (Minenproduktion): 35% -> 35%   [USGS MCS 2026, Copper Mine production 2025]
@@ -10,7 +13,7 @@ Chain nodes (direct loss -> after propagation):
   Elektromotoren und Generatoren: 0% -> 41%   [BACI 2024, HS 8501.52, 8501.53, 8502.13, world exports 27 bn USD]
   Elektroautos: 0% -> 21%   [BACI 2024, HS 8703.80, world exports 140 bn USD]
 
-Top 20 companies by revenue at risk:
+Top 25 companies by revenue at risk:
   1. Antofagasta plc  100%
        - 100% of own output in the outage countries: all mines in Chile (estimate)
   2. Lundin Mining Corporation  60%
@@ -21,29 +24,29 @@ Top 20 companies by revenue at risk:
        - Isolierte Kabel: 41% supply lost x weight 0.9 (estimated)
   5. BHP Group Ltd  30%
        - 30% of own output in the outage countries: Escondida, Spence, Pampa Norte in Chile (estimate)
-  6. Hubbell Incorporated  25%
-       - Transformatoren, Schaltanlagen, Stromverteilung: 41% supply lost x weight 0.6 (estimated)
-  7. Schneider Electric SE  25%
-       - Transformatoren, Schaltanlagen, Stromverteilung: 41% supply lost x weight 0.6 (estimated)
-  8. Vertiv Holdings Co. Class A  25%
-       - Transformatoren, Schaltanlagen, Stromverteilung: 41% supply lost x weight 0.6 (estimated)
-  9. Freeport-McMoRan Inc.  21%
-       - 20% of own output in the outage countries: Cerro Verde in Peru (estimate)
-       - 1.8% of FY2025 revenue in CL (SEC XBRL 10-K, 0000831259-26-000012)
- 10. Eaton Corp. Plc  21%
-       - Transformatoren, Schaltanlagen, Stromverteilung: 41% supply lost x weight 0.5 (estimated)
- 11. Amphenol Corporation Class A  20%
-       - Steckverbinder: 39% supply lost x weight 0.5 (estimated)
- 12. Siemens Energy AG  16%
-       - Transformatoren, Schaltanlagen, Stromverteilung: 41% supply lost x weight 0.4 (estimated)
- 13. Tesla Inc.  16%
-       - Elektroautos: 21% supply lost x weight 0.8 (estimated)
- 14. GE Vernova Inc.  12%
+  6. GE Vernova Inc.  25%
        - Transformatoren, Schaltanlagen, Stromverteilung: 41% supply lost x weight 0.3 (estimated)
        - Elektromotoren und Generatoren: 41% supply lost x weight 0.3 (estimated)
+  7. Hubbell Incorporated  25%
+       - Transformatoren, Schaltanlagen, Stromverteilung: 41% supply lost x weight 0.6 (estimated)
+  8. Schneider Electric SE  25%
+       - Transformatoren, Schaltanlagen, Stromverteilung: 41% supply lost x weight 0.6 (estimated)
+  9. Vertiv Holdings Co. Class A  25%
+       - Transformatoren, Schaltanlagen, Stromverteilung: 41% supply lost x weight 0.6 (estimated)
+ 10. Freeport-McMoRan Inc.  21%
+       - 20% of own output in the outage countries: Cerro Verde in Peru (estimate)
+       - 1.8% of FY2025 revenue in CL (SEC XBRL 10-K, 0000831259-26-000012)
+ 11. Eaton Corp. Plc  21%
+       - Transformatoren, Schaltanlagen, Stromverteilung: 41% supply lost x weight 0.5 (estimated)
+ 12. Amphenol Corporation Class A  20%
+       - Steckverbinder: 39% supply lost x weight 0.5 (estimated)
+ 13. Siemens Energy AG  16%
+       - Transformatoren, Schaltanlagen, Stromverteilung: 41% supply lost x weight 0.4 (estimated)
+ 14. Tesla Inc.  16%
+       - Elektroautos: 21% supply lost x weight 0.8 (estimated)
  15. Glencore plc  10%
        - 10% of own output in the outage countries: Collahuasi (Chile), Antamina (Peru) stakes (estimate)
  16. Rio Tinto plc  6%
        - 6% of own output in the outage countries: 30 % of Escondida (Chile) (estimate)
  17. Zoetis Inc. Class A  1%
-       - 0.7% of FY2025 revenue in CL (SEC XBRL 10-K, 0001555280-26-000011)
+       - 1.5% of FY2025 revenue in CL (SEC XBRL 10-K, 0001555280-26-000011)

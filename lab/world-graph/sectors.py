@@ -1,7 +1,7 @@
 """Weltgraph prototype, sector layer: who loses when a region's sectors lose supply (EXIOBASE, Ghosh).
 
     python3 lab/world-graph/sectors.py --value-chain <dir from `arp io build-full`> \
-        --scenario lab/world-graph/scenarios/hormuz.json --names <arp-demo-data>/company-data/strata-msci-world.json
+        --scenario lab/world-graph/scenarios/hormuz-sector.json --names <arp-demo-data>/company-data/strata-msci-world.json
 
 Three steps, all explainable:
   1. shock: each scenario line cuts the primary inputs of some EXIOBASE sectors in one region by a percentage.
@@ -115,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     loss = node_losses(load_value_chain(vc_dir), nodes, scenario)
     rows = rank(nodes, loss, companies, scenario, nace_sectors(MAPPING), overrides)
 
+    print(f"$ python3 lab/world-graph/sectors.py --scenario {args.scenario} --top {args.top}\n")
     print(f"Scenario: {scenario['label']}\n\nShocks:")
     for line in scenario["shocks"]:
         print(f"  {line['region']} {'; '.join(line['sectors'])}: {line['pct']} %   [{line['source']}]")

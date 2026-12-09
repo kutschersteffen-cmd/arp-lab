@@ -7,12 +7,14 @@
 Three steps, all explainable:
   1. node loss: share of a chain node supplied by the outage countries (production shares from the chain file,
      else BACI export shares of its HS codes, value-weighted, from WG-1's country_product_shares; for a node
-     with `importer`, that country's imports from the outage countries x its import dependence x (1 - bypass)).
+     with `importer`, that country's imports from the outage countries x its import dependence x (1 - bypass);
+     the scenario's `bypass` is keyed by the node's first HS code).
   2. propagation: a node keeps (1 - own loss) x the worst of its inputs, each input weighted by its dependence
      (no substitution in the short run: the Leontief bottleneck).
   3. company impact: 1 - (1 - supply hit) x (1 - revenue share sold into the outage countries), where the supply
-     hit is the node loss of each chain node the company works in, times the company's (estimated) weight there,
-     (or the share of its own output located in the outage countries, for mines and plants: `direct`),
+     hit is the sum over the chain nodes the company works in of node loss x the company's (estimated) weight
+     there (its share of revenue from that node), plus the share of its own output located in the outage countries
+     (mines, plants: `direct`), capped at 100 %,
      and the revenue share comes from the XBRL geography segments (WG-1 segment export).
 Every company line carries its evidence. Stdlib + psycopg.
 """
@@ -84,15 +86,15 @@ def node_losses(chain: dict, own: dict[str, float]) -> dict[str, float]:
 
 
 def geo_shares(segments_csv: Path, labels: set[str]) -> dict[str, tuple[float, str]]:
-    """ISIN -> (revenue share sold into the outage countries, evidence) from the geography rows."""
-    out = {}
+    """ISIN -> (revenue share sold into the outage countries, summed over their labels, evidence)."""
+    found = defaultdict(list)
     with open(segments_csv, newline="") as f:
         for r in csv.DictReader(f):
             if r["axis_kind"] == "geography" and r["segment"].strip() in labels and r["share_of_axis"]:
                 share = float(r["share_of_axis"])
-                out[r["company_id"]] = (share, f"{share:.1%} of FY{r['fiscal_year']} revenue in {r['segment'].strip()}"
-                                               f" (SEC XBRL {r['form']}, {r['accession']})")
-    return out
+                found[r["company_id"]].append((share, f"{share:.1%} of FY{r['fiscal_year']} revenue in "
+                                                      f"{r['segment'].strip()} (SEC XBRL {r['form']}, {r['accession']})"))
+    return {k: (min(sum(s for s, _ in v), 1.0), "; ".join(n for _, n in v)) for k, v in found.items()}
 
 
 def rank(chain: dict, scenario: dict, losses: dict[str, float], geo: dict, names: dict[str, str]) -> list[dict]:
@@ -105,11 +107,10 @@ def rank(chain: dict, scenario: dict, losses: dict[str, float], geo: dict, names
         if "direct" in c:  # own output located in the outage countries (mines, plants)
             supply = c["direct"]["share"]
             evidence.append(f"{supply:.0%} of own output in the outage countries: {c['direct']['note']}")
-        for node, weight in c.get("nodes", {}).items():
-            hit = weight * losses[node]
-            if hit > supply:
-                supply = hit
+        for node, weight in c.get("nodes", {}).items():  # weight = share of revenue from that node
+            supply += weight * losses[node]
             evidence.append(f"{labels[node]}: {losses[node]:.0%} supply lost x weight {weight} (estimated)")
+        supply = min(supply, 1.0)
         revenue, rev_note = geo.get(isin, (0.0, None))
         if rev_note:
             evidence.append(rev_note)
@@ -160,7 +161,10 @@ def main(argv: list[str] | None = None) -> int:
     losses = node_losses(chain, own)
     rows = rank(chain, scenario, losses, geo_shares(Path(args.segments), set(scenario.get("geo_labels", []))), names)
 
-    print(f"Scenario: {scenario['label']}\n\nChain nodes (direct loss -> after propagation):")
+    print(f"$ python3 lab/world-graph/impact.py --chain {args.chain} --scenario {args.scenario} --year {args.year}"
+          f" --top {args.top} --segments company_segments.csv --names strata-msci-world.json")
+    print(f"\nScenario: {scenario['label']}\nUpper bound: no stocks, no substitution, and a node's own loss"
+          " counts again through its inputs.\n\nChain nodes (direct loss -> after propagation):")
     for n in chain["nodes"]:
         print(f"  {n['label']}: {own[n['id']]:.0%} -> {losses[n['id']]:.0%}   [{node_notes[n['id']]}]")
     print(f"\nTop {args.top} companies by revenue at risk:")
