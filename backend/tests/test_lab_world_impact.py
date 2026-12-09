@@ -70,3 +70,41 @@ def test_direct_output_share_counts_as_supply_hit():
     chain = {"nodes": [], "edges": [], "companies": [{"isin": "M", "name": "MineCo", "direct": {"share": 0.6, "note": "Chile"}}]}
     rows = impact.rank(chain, {}, {}, {}, {})
     assert rows[0]["impact"] == 0.6 and "Chile" in rows[0]["evidence"][0]
+
+
+class _Cursor:
+    def __init__(self, row):
+        self.row, self.args = row, None
+
+    def execute(self, sql, args):
+        self.args = args
+
+    def fetchone(self):
+        return self.row
+
+
+def test_import_share_is_the_importers_share_from_the_outage_countries():
+    cur = _Cursor((200.0, 150.0))
+    assert impact.import_share(cur, ["2709.00"], "JPN", ["SAU", "ARE"], 2024) == (0.75, 200.0)
+    assert cur.args == (["SAU", "ARE"], 2024, ["2709.00"], "JPN")
+    assert impact.import_share(_Cursor((None, None)), ["2709.00"], "XXX", ["SAU"], 2024) == (0.0, 0.0)
+
+
+sec_spec = importlib.util.spec_from_file_location("sectors", Path(__file__).resolve().parents[2] / "lab" / "world-graph" / "sectors.py")
+sectors = importlib.util.module_from_spec(sec_spec)
+sec_spec.loader.exec_module(sectors)
+
+
+def test_sector_layer_maps_nace_by_longest_prefix_and_weights_by_output():
+    table = {"20.1": {"Chemicals nec", "Plastics, basic"}, "20": {"Chemicals nec"}}
+    assert sectors.sectors_for("20.14", table) == ("20.1", {"Chemicals nec", "Plastics, basic"})
+    assert sectors.sectors_for("21.10", table) == ("", set())
+    nodes = [{"id": "DE.1", "region": "DE", "sector": "Chemicals nec", "x": 300.0},
+             {"id": "DE.2", "region": "DE", "sector": "Plastics, basic", "x": 100.0}]
+    loss = sectors.np.array([0.1, 0.5])
+    companies = [{"isin": "C1", "name": "ChemCo", "country": "Germany", "nace21": "20.14"},
+                 {"isin": "C2", "name": "OilCo", "country": "France", "nace21": "06.10"}]
+    scenario = {"direct": [{"isin": "C2", "share": 0.2, "note": "Gulf fields"}], "controls": ["C1"]}
+    rows = sectors.rank(nodes, loss, companies, scenario, table, {})
+    assert [(r["isin"], r["impact"]) for r in rows] == [("C1", 0.2), ("C2", 0.2)]
+    assert rows[0]["control"] and "NACE 20.1" in rows[0]["evidence"][0]

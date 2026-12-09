@@ -48,3 +48,25 @@ Tests: `backend/tests/test_lab_world_impact.py`.
   scenarios/china-re-gallium.json ...`. Refining 91 % and magnets 94 % from the IEA, gallium from USGS; end products
   have no direct loss and are hit only through their inputs. Result: `results/china-re-gallium-2026-12-09.txt`
   (carmakers 70-83 %, Skyworks 90 %, Vestas 44 %, Apple 36 %). Dependences and weights are estimates; no stocks.
+- Hormuz closed (crude and LNG from the Gulf): `impact.py --chain chains/hormuz-energy.json --scenario
+  scenarios/hormuz.json ...`. New node kind `importer`: one country's supply loss = its BACI imports from the Gulf x
+  import dependence x (1 - bypass); crude bypass 18 % (EIA: 2.6 of 14.5 mb/d). Japan: 93 % of crude imports from the
+  Gulf, only 6 % of LNG. Result: `results/hormuz-2026-12-09.txt` (ENEOS, Idemitsu 53 %, Inpex 35 %, TotalEnergies 20 %).
+
+## Sector layer (EXIOBASE, Ghosh)
+
+`sectors.py` runs a supply shock on EXIOBASE 3.11.2 (2022, built with v2's `arp io build-full IOT_2022_ixi.zip --out DIR`,
+from zenodo.org/records/23039074, CC BY-SA: download, don't commit) and maps MSCI World companies to their home-region
+node by NACE (`chains/nace-overrides.json` fixes ENEOS and Idemitsu, which STRATA lists as 06.10).
+
+```
+python3 lab/world-graph/sectors.py --value-chain DIR --scenario lab/world-graph/scenarios/hormuz-sector.json \
+    --names <arp-demo-data>/company-data/strata-msci-world.json
+```
+
+Finding: the sector layer does not carry either route scenario yet. Hormuz: the 2022 table books almost no crude
+input for Japanese refineries (JP refinery output 98 bn EUR, crude purchases ~1 bn), so the Gulf loss stays inside the
+Middle East aggregate and hits Israeli companies (Israel sits in that aggregate). Rhine: transport is a small share of
+input value, so a 30 % cut of German inland shipping moves no company by more than 0.13 %; 2018 showed real plant
+cuts (BASF Ludwigshafen). Results kept as evidence: `results/hormuz-sector-*.txt`, `results/rhine-sector-*.txt`.
+

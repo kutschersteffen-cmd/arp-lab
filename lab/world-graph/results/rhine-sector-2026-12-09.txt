@@ -1,0 +1,74 @@
+Scenario: Rhein-Niedrigwasser wie Herbst 2018 (ein Quartal)
+
+Shocks:
+  DE Inland water transport: -30 %   [Destatis: inland waterway freight 2018 -11 % for the year, concentrated in Q3-Q4 (estimate: -30 % in the low-water quarter)]
+  NL Inland water transport: -15 %   [estimate: Rhine leg of Dutch inland shipping, half the German cut]
+
+Most hit nodes outside the shocked ones (output loss):
+  DE Meat animals nec: 4.6%
+  FR Mining of aluminium ores and concentrates: 2.6%
+  AT Cultivation of crops nec: 2.6%
+  BE Incineration of waste: Oil/Hazardous waste: 1.7%
+  AT Animal products nec: 0.7%
+  EE Chemicals nec: 0.7%
+  SI Quarrying of stone: 0.5%
+  JP Landfill of waste: Plastic: 0.4%
+  SK Landfill of waste: Inert/metal/hazardous: 0.4%
+  PT Steam and hot water supply: 0.3%
+  CA Quarrying of sand and clay: 0.3%
+  DK Meat animals nec: 0.3%
+  FI Processing of meat pigs: 0.2%
+  WL Processing of nuclear fuel: 0.2%
+  CZ Manufacture of bricks, tiles and construction products, in baked clay: 0.2%
+
+Top 25 companies by output at risk:
+  1. Holcim Ltd  0.13%
+       - 0.13% output loss of CH Manufacture of cement, lime and plaster; Re-processing of ash into clinker (NACE 23.5; EXIOBASE Ghosh)
+  2. Brenntag SE  0.11%
+       - 0.11% output loss of DE Sale, maintenance, repair of motor vehicles, motor vehicles parts, motorcycles, motor cycles parts and accessoiries; Wholesale trade and commission trade, except of motor vehicles and motorcycles (51) (NACE 46; EXIOBASE Ghosh)
+  3. Heidelberg Materials AG  0.02%
+       - 0.02% output loss of DE Manufacture of cement, lime and plaster; Re-processing of ash into clinker (NACE 23.5; EXIOBASE Ghosh)
+  4. BASF SE  0.02%
+       - 0.02% output loss of DE Chemicals nec (NACE 20; EXIOBASE Ghosh)
+  5. Beiersdorf AG  0.02%
+       - 0.02% output loss of DE Chemicals nec (NACE 20; EXIOBASE Ghosh)
+  6. Evonik Industries AG  0.02%
+       - 0.02% output loss of DE Chemicals nec (NACE 20; EXIOBASE Ghosh)
+  7. Henkel AG & Co. KGaA  0.02%
+       - 0.02% output loss of DE Chemicals nec (NACE 20; EXIOBASE Ghosh)
+  8. Henkel AG & Co. KGaA Pref  0.02%
+       - 0.02% output loss of DE Chemicals nec (NACE 20; EXIOBASE Ghosh)
+  9. Symrise AG  0.02%
+       - 0.02% output loss of DE Chemicals nec (NACE 20; EXIOBASE Ghosh)
+ 10. AstraZeneca PLC  0.02%
+       - 0.02% output loss of GB Processing of nuclear fuel (NACE 21.2; EXIOBASE Ghosh)
+ 11. GSK plc  0.02%
+       - 0.02% output loss of GB Processing of nuclear fuel (NACE 21.2; EXIOBASE Ghosh)
+ 12. Haleon PLC  0.02%
+       - 0.02% output loss of GB Processing of nuclear fuel (NACE 21.2; EXIOBASE Ghosh)
+ 13. Galp Energia SGPS S.A. Class B  0.02%
+       - 0.02% output loss of PT Extraction of crude petroleum and services related to crude oil extraction, excluding surveying (NACE 06.10; EXIOBASE Ghosh)
+ 14. Infineon Technologies AG  0.01%
+       - 0.01% output loss of DE Manufacture of radio, television and communication equipment and apparatus (32) (NACE 26.11; EXIOBASE Ghosh)
+ 15. adidas AG  0.01%
+       - 0.01% output loss of DE Manufacture of wearing apparel; dressing and dyeing of fur (18) (NACE 14; EXIOBASE Ghosh)
+ 16. Delivery Hero SE TEMP  0.01%
+       - 0.01% output loss of DE Hotels and restaurants (55) (NACE 55; EXIOBASE Ghosh)
+ 17. AerCap Holdings NV  0.01%
+       - 0.01% output loss of NL Sale, maintenance, repair of motor vehicles, motor vehicles parts, motorcycles, motor cycles parts and accessoiries; Wholesale trade and commission trade, except of motor vehicles and motorcycles (51) (NACE 46; EXIOBASE Ghosh)
+ 18. DHL AG  0.01%
+       - 0.01% output loss of DE Supporting and auxiliary transport activities; activities of travel agencies (63) (NACE 52; EXIOBASE Ghosh)
+ 19. Siemens Energy AG  0.01%
+       - 0.01% output loss of DE Manufacture of electrical machinery and apparatus n.e.c. (31) (NACE 27; EXIOBASE Ghosh)
+ 20. Daimler Truck Holding AG  0.01%
+       - 0.01% output loss of DE Manufacture of machinery and equipment n.e.c. (29) (NACE 28.99; EXIOBASE Ghosh)
+ 21. Fresenius Medical Care AG  0.01%
+       - 0.01% output loss of DE Health and social work (85) (NACE 86; EXIOBASE Ghosh)
+ 22. Fresenius SE & Co. KGaA  0.01%
+       - 0.01% output loss of DE Health and social work (85) (NACE 86; EXIOBASE Ghosh)
+ 23. GEA Group Aktiengesellschaft  0.01%
+       - 0.01% output loss of DE Manufacture of machinery and equipment n.e.c. (29) (NACE 28.99; EXIOBASE Ghosh)
+ 24. Knorr-Bremse AG  0.01%
+       - 0.01% output loss of DE Manufacture of machinery and equipment n.e.c. (29) (NACE 28.99; EXIOBASE Ghosh)
+ 25. QIAGEN NV  0.01%
+       - 0.01% output loss of DE Manufacture of machinery and equipment n.e.c. (29) (NACE 28.99; EXIOBASE Ghosh)

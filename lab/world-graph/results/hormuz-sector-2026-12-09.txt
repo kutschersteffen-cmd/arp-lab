@@ -1,0 +1,79 @@
+Scenario: Straße von Hormus gesperrt (Öl, Ölprodukte, LNG aus dem Golf)
+
+Shocks:
+  WM Extraction of crude petroleum and services related to crude oil extraction, excluding surveying: -42 %   [EIA 2025: ~14.5 mb/d crude and condensate through Hormuz, 2.6 mb/d bypass capacity; ~28 mb/d Middle East crude output (estimate) -> ~42 %]
+  WM Extraction of natural gas and services related to natural gas extraction, excluding surveying; Extraction, liquefaction, and regasification of other petroleum and gaseous materials: -16 %   [EIA 2025: ~1/5 of world LNG (Qatar, UAE) through Hormuz, no bypass; ~110 of ~700 bcm Middle East gas output (estimate) -> ~16 %]
+  WM Petroleum Refinery: -30 %   [EIA 2025: ~5.5 mb/d products through Hormuz; ~30 % of Middle East refinery output (estimate)]
+
+Most hit nodes outside the shocked ones (output loss):
+  WM Mining of lead, zinc and tin ores and concentrates: 32.3%
+  WM Mining of precious metal ores and concentrates: 31.7%
+  WM Mining of iron ores: 30.6%
+  WM Mining of aluminium ores and concentrates: 29.1%
+  WM Processing of nuclear fuel: 28.3%
+  WM Quarrying of sand and clay: 27.1%
+  WM Production of electricity by petroleum and other oil derivatives: 26.9%
+  WM Quarrying of stone: 26.2%
+  WM Mining of coal and lignite; extraction of peat (10): 25.5%
+  WM Production of electricity by solar thermal: 21.1%
+  WM Production of electricity by nuclear: 18.9%
+  WM Production of electricity by solar photovoltaic: 18.1%
+  WM Production of electricity by wind: 17.1%
+  WM Production of electricity by hydro: 16.1%
+  WM Pigs farming: 15.1%
+
+Top 25 companies by output at risk:
+  1. Teva Pharmaceutical Industries Limited  28.34%
+       - 28.34% output loss of WM Processing of nuclear fuel (NACE 21.2; EXIOBASE Ghosh)
+  2. TotalEnergies SE  20.00%
+       - 0.04% output loss of FR Extraction of crude petroleum and services related to crude oil extraction, excluding surveying (NACE 06.10; EXIOBASE Ghosh)
+       - 20% of own output in the shocked region: UAE, Qatar, Iraq upstream, ~20 % of production (estimate)
+  3. Enlight Renewable Energy Ltd  16.93%
+       - 16.93% output loss of WM Production of electricity by hydro; Production of electricity by solar photovoltaic; Production of electricity by solar thermal; Production of electricity by wind (NACE 35.12; EXIOBASE Ghosh)
+  4. OPC Energy Ltd.  16.93%
+       - 16.93% output loss of WM Production of electricity by hydro; Production of electricity by solar photovoltaic; Production of electricity by solar thermal; Production of electricity by wind (NACE 35.12; EXIOBASE Ghosh)
+  5. BP PLC  15.00%
+       - 0.02% output loss of GB Extraction of crude petroleum and services related to crude oil extraction, excluding surveying (NACE 06.10; EXIOBASE Ghosh)
+       - 15% of own output in the shocked region: UAE onshore concession, Rumaila (Iraq), ~15 % of production (estimate)
+  6. Shell Plc  10.00%
+       - 0.02% output loss of GB Extraction of crude petroleum and services related to crude oil extraction, excluding surveying (NACE 06.10; EXIOBASE Ghosh)
+       - 10% of own output in the shocked region: Qatar LNG and Pearl GTL, ~10 % of production (estimate)
+  7. Exxonmobil Holdings Corporation  7.00%
+       - 0.03% output loss of US Extraction of crude petroleum and services related to crude oil extraction, excluding surveying (NACE 06.10; EXIOBASE Ghosh)
+       - 7% of own output in the shocked region: Qatar LNG, Upper Zakum (UAE), ~7 % of production (estimate)
+  8. ICL Group Ltd.  6.77%
+       - 6.77% output loss of WM Chemicals nec (NACE 20; EXIOBASE Ghosh)
+  9. Elbit Systems Ltd  3.21%
+       - 3.21% output loss of WM Manufacture of other transport equipment (35) (NACE 30; EXIOBASE Ghosh)
+ 10. Aena SME SA  0.70%
+       - 0.70% output loss of ES Extraction, liquefaction, and regasification of other petroleum and gaseous materials (NACE 52.22; EXIOBASE Ghosh)
+ 11. Italgas SpA  0.40%
+       - 0.40% output loss of IT Manufacture of gas; distribution of gaseous fuels through mains (NACE 35.2; EXIOBASE Ghosh)
+ 12. Snam S.p.A.  0.40%
+       - 0.40% output loss of IT Manufacture of gas; distribution of gaseous fuels through mains (NACE 35.2; EXIOBASE Ghosh)
+ 13. Nova Ltd.  0.40%
+       - 0.40% output loss of WM Manufacture of radio, television and communication equipment and apparatus (32) (NACE 26.11; EXIOBASE Ghosh)
+ 14. Tower Semiconductor Ltd  0.40%
+       - 0.40% output loss of WM Manufacture of radio, television and communication equipment and apparatus (32) (NACE 26.11; EXIOBASE Ghosh)
+ 15. Azrieli Group Ltd.  0.34%
+       - 0.34% output loss of WM Real estate activities (70) (NACE 68; EXIOBASE Ghosh)
+ 16. Bank Hapoalim BM  0.32%
+       - 0.32% output loss of WM Financial intermediation, except insurance and pension funding (65) (NACE 64; EXIOBASE Ghosh)
+ 17. Bank Leumi Le-Israel B.M.  0.32%
+       - 0.32% output loss of WM Financial intermediation, except insurance and pension funding (65) (NACE 64; EXIOBASE Ghosh)
+ 18. Israel Discount Bank Limited Class A  0.32%
+       - 0.32% output loss of WM Financial intermediation, except insurance and pension funding (65) (NACE 64; EXIOBASE Ghosh)
+ 19. Mizrahi Tefahot Bank Ltd  0.32%
+       - 0.32% output loss of WM Financial intermediation, except insurance and pension funding (65) (NACE 64; EXIOBASE Ghosh)
+ 20. Harel Insurance Investments & Financial Services Ltd.  0.32%
+       - 0.32% output loss of WM Insurance and pension funding, except compulsory social security (66) (NACE 65; EXIOBASE Ghosh)
+ 21. Phoenix Financial Ltd  0.32%
+       - 0.32% output loss of WM Insurance and pension funding, except compulsory social security (66) (NACE 65; EXIOBASE Ghosh)
+ 22. Singapore Airlines Ltd.  0.32%
+       - 0.32% output loss of WA Air transport (62) (NACE 51; EXIOBASE Ghosh)
+ 23. Norsk Hydro ASA  0.24%
+       - 0.24% output loss of NO Mining of other non-ferrous metal ores and concentrates (NACE 07.29; EXIOBASE Ghosh)
+ 24. CK Hutchison Holdings Ltd  0.20%
+       - 0.20% output loss of WA Manufacture of machinery and equipment n.e.c. (29) (NACE 28.99; EXIOBASE Ghosh)
+ 25. Jardine Matheson Holdings Limited  0.20%
+       - 0.20% output loss of WA Manufacture of machinery and equipment n.e.c. (29) (NACE 28.99; EXIOBASE Ghosh)

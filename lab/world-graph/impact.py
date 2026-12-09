@@ -6,7 +6,8 @@
 
 Three steps, all explainable:
   1. node loss: share of a chain node supplied by the outage countries (production shares from the chain file,
-     else BACI export shares of its HS codes, value-weighted, from WG-1's country_product_shares).
+     else BACI export shares of its HS codes, value-weighted, from WG-1's country_product_shares; for a node
+     with `importer`, that country's imports from the outage countries x its import dependence x (1 - bypass)).
   2. propagation: a node keeps (1 - own loss) x the worst of its inputs, each input weighted by its dependence
      (no substitution in the short run: the Leontief bottleneck).
   3. company impact: 1 - (1 - supply hit) x (1 - revenue share sold into the outage countries), where the supply
@@ -52,6 +53,15 @@ def hs_shares(cur, codes: list[str], countries: list[str], year: int) -> tuple[f
                 " from country_product_shares where year = %s and hs6 = any(%s)", (countries, year, codes))
     world, lost = cur.fetchone()
     return ((lost or 0.0) / world if world else 0.0), (world or 0.0)
+
+
+def import_share(cur, codes: list[str], importer: str, countries: list[str], year: int) -> tuple[float, float]:
+    """(share of the importer's import value from the countries, its import value kUSD) over the HS codes."""
+    cur.execute("select sum(value_kusd), sum(value_kusd) filter (where exporter_iso3 = any(%s))"
+                " from country_product_flows where year = %s and hs6 = any(%s) and importer_iso3 = %s",
+                (countries, year, codes, importer))
+    total, lost = cur.fetchone()
+    return ((lost or 0.0) / total if total else 0.0), (total or 0.0)
 
 
 def node_losses(chain: dict, own: dict[str, float]) -> dict[str, float]:
@@ -133,6 +143,14 @@ def main(argv: list[str] | None = None) -> int:
             if "usgs" in n:
                 own[n["id"]], year = usgs_share(cur, n["usgs"], scenario.get("usgs_countries", []))
                 node_notes[n["id"]] = f"USGS MCS 2026, {n['usgs']['commodity']} {n['usgs']['measure']} {year}"
+            elif "importer" in n:  # one country's supply: imports from the outage countries x import dependence
+                share, total = import_share(cur, n["hs"], n["importer"], scenario.get("countries", []), args.year)
+                dep, bypass = n.get("import_dependence", 1.0), scenario.get("bypass", {}).get(n["hs"][0], 0.0)
+                own[n["id"]] = share * dep * (1 - bypass)
+                node_notes[n["id"]] = (f"BACI {args.year}, {n['importer']} imports HS {', '.join(n['hs'])} "
+                                       f"({total / 1e6:,.1f} bn USD): {share:.0%} from the outage countries"
+                                       f" x import dependence {dep:.0%} ({n.get('source', 'estimate')})"
+                                       + (f" x (1 - bypass {bypass:.0%})" if bypass else ""))
             elif "shares" in n:
                 own[n["id"]] = sum(n["shares"].get(c, 0.0) for c in scenario.get("countries", []))
                 node_notes[n["id"]] = n["source"]
