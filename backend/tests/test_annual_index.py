@@ -443,6 +443,22 @@ def test_downloaded_reports_are_registered_under_the_ledger_company_and_indexed(
         assert coverage(s, "msci_world", AS_OF).indexed == 2
 
 
+def test_a_report_of_a_company_without_isin_is_registered_by_its_company_id(settings, store, ledger, tmp_path):
+    from arp.retrieval.local_ingest import ingest_local_reports
+
+    with transaction(settings.postgres_dsn) as s:
+        resolve(s, [(m.IdScheme.UNIVERSE, "calb")], name="CALB", allow_create=True)
+    files = tmp_path / "dl"
+    files.mkdir()
+    (files / "calb.txt").write_text(TEXT + "calb")
+    manifest = tmp_path / "manifest.csv"
+    manifest.write_text("isin,company_id,file,published,title,url\n,calb,calb.txt,2026-04-29,CALB AR,\n,nobody,calb.txt,2026-04-29,,\n")
+    report = ingest_local_reports(settings.postgres_dsn, local_registry(tmp_path / "docs", store), tmp_path / "docs", manifest, files)
+    assert report.registered == 1 and [p.split(": ")[1] for p in report.problems] == ["company not in the ledger"]
+    with transaction(settings.postgres_dsn) as s:
+        assert s.scalars(select(m.Document.title).where(m.Document.published_at == date(2026, 4, 29))).all() == ["CALB AR"]
+
+
 def test_a_manifest_without_the_required_columns_is_refused(tmp_path):
     from arp.retrieval.local_ingest import ManifestError, read_manifest
 

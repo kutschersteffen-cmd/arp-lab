@@ -176,6 +176,27 @@ def documents_fetch_hkex(
     typer.echo(f"Next: arp documents ingest-local --manifest {out / 'manifest.csv'} --files {out}")
 
 
+@documents_app.command("fetch-urls")
+def documents_fetch_urls(
+    urls: Path = typer.Option(..., "--urls", exists=True, dir_okay=False, help="CSV: isin or company_id, published (YYYY-MM-DD), url, optional name, title."),
+    out: Path = typer.Option(..., "--out", file_okay=False, help="Folder for the files and manifest.csv (for ingest-local)."),
+) -> None:
+    """Downloads the annual reports a curated URL list names (company investor pages) and writes the ingest-local manifest."""
+    from arp.retrieval import hkex_reports, url_reports
+
+    try:
+        rows = url_reports.read_urls(urls)
+        with hkex_reports.client() as http:
+            report = url_reports.download_reports(rows, out, http=http)
+    except (OSError, ValueError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from exc
+    typer.echo(f"{report.downloaded} reports downloaded, {len(report.failed)} failed")
+    for line in report.failed:
+        typer.echo(f"  {line}", err=True)
+    typer.echo(f"Next: arp documents ingest-local --manifest {out / 'manifest.csv'} --files {out}")
+
+
 @documents_app.command("coverage")
 def documents_coverage(
     universe: str = typer.Option(..., "--universe", help="Universe name, e.g. msci_world; with --universe-file, its label (em, other)."),

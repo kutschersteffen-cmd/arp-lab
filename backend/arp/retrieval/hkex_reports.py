@@ -16,6 +16,7 @@ import io
 import json
 import re
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -29,7 +30,7 @@ SECURITIES_LIST = "https://www.hkex.com.hk/eng/services/trading/securities/secur
 MAX_AGE_DAYS = 548  # as the registry's recency window
 ANNUAL_REPORT_CODE = {"t1code": "40000", "t2Gcode": "-2", "t2code": "40100"}  # Financial Statements / ESG > Annual Report
 USER_AGENT = "arp-annual-index/1.0"
-MANIFEST_COLUMNS = ("isin", "file", "published", "title", "url")
+MANIFEST_COLUMNS = ("isin", "company_id", "file", "published", "title", "url")
 
 
 @dataclass(frozen=True)
@@ -111,13 +112,9 @@ def fetch_reports(
     `out/manifest.csv` (rows of earlier runs are kept, so a re-run only adds)."""
     out.mkdir(parents=True, exist_ok=True)
     manifest = out / "manifest.csv"
-    known = _manifest_isins(manifest)
+    known = manifest_keys(manifest)
     codes, report = {**stock_codes(http), **(aliases or {})}, FetchReport()
-    new_file = not manifest.exists()
-    with manifest.open("a", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        if new_file:
-            writer.writerow(MANIFEST_COLUMNS)
+    with open_manifest(manifest) as (f, writer):
         for ref in companies:
             code = codes.get(ref.isin or "")
             if code is None:
@@ -142,12 +139,28 @@ def _fetch_one(http: httpx.Client, ref: CompanyRef, code: str, out: Path, as_of:
         return
     name = f"{ref.isin}.pdf"
     (out / name).write_bytes(pdf.content)
-    writer.writerow((ref.isin, name, found.published.isoformat(), found.title, found.url))
+    writer.writerow((ref.isin, "", name, found.published.isoformat(), found.title, found.url))
     report.downloaded += 1
 
 
-def _manifest_isins(manifest: Path) -> set[str]:
+@contextmanager
+def open_manifest(manifest: Path):
+    """The manifest opened for appending, as (file, csv writer); a new file gets its header, one with another header is refused."""
+    if manifest.exists():
+        with manifest.open(newline="", encoding="utf-8") as f:
+            header = tuple(next(csv.reader(f), ()))
+        if header != MANIFEST_COLUMNS:
+            raise ValueError(f"{manifest} has the columns {', '.join(header)}, not {', '.join(MANIFEST_COLUMNS)}: move it away or use a new folder")
+    new_file = not manifest.exists()
+    with manifest.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        if new_file:
+            writer.writerow(MANIFEST_COLUMNS)
+        yield f, writer
+
+
+def manifest_keys(manifest: Path) -> set[str]:
     if not manifest.exists():
         return set()
     with manifest.open(newline="", encoding="utf-8") as f:
-        return {row["isin"] for row in csv.DictReader(f)}
+        return {row.get("isin") or row.get("company_id") or "" for row in csv.DictReader(f)}

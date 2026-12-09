@@ -36,3 +36,38 @@ Order: `annual-index --universe em --universe-file data/holdings/MSCI_EM.xlsx` (
 
 Pages: an SEC HTML filing has no pages, so its chunks carry numbered text pages of about 3,000 characters (cut at a line break),
 not the printed page. A gold `page` for an SEC filing cannot match them; PDF reports (HKEXnews, local files) keep their real pages.
+
+## Proposed universe and curated report URLs (`data/`)
+
+The companies were not taken from the gold lists of `eval/cases.jsonl`. `data/proposals.json` holds what the analyst's own
+off-ledger proposal step (`arp.analyst.steps.propose_off_ledger`, same system prompt and question) answers for the eight dev themes.
+No model key exists in the cloud, so a Claude subagent stood in (one call per theme, no tools, "already in the universe" empty because
+no theme run was available; the reason sentences were not kept). `data/build_proposed_universe.py` turns it into
+`data/proposed_universe.csv`: 77 companies outside MSCI World (ISINs are as the model gave them, unchecked; CIK from the SEC ticker list
+for US tickers). Use it like the other universe files. Clean rebuild of the scratch ledger from the proposed universe (no gold-derived report, no vectors; run from the repo root, a Postgres with
+the `vector` extension, `ARP_POSTGRES_DSN`, `ARP_DOCUMENT_STORE_DIR`, `ARP_DOCUMENTS_DIR`, `ARP_EDGAR_USER_AGENT` set; about 10 minutes):
+
+    arp db upgrade
+    U=lab/analyst-agent/universes; D=lab/analyst-agent/data
+    arp documents annual-index --universe proposed --universe-file $D/proposed_universe.csv --fetch      # EDGAR: 19 filers
+    arp documents fetch-hkex --universe-file $D/proposed_universe.csv --aliases $U/hkex_aliases.csv --out /tmp/hk     # 4 reports
+    arp documents fetch-urls --urls $D/report_urls.csv --out /tmp/urls                                  # 44 reports
+    arp documents ingest-local --manifest /tmp/hk/manifest.csv --files /tmp/hk
+    arp documents ingest-local --manifest /tmp/urls/manifest.csv --files /tmp/urls                      # about 6 min (pypdf)
+    arp documents annual-index --universe proposed --universe-file $D/proposed_universe.csv             # no --embed
+    arp documents coverage --universe proposed --universe-file $D/proposed_universe.csv --missing proposed_missing.csv
+
+The World ledger (`import-strata`) is not needed for this universe. Add `--embed` to the second `annual-index` only for a shortlist
+(about 6 chunks/s on 4 cores).
+
+Measured on a freshly built scratch ledger: EDGAR alone 19 of 77; with HKEXnews and the URL list **66 of 77**, 66 documents, 83,353 chunks,
+all published 2025-12-17 or later (inside the 548-day window), no vectors. Still without a source (11): ESS Tech, Auras Technology,
+Asia Vital Components, Camtek, Suzlon, TPI Composites, CS Wind, Wallbox, Pod Point (PDF not readable by pypdf), ADS-TEC Energy, SK Signet.
+The `reason` column of `proposed_missing.csv` says so.
+
+`data/report_urls.csv` (44 rows, one per company, keyed by ISIN for EM-index companies and by `company_id` for the others) holds links found
+on the investor page, the exchange or a filing site, all checked to download as PDF. The `language` column marks what is not English:
+LG ES (Korean; English financial statements exist), EVE, Gree, Hexing, Envicool, Windey, Sany Renewable, Phnix, TGOOD (Chinese), Corona
+(Japanese), Meier Tobler (German), Industrie De Nora (Italian). `note` marks partial documents (financial statements only: Delta, Enapter,
+Tantalus; Sungrow English summary). The full-text index uses the `simple` configuration, so English theme keywords find nothing in
+Korean, Chinese or Japanese text; count such a company as indexed, not as findable by an English query.
