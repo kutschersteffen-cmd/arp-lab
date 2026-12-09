@@ -68,7 +68,7 @@ def test_the_newest_annual_report_of_a_hong_kong_line_is_downloaded_with_a_manif
     report = hk.fetch_reports(refs("CNE100006WS8"), tmp_path, AS_OF, http=http(), pause=0)
     assert report.downloaded == 1 and report.failed == []
     assert (tmp_path / "CNE100006WS8.pdf").read_bytes() == PDF
-    assert rows(tmp_path) == [{"isin": "CNE100006WS8", "file": "CNE100006WS8.pdf", "published": "2026-03-11", "title": "2025 Annual Report",
+    assert rows(tmp_path) == [{"isin": "CNE100006WS8", "company_id": "", "file": "CNE100006WS8.pdf", "published": "2026-03-11", "title": "2025 Annual Report",
                                "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0311/r.pdf"}]
 
 
@@ -99,3 +99,38 @@ def test_aliases_file_is_read_with_padded_codes(tmp_path):
     path = tmp_path / "a.csv"
     path.write_text("isin,code,note\nCNE100003662,3750,CATL\n")
     assert hk.read_aliases(path) == {"CNE100003662": "03750"} and hk.read_aliases(None) == {}
+
+
+def test_a_url_list_is_downloaded_with_manifest_rows_keyed_by_isin_or_company_id(tmp_path):
+    from arp.retrieval import url_reports
+
+    seen = []
+
+    def serve(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(404) if "gone" in request.url.path else httpx.Response(200, content=PDF)
+
+    urls = tmp_path / "urls.csv"
+    urls.write_text("name,isin,company_id,published,url,title\n"
+                    "LG,KR7373220003,,2026-03-20,https://x.test/a b/lg.pdf,LG report\n"
+                    "CALB,,calb,2026-04-29,https://x.test/calb.pdf?v=2,\n"
+                    "Gone,KR0000000000,,2026-01-01,https://x.test/gone.pdf,\n"
+                    "Blank,KR1,,2026-01-01,,\n")
+    out = tmp_path / "out"
+    with httpx.Client(transport=httpx.MockTransport(serve)) as client:
+        report = url_reports.download_reports(url_reports.read_urls(urls), out, http=client)
+        again = url_reports.download_reports(url_reports.read_urls(urls), out, http=client)
+    assert (report.downloaded, len(report.failed), again.downloaded) == (2, 1, 0) and "Gone" in report.failed[0]
+    assert seen[0] == "https://x.test/a%20b/lg.pdf"
+    assert [(r["isin"], r["company_id"], r["file"]) for r in rows(out)] == [("KR7373220003", "", "KR7373220003.pdf"), ("", "calb", "calb.pdf")]
+
+
+def test_a_url_list_without_a_key_column_is_refused(tmp_path):
+    import pytest
+
+    from arp.retrieval import url_reports
+
+    path = tmp_path / "u.csv"
+    path.write_text("name,published,url\nX,2026-01-01,https://x.test/a.pdf\n")
+    with pytest.raises(ValueError, match="isin or company_id"):
+        url_reports.read_urls(path)

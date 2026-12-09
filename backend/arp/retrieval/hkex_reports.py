@@ -29,7 +29,7 @@ SECURITIES_LIST = "https://www.hkex.com.hk/eng/services/trading/securities/secur
 MAX_AGE_DAYS = 548  # as the registry's recency window
 ANNUAL_REPORT_CODE = {"t1code": "40000", "t2Gcode": "-2", "t2code": "40100"}  # Financial Statements / ESG > Annual Report
 USER_AGENT = "arp-annual-index/1.0"
-MANIFEST_COLUMNS = ("isin", "file", "published", "title", "url")
+MANIFEST_COLUMNS = ("isin", "company_id", "file", "published", "title", "url")
 
 
 @dataclass(frozen=True)
@@ -111,7 +111,7 @@ def fetch_reports(
     `out/manifest.csv` (rows of earlier runs are kept, so a re-run only adds)."""
     out.mkdir(parents=True, exist_ok=True)
     manifest = out / "manifest.csv"
-    known = _manifest_isins(manifest)
+    known = manifest_keys(manifest)
     codes, report = {**stock_codes(http), **(aliases or {})}, FetchReport()
     new_file = not manifest.exists()
     with manifest.open("a", newline="", encoding="utf-8") as f:
@@ -142,12 +142,12 @@ def _fetch_one(http: httpx.Client, ref: CompanyRef, code: str, out: Path, as_of:
         return
     name = f"{ref.isin}.pdf"
     (out / name).write_bytes(pdf.content)
-    writer.writerow((ref.isin, name, found.published.isoformat(), found.title, found.url))
+    writer.writerow((ref.isin, "", name, found.published.isoformat(), found.title, found.url))
     report.downloaded += 1
 
 
-def _manifest_isins(manifest: Path) -> set[str]:
+def manifest_keys(manifest: Path) -> set[str]:
     if not manifest.exists():
         return set()
     with manifest.open(newline="", encoding="utf-8") as f:
-        return {row["isin"] for row in csv.DictReader(f)}
+        return {row["isin"] or row["company_id"] for row in csv.DictReader(f)}
