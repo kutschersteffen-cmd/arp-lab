@@ -101,6 +101,10 @@ class Trace(BaseModel):
     steps: list[TraceStep] = Field(default_factory=list)
     seconds: float = 0.0
     cost_usd: float = 0.0
+    # Only on a cold path (the theme run was started after the brief): what building the theme run took. Not in `seconds` or
+    # `cost_usd`, which are the analyst run's own and what the budgets count.
+    theme_run_seconds: float | None = None
+    theme_run_cost_usd: float | None = None
 
 
 class RunBudget(BaseModel):

@@ -271,7 +271,7 @@ def test_off_ledger_members_get_no_band_and_an_open_point(monkeypatch):
     monkeypatch.setattr(PORTS, "rate", lambda brief, universe: Rating(scorecard_id="sc_1"))
     pkg = package()
     pkg.universe = [analyst_steps.members_from_matches([match("c1", "Acme")], [])[0],
-                    analyst_steps.off_ledger_members([analyst_steps.OffLedgerCompany(name="Nel", reason="r")], [], [])[0]]
+                    analyst_steps.members_from_proposals([analyst_steps.ProposedCompany(name="Nel", ticker="NEL", exchange="Oslo", reason="r")], [], [])[0][0]]
     asyncio.run(analyst_steps.rating(pkg, StandInLLM()))
     assert pkg.open_points == ["Ohne Band (nicht im Ledger): Nel"]
 
@@ -325,7 +325,7 @@ def test_fill_gaps_searches_with_the_rationale_and_adds_the_passage_that_holds_i
     pkg = package()
     pkg.universe = analyst_steps.members_from_matches(
         [match(rationale="Deployed 3.0 GWh of storage. More.", quote="A pure play in storage.")], [])
-    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, None))
+    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, StandInLLM(answer=analyst_steps.RoleJudgement())))
     assert seen == [("Deployed 3.0 GWh of storage", 3)]
     assert [(e.doc_id, e.page, e.quote) for e in pkg.universe[0].evidence][-1] == ("d2", 7, "Deployed capacity reached 3.0 GWh in 2025.")  # not cut
     asyncio.run(analyst_steps.check(pkg, None))
@@ -340,7 +340,7 @@ def test_fill_gaps_leaves_a_member_alone_whose_quote_holds_the_number_and_flags_
     pkg.universe = analyst_steps.members_from_matches([match(), match("c2", "Beta", rationale="Pure play. More.", quote="q"),
                                                        match("c3", "Gamma", rationale="Pure play. More.", page=None)], [])
     pkg.universe[1].evidence = []
-    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, None))
+    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, StandInLLM(answer=analyst_steps.RoleJudgement())))
     assert pkg.open_points == ["Kein Seitenbeleg für Beta", "Kein Seitenbeleg für Gamma"]
 
 

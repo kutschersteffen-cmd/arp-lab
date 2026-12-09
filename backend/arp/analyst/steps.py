@@ -11,6 +11,7 @@ import logging
 import math
 import re
 from collections.abc import Mapping
+from datetime import datetime
 from functools import cache
 from pathlib import Path
 from typing import Literal
@@ -20,6 +21,7 @@ from pydantic import BaseModel, Field
 from arp.analyst.check import numbers_in
 from arp.analyst.deck import claim_text
 from arp.analyst.models import (
+    AnalystBrief,
     AnalystPackage,
     Claim,
     ClaimVerdict,
@@ -117,22 +119,33 @@ def _unique(items: list[Evidence]) -> list[Evidence]:
     return list({(e.doc_id, e.page, e.quote): e for e in items}.values())
 
 
-MAX_OFF_LEDGER = 15
+MAX_PROPOSED = 40
 HOLDINGS = Path(__file__).resolve().parents[3] / "data" / "holdings"
 WORLD_HOLDINGS, EM_HOLDINGS = HOLDINGS / "MSCI_World.xlsx", HOLDINGS / "MSCI_EM.xlsx"
 
 
-class OffLedgerCompany(BaseModel):
+
+class ProposedCompany(BaseModel):
     name: str
     country: str | None = None
     ticker: str | None = None
+    exchange: str | None = None
     isin: str | None = None
     role: Role = Role.PURE_PLAY
     reason: str
 
 
-class OffLedgerProposals(BaseModel):
-    companies: list[OffLedgerCompany] = Field(default_factory=list)
+class UniverseProposals(BaseModel):
+    companies: list[ProposedCompany] = Field(default_factory=list)
+
+
+class RoleCall(BaseModel):
+    n: int  # the member's number in the prompt
+    role: Literal["pure_play", "significant", "minor", "exclude"]
+
+
+class RoleJudgement(BaseModel):
+    members: list[RoleCall] = Field(default_factory=list)
 
 
 @cache
@@ -154,7 +167,7 @@ def index_of(name: str, isin: str | None) -> Literal["world", "em", "other"]:
     return "other"
 
 
-def ledger_ids(proposed: list[OffLedgerCompany]) -> dict[str, str]:
+def ledger_ids(proposed: list[ProposedCompany]) -> dict[str, str]:
     """Proposal name -> ledger company UUID, for the proposals the ledger already knows: by ISIN first, then by the
     normalised name. Registers nothing; a company the index reader (slice G) registered is found here."""
     from sqlalchemy import select
@@ -166,7 +179,7 @@ def ledger_ids(proposed: list[OffLedgerCompany]) -> dict[str, str]:
     found: dict[str, str] = {}
     with transaction() as session:
         by_name = {norm(name): str(cid) for cid, name in session.execute(select(Company.id, Company.name))}
-        for c in proposed[:MAX_OFF_LEDGER]:
+        for c in proposed[:MAX_PROPOSED]:
             by_isin = lookup(session, IdScheme.ISIN, c.isin) if c.isin else None
             cid = str(by_isin) if by_isin else by_name.get(norm(c.name))
             if cid:
@@ -174,42 +187,84 @@ def ledger_ids(proposed: list[OffLedgerCompany]) -> dict[str, str]:
     return found
 
 
-def off_ledger_members(proposed: list[OffLedgerCompany], known: list[UniverseMember], exclude: list[str],
-                       ledger: Mapping[str, str] | None = None) -> list[UniverseMember]:
-    """The proposals that are not already members (same name, ISIN or ledger company) and not excluded. A proposal the
-    ledger knows (`ledger`: name -> UUID) becomes a ledger member with that id, so it gets a band and its report is found;
-    any other is outside the ledger. A proposed ISIN that neither the ledger nor a holdings file knows is dropped."""
+_TICKER = re.compile(r"[A-Z0-9][A-Z0-9.\-]{0,9}")
+
+
+def is_listed(c: ProposedCompany, in_ledger: bool, index: str) -> bool:
+    """A proposal counts when the ledger or an index holdings file knows it, or the model gave a plausible ticker and
+    exchange: the model names private, delisted and merged companies too (Pod Point, Sunfire)."""
+    return in_ledger or index != "other" or bool(c.ticker and c.exchange and _TICKER.fullmatch(c.ticker.strip().upper()))
+
+
+def members_from_proposals(proposed: list[ProposedCompany], known: list[UniverseMember], exclude: list[str],
+                           ledger: Mapping[str, str] | None = None) -> tuple[list[UniverseMember], list[str]]:
+    """The members the proposals add, and the names dropped as not listed. A proposal is skipped when it is already a
+    member (same name, ISIN or ledger company) or excluded. One the ledger knows (`ledger`: name -> UUID) becomes a ledger
+    member with that id, so it gets a band and its report is found; any other listed one is outside the ledger. A proposed
+    ISIN that neither the ledger nor a holdings file knows is dropped."""
     ledger = ledger or {}
     seen = {norm(m.name) for m in known} | {m.isin.upper() for m in known if m.isin} | {norm(e) for e in exclude}
     taken = {m.company_id for m in known if m.company_id}
     members: list[UniverseMember] = []
-    for c in proposed[:MAX_OFF_LEDGER]:
+    unlisted: list[str] = []
+    for c in proposed[:MAX_PROPOSED]:
         cid = ledger.get(c.name)
         keys = {norm(c.name), (c.isin or "").upper()} - {""}
         if keys & seen or (cid and cid in taken):
             continue
         seen |= keys
-        taken.add(cid)
         index = index_of(c.name, c.isin)
+        if not is_listed(c, cid is not None, index):
+            unlisted.append(c.name)
+            continue
+        taken.add(cid)
         listed = (c.isin or "").upper() in holdings_index(WORLD_HOLDINGS)[1] | holdings_index(EM_HOLDINGS)[1]
         isin = c.isin if cid or listed else None  # an ISIN that neither the ledger nor a holdings file knows may be invented
         members.append(UniverseMember(company_id=cid, name=c.name, role=c.role, reason=c.reason, in_ledger=cid is not None,
                                       index=index, isin=isin, ticker=c.ticker, country=c.country))
-    return members
+    return members, unlisted
 
 
-async def propose_off_ledger(package: AnalystPackage, llm: LLMClient) -> list[OffLedgerCompany]:
-    """One model call: listed companies outside the ledger that belong to the theme (spec D3), such as pure plays."""
-    brief = package.brief
-    known = ", ".join(m.name for m in package.universe) or "none"
+def _brief_lines(brief: AnalystBrief) -> str:
+    return (f"Question: {brief.question}\nTheme: {brief.theme.name or brief.question}. Include: {', '.join(brief.include) or 'none'}. "
+            f"Exclude: {', '.join(brief.exclude) or 'none'}.\n")
+
+
+async def propose_universe(package: AnalystPackage, llm: LLMClient) -> list[ProposedCompany]:
+    """One model call: up to 40 listed companies that belong to the theme, small caps included, each with a role and a
+    reason. The question and the brief's include and exclude notes steer it ("Ausrüster, keine Chipdesigner")."""
+    found = ", ".join(m.name for m in package.universe) or "none"
     proposals, _ = await llm.complete_structured(
-        system="You are an equity analyst. Name listed companies; never invent one. Answer with the schema only.",
-        prompt=(f"Theme: {brief.theme.name or brief.question}. Include: {', '.join(brief.include) or 'none'}. "
-                f"Already in the universe: {known}.\nPropose up to {MAX_OFF_LEDGER} further listed companies, small caps "
-                "included, that are pure plays or significant players in this theme and are not in the list above. For each: "
-                "name, country, ticker and ISIN if you know them, role (pure_play, significant or minor) and one sentence why."),
-        output_model=OffLedgerProposals)
+        system="You are an equity analyst. Name companies that are listed on a stock exchange today; never invent one, and never "
+               "name private, delisted or merged companies. Answer with the schema only.",
+        prompt=(_brief_lines(package.brief) + f"Already found by the theme run: {found}.\n"
+                f"Propose up to {MAX_PROPOSED} listed companies that are pure plays or significant players in this theme, small caps "
+                "included; repeat none of the list above. Keep to what the question asks for: a company of another part of the "
+                "value chain does not belong. For each: name, country, ticker AND exchange, ISIN if you know it, role "
+                "(pure_play, significant or minor) and one sentence why."),
+        output_model=UniverseProposals)
     return proposals.companies
+
+
+async def adjudicate_roles(package: AnalystPackage, llm: LLMClient) -> None:
+    """One model call over the whole universe with each member's evidence: its role, or `exclude`, which drops the member."""
+    lines = [f"{i}. {m.name} | now: {m.role.value} | {m.reason} | quote: {m.evidence[0].quote[:300] if m.evidence else 'none'}"
+             for i, m in enumerate(package.universe, 1)]
+    judged, _ = await llm.complete_structured(
+        system="You are an equity analyst deciding which companies belong to a theme. Answer with the schema only.",
+        prompt=(_brief_lines(package.brief) + "For each numbered company give its role for this theme: pure_play, significant or "
+                "minor, or exclude when it does not belong (another part of the value chain, a different business). Judge by the "
+                "question, not by the sector.\n" + "\n".join(lines)),
+        output_model=RoleJudgement)
+    calls = {c.n: c.role for c in judged.members}
+    kept = []
+    for i, member in enumerate(package.universe, 1):
+        if calls.get(i) == "exclude":
+            continue
+        if i in calls:
+            member.role = Role(calls[i])
+        kept.append(member)
+    package.universe = kept
 
 
 def universe_step(run_store: RunStore) -> Step:
@@ -228,47 +283,60 @@ def universe_step(run_store: RunStore) -> Step:
             raise StopRun("cold_theme", "Kein Themenlauf für die Taxonomie vorhanden")
         if run.status == JobStatus.PARTIALLY_COMPLETED:
             package.open_points.append("Themenlauf unvollständig")
+        if run.created_at > package.brief.created_at:  # started after the brief: built for this question, the cold path
+            built = datetime.fromisoformat(run.updated_at) - datetime.fromisoformat(run.created_at)
+            package.trace.theme_run_seconds, package.trace.theme_run_cost_usd = round(built.total_seconds(), 3), round(run.estimated_cost_usd, 6)
         package.universe = members_from_matches(matches, package.brief.exclude)
-        proposed = await propose_off_ledger(package, llm)
+        proposed = await propose_universe(package, llm)
         known = await asyncio.to_thread(ledger_ids, proposed)
-        package.universe += off_ledger_members(proposed, package.universe, package.brief.exclude, known)
+        added, unlisted = members_from_proposals(proposed, package.universe, package.brief.exclude, known)
+        package.universe += added
+        package.open_points += [f"Nicht börsennotiert/aufgelöst: {name}" for name in unlisted]
 
     return universe
 
 
 def fill_gaps_step(settings: Settings) -> Step:
-    """Evidence from the document index for ledger members; no model call. A member whose rationale has numbers that none
-    of its quotes holds is searched with the rationale as the query (3 passages), and the first passage that holds the
-    numbers is added, quoted around them. A member without any evidence also gets the theme's passage. Members outside
-    the ledger have no report we can find: an open point."""
+    """Evidence from the document index for every member with a ledger id (full text, no model call), then one batched
+    role judgement over the whole universe with those quotes (one metered call; `exclude` drops a member). A member whose
+    rationale has numbers that none of its quotes holds is searched with the rationale as the query (3 passages) and gets
+    the first passage that holds them, quoted around them. A member without any evidence also gets the theme's passage.
+    Members outside the ledger have no report we can find: an open point."""
 
     async def fill_gaps(package: AnalystPackage, llm: LLMClient) -> None:
         from arp.retrieval.evidence import EvidenceRequest, find_evidence
 
         theme_query = " ".join([package.brief.theme.name or package.brief.question, *package.brief.include])
-        for member in package.universe:
-            if member.company_id is None:  # only reports G indexed under a ledger id count; "Bericht im Lauf holen" is not built
-                if not member.evidence:
-                    package.open_points.append(f"Kein Bericht: {member.name}")
-                continue
+        gate = asyncio.Semaphore(8)
+
+        async def search(company_id: str, query: str) -> list:
+            async with gate:
+                try:
+                    request = EvidenceRequest(company_id=company_id, query=query, k=3)
+                    return (await asyncio.to_thread(find_evidence, request, settings)).passages  # off the loop: the time budget can cut in
+                except Exception:  # a company without an index must not end the run; it becomes an open point
+                    log.warning("no evidence search for %s", company_id, exc_info=True)
+                    return []
+
+        async def fill(member: UniverseMember) -> None:
             numbers = numbers_in(member.reason)
             queries = [q for q, wanted in ((member.reason, numbers and not any(holds(e.quote, numbers) for e in member.evidence)),
                                            (theme_query, not member.evidence)) if wanted]
             for query in queries:
-                try:
-                    request = EvidenceRequest(company_id=member.company_id, query=query, k=3)
-                    found = (await asyncio.to_thread(find_evidence, request, settings)).passages  # off the loop: the time budget can cut in
-                except Exception:  # a company without an index must not end the run; it becomes an open point
-                    log.warning("no evidence search for %s", member.company_id, exc_info=True)
-                    continue
+                found = await search(member.company_id, query)
                 hit = next((p for p in found if numbers and holds(p.text, numbers)), None)
                 if hit:
                     member.evidence = _unique([*member.evidence, Evidence(doc_id=hit.doc_id, page=hit.page, quote=quote_around(hit.text, numbers))])
-                    break
+                    return
                 if found and not member.evidence:
                     member.evidence = [Evidence(doc_id=found[0].doc_id, page=found[0].page, quote=found[0].text[:300])]
+
+        await asyncio.gather(*(fill(m) for m in package.universe if m.company_id is not None))
+        if package.universe:
+            await adjudicate_roles(package, llm)
+        for member in package.universe:  # after the judgement: an excluded member needs no open point
             if not member.evidence:
-                package.open_points.append(f"Kein Seitenbeleg für {member.name}")
+                package.open_points.append(f"Kein Seitenbeleg für {member.name}" if member.company_id else f"Kein Bericht: {member.name}")
 
     return fill_gaps
 
