@@ -22,13 +22,13 @@ class Ping(BaseModel):
 class StandInLLM:
     """Answers every call with `Ping`, after `delay` seconds, reporting `input_tokens` (5000 tokens = 0.02 USD on opus)."""
 
-    def __init__(self, delay: float = 0.0, input_tokens: int = 0) -> None:
-        self.delay, self.input_tokens, self.calls = delay, input_tokens, 0
+    def __init__(self, delay: float = 0.0, input_tokens: int = 0, answer: BaseModel | None = None) -> None:
+        self.delay, self.input_tokens, self.answer, self.calls = delay, input_tokens, answer, 0
 
     async def complete_structured(self, **kwargs):
         self.calls += 1
         await asyncio.sleep(self.delay)
-        return Ping(), LLMUsage(model="claude-opus-5-5", input_tokens=self.input_tokens)
+        return self.answer or Ping(), LLMUsage(model="claude-opus-5-5", input_tokens=self.input_tokens)
 
 
 def brief(status=ThemeStatus.RATIFIED) -> AnalystBrief:
@@ -206,15 +206,16 @@ def test_call_port_passes_llm_only_when_declared():
     assert asyncio.run(call_port(lambda a, llm: (a, llm), 1, llm="L")) == (1, "L")
 
 
-def test_wire_registers_the_rating_and_the_claim_checker_ports(monkeypatch):
+def test_wire_registers_the_rating_check_and_deck_ports(monkeypatch):
+    from arp.agent.presentation.analyst_deck import build_analyst_deck
     from arp.analyst.check import check
     from arp.analyst.rating import rate
     from arp.runtime.container import wire
 
-    monkeypatch.setattr(PORTS, "check", None)
-    monkeypatch.setattr(PORTS, "rate", None)
+    for name in ("check", "rate", "deck"):
+        monkeypatch.setattr(PORTS, name, None)
     wire()
-    assert (PORTS.check, PORTS.rate) == (check, rate)
+    assert (PORTS.check, PORTS.rate, PORTS.deck) == (check, rate, build_analyst_deck)
 
 
 def test_claim_numbers_use_the_checkers_parser_so_german_and_signed_numbers_survive():
@@ -262,3 +263,12 @@ def test_rating_notes_of_the_port_reach_the_open_points(monkeypatch):
     pkg = package()
     asyncio.run(analyst_steps.rating(pkg, StandInLLM()))
     assert pkg.rating.scorecard_id == "sc_1" and pkg.open_points == ["Bänder gelten nur im Paket"]
+
+
+def test_off_ledger_members_get_no_band_and_an_open_point(monkeypatch):
+    monkeypatch.setattr(PORTS, "rate", lambda brief, universe: Rating(scorecard_id="sc_1"))
+    pkg = package()
+    pkg.universe = [analyst_steps.members_from_matches([match("c1", "Acme")], [])[0],
+                    analyst_steps.off_ledger_members([analyst_steps.OffLedgerCompany(name="Nel", reason="r")], [], [])[0]]
+    asyncio.run(analyst_steps.rating(pkg, StandInLLM()))
+    assert pkg.open_points == ["Ohne Band (nicht im Ledger): Nel"]

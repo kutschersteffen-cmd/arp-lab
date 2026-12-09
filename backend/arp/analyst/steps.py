@@ -9,6 +9,11 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Mapping
+from functools import cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field
 
 from arp.analyst.check import numbers_in
 from arp.analyst.models import (
@@ -24,6 +29,7 @@ from arp.analyst.models import (
 )
 from arp.analyst.ports import PORTS, call_port
 from arp.analyst.run import Step, StopRun
+from arp.analyst.scoring import norm
 from arp.config import Settings
 from arp.db.runs import RunStore
 from arp.domains.rd_lab.public import load_theme_run_matches
@@ -66,6 +72,101 @@ def _unique(items: list[Evidence]) -> list[Evidence]:
     return list({(e.doc_id, e.page, e.quote): e for e in items}.values())
 
 
+MAX_OFF_LEDGER = 15
+HOLDINGS = Path(__file__).resolve().parents[3] / "data" / "holdings"
+WORLD_HOLDINGS, EM_HOLDINGS = HOLDINGS / "MSCI_World.xlsx", HOLDINGS / "MSCI_EM.xlsx"
+
+
+class OffLedgerCompany(BaseModel):
+    name: str
+    country: str | None = None
+    ticker: str | None = None
+    isin: str | None = None
+    role: Role = Role.PURE_PLAY
+    reason: str
+
+
+class OffLedgerProposals(BaseModel):
+    companies: list[OffLedgerCompany] = Field(default_factory=list)
+
+
+@cache
+def holdings_index(path: Path) -> tuple[frozenset[str], frozenset[str]]:
+    """Normalised names and upper-case ISINs of an index holdings file (slice G's reader: shares only); empty when the file is missing."""
+    if not path.exists():
+        return frozenset(), frozenset()
+    from arp.retrieval.annual_index import read_universe_file
+
+    refs = read_universe_file(path)
+    return frozenset(norm(r.name) for r in refs), frozenset(r.isin.upper() for r in refs if r.isin)
+
+
+def index_of(name: str, isin: str | None) -> Literal["world", "em", "other"]:
+    for label, path in (("world", WORLD_HOLDINGS), ("em", EM_HOLDINGS)):
+        names, isins = holdings_index(path)
+        if norm(name) in names or (isin or "").upper() in isins:
+            return label
+    return "other"
+
+
+def ledger_ids(proposed: list[OffLedgerCompany]) -> dict[str, str]:
+    """Proposal name -> ledger company UUID, for the proposals the ledger already knows: by ISIN first, then by the
+    normalised name. Registers nothing; a company the index reader (slice G) registered is found here."""
+    from sqlalchemy import select
+
+    from arp.db.companies import lookup
+    from arp.db.models import Company, IdScheme
+    from arp.db.session import transaction
+
+    found: dict[str, str] = {}
+    with transaction() as session:
+        by_name = {norm(name): str(cid) for cid, name in session.execute(select(Company.id, Company.name))}
+        for c in proposed[:MAX_OFF_LEDGER]:
+            by_isin = lookup(session, IdScheme.ISIN, c.isin) if c.isin else None
+            cid = str(by_isin) if by_isin else by_name.get(norm(c.name))
+            if cid:
+                found[c.name] = cid
+    return found
+
+
+def off_ledger_members(proposed: list[OffLedgerCompany], known: list[UniverseMember], exclude: list[str],
+                       ledger: Mapping[str, str] | None = None) -> list[UniverseMember]:
+    """The proposals that are not already members (same name, ISIN or ledger company) and not excluded. A proposal the
+    ledger knows (`ledger`: name -> UUID) becomes a ledger member with that id, so it gets a band and its report is found;
+    any other is outside the ledger. A proposed ISIN that neither the ledger nor a holdings file knows is dropped."""
+    ledger = ledger or {}
+    seen = {norm(m.name) for m in known} | {m.isin.upper() for m in known if m.isin} | {norm(e) for e in exclude}
+    taken = {m.company_id for m in known if m.company_id}
+    members: list[UniverseMember] = []
+    for c in proposed[:MAX_OFF_LEDGER]:
+        cid = ledger.get(c.name)
+        keys = {norm(c.name), (c.isin or "").upper()} - {""}
+        if keys & seen or (cid and cid in taken):
+            continue
+        seen |= keys
+        taken.add(cid)
+        index = index_of(c.name, c.isin)
+        listed = (c.isin or "").upper() in holdings_index(WORLD_HOLDINGS)[1] | holdings_index(EM_HOLDINGS)[1]
+        isin = c.isin if cid or listed else None  # an ISIN that neither the ledger nor a holdings file knows may be invented
+        members.append(UniverseMember(company_id=cid, name=c.name, role=c.role, reason=c.reason, in_ledger=cid is not None,
+                                      index=index, isin=isin, ticker=c.ticker, country=c.country))
+    return members
+
+
+async def propose_off_ledger(package: AnalystPackage, llm: LLMClient) -> list[OffLedgerCompany]:
+    """One model call: listed companies outside the ledger that belong to the theme (spec D3), such as pure plays."""
+    brief = package.brief
+    known = ", ".join(m.name for m in package.universe) or "none"
+    proposals, _ = await llm.complete_structured(
+        system="You are an equity analyst. Name listed companies; never invent one. Answer with the schema only.",
+        prompt=(f"Theme: {brief.theme.name or brief.question}. Include: {', '.join(brief.include) or 'none'}. "
+                f"Already in the universe: {known}.\nPropose up to {MAX_OFF_LEDGER} further listed companies, small caps "
+                "included, that are pure plays or significant players in this theme and are not in the list above. For each: "
+                "name, country, ticker and ISIN if you know them, role (pure_play, significant or minor) and one sentence why."),
+        output_model=OffLedgerProposals)
+    return proposals.companies
+
+
 def universe_step(run_store: RunStore) -> Step:
     """The members of the newest finished theme run of the brief's taxonomy version."""
 
@@ -78,6 +179,9 @@ def universe_step(run_store: RunStore) -> Step:
         newest = max(runs, key=lambda r: r.created_at)
         matches = await asyncio.to_thread(load_theme_run_matches, run_store, newest.run_id)
         package.universe = members_from_matches(matches or [], package.brief.exclude)
+        proposed = await propose_off_ledger(package, llm)
+        known = await asyncio.to_thread(ledger_ids, proposed)
+        package.universe += off_ledger_members(proposed, package.universe, package.brief.exclude, known)
 
     return universe
 
@@ -90,11 +194,15 @@ def fill_gaps_step(settings: Settings) -> Step:
 
         query = " ".join([package.brief.theme.name or package.brief.question, *package.brief.include])
         for member in (m for m in package.universe if not m.evidence):
+            if member.company_id is None:  # only reports G has indexed under a ledger id count; "Bericht im Lauf holen" is not built
+                package.open_points.append(f"Kein Bericht: {member.name}")
+                continue
+            key = member.company_id
             try:
-                request = EvidenceRequest(company_id=member.company_id, query=query, k=1)
+                request = EvidenceRequest(company_id=key, query=query, k=1)
                 found = (await asyncio.to_thread(find_evidence, request, settings)).passages  # off the loop: the time budget can cut in
             except Exception:  # a company without an index must not end the run; it becomes an open point
-                log.warning("no evidence search for %s", member.company_id, exc_info=True)
+                log.warning("no evidence search for %s", key, exc_info=True)
                 found = []
             if found:
                 member.evidence = [Evidence(doc_id=found[0].doc_id, page=found[0].page, quote=found[0].text[:300])]
@@ -107,6 +215,9 @@ def fill_gaps_step(settings: Settings) -> Step:
 async def rating(package: AnalystPackage, llm: LLMClient) -> None:
     result = await call_port(PORTS.rate, package.brief, package.universe, llm=llm)
     package.rating = Rating.model_validate(result, from_attributes=True)
+    unrated = [m.name for m in package.universe if m.company_id is None]
+    if unrated:
+        package.open_points.append(f"Ohne Band (nicht im Ledger): {', '.join(unrated)}")
     package.open_points.extend(result.get("notes", []) if isinstance(result, dict) else getattr(result, "notes", []))  # D's notes
 
 
