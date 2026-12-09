@@ -12,7 +12,7 @@ from typer.testing import CliRunner
 from arp.cli import app as cli
 from arp.config import Settings
 from arp.db import models as m
-from arp.db.companies import resolve
+from arp.db.companies import lookup, resolve
 from arp.db.postgres_models import ChunkEmbeddingModel, DocumentChunkModel, DocumentSectionModel
 from arp.db.session import transaction
 from arp.retrieval import embeddings
@@ -457,6 +457,33 @@ def test_a_report_of_a_company_without_isin_is_registered_by_its_company_id(sett
     assert report.registered == 1 and [p.split(": ")[1] for p in report.problems] == ["company not in the ledger"]
     with transaction(settings.postgres_dsn) as s:
         assert s.scalars(select(m.Document.title).where(m.Document.published_at == date(2026, 4, 29))).all() == ["CALB AR"]
+
+
+def test_an_ingested_report_is_found_by_the_ledger_uuid_the_theme_run_uses(settings, store, ledger, tmp_path):
+    """A company with its own universe id (not its UUID): the file lives in the UUID folder, and a fetch by UUID finds it
+    on the ledger company without creating another one."""
+    import asyncio
+
+    from arp.retrieval.local_ingest import ingest_local_reports
+    from arp.schemas.common import CompanyRef
+
+    with transaction(settings.postgres_dsn) as s:
+        resolve(s, [(m.IdScheme.UNIVERSE, "calb"), (m.IdScheme.ISIN, "CNE100000000")], name="CALB", allow_create=True)
+        calb = lookup(s, m.IdScheme.UNIVERSE, "calb")
+        companies_before = s.scalar(select(func.count()).select_from(m.Company))
+    files = tmp_path / "dl"
+    files.mkdir()
+    (files / "calb.txt").write_text(TEXT + "calb")
+    manifest = tmp_path / "manifest.csv"
+    manifest.write_text("isin,company_id,file,published,title,url\n,calb,calb.txt,2026-04-29,CALB AR,\n")
+    registry = local_registry(tmp_path / "docs", store)
+    assert ingest_local_reports(settings.postgres_dsn, registry, tmp_path / "docs", manifest, files).registered == 1
+    assert (tmp_path / "docs" / str(calb) / "10-K" / "calb.txt").is_file()
+    found = asyncio.run(registry.fetch_all(CompanyRef(company_id=str(calb), name="CALB")))  # what a theme run does
+    assert [d.local_path.rsplit("/", 1)[-1] for d in found] == ["calb.txt"]
+    with transaction(settings.postgres_dsn) as s:
+        assert s.scalar(select(func.count()).select_from(m.Company)) == companies_before
+        assert s.scalars(select(m.Document.company_id).where(m.Document.published_at == date(2026, 4, 29))).all() == [calb]
 
 
 def test_a_manifest_without_the_required_columns_is_refused(tmp_path):
