@@ -37,7 +37,7 @@ def fetch(q):
         "query": q, "mode": "timelinevol", "format": "json",
         "startdatetime": "20170101000000", "enddatetime": "20261130235959"})
     for attempt in range(80):
-        r = subprocess.run(["curl", "-sS", "--max-time", "90", url], capture_output=True, text=True)
+        r = subprocess.run(["curl", "-sS", "--max-time", "90", url], capture_output=True, text=True, check=False)
         if r.returncode == 0 and r.stdout.lstrip().startswith("{"):
             return json.loads(r.stdout)
         print(f"  retry {attempt + 1}: {(r.stdout or r.stderr)[:120]!r}", file=sys.stderr)

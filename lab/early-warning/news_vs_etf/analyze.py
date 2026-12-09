@@ -40,11 +40,16 @@ def news():
     return out
 
 
+def rows(name):
+    with open(M0 / name, newline="") as f:
+        return list(csv.DictReader(f))
+
+
 def launches():
-    dropped = {r["series_id"] for r in csv.DictReader(open(M0 / "review.csv")) if r["decision"] == "drop"}
-    first = {r["theme"]: r["first_prospectus"] for r in csv.DictReader(open(M0 / "themes.csv"))}
+    dropped = {r["series_id"] for r in rows("review.csv") if r["decision"] == "drop"}
+    first = {r["theme"]: r["first_prospectus"] for r in rows("themes.csv")}
     by = defaultdict(list)
-    for r in csv.DictReader(open(M0 / "candidates.csv")):
+    for r in rows("candidates.csv"):
         if r["tickers"] and r["first_prospectus"] and r["series_id"] not in dropped:
             by[r["theme"]].append(r["first_prospectus"][:7])
     return by, first
@@ -161,6 +166,11 @@ def hit_rate(pts):
             "other_theme_years": f"{sum(p[5] > 0 for p in rest)}/{len(rest)}"}
 
 
+def g12(s, j):
+    """3-month mean news share ending at month j vs the 3-month mean a year earlier (log)."""
+    return math.log((st.mean(s[j - 2:j + 1]) + 1e-6) / (st.mean(s[j - 14:j - 11]) + 1e-6))
+
+
 def check_c(series, first):
     """First launch after 2018-01: 12-month news growth before it, as percentile within the
     theme's own 12-month growths, and the news peak month relative to the launch."""
@@ -170,12 +180,10 @@ def check_c(series, first):
         i = month_index(d[:7])
         if not s:
             continue
-        def g12(j):  # 3-month mean now vs the 3-month mean a year earlier
-            return math.log((st.mean(s[j - 2:j + 1]) + 1e-6) / (st.mean(s[j - 14:j - 11]) + 1e-6))
         if i < 14:
             continue
-        gs = [g12(j) for j in range(14, len(s))]
-        g = g12(i)
+        gs = [g12(s, j) for j in range(14, len(s))]
+        g = g12(s, i)
         peak = max(range(len(s)), key=lambda j: s[j])
         out.append({"theme": theme, "first_launch": d, "news_growth_12m_before": round(g, 2),
                     "pct_in_theme": round(100 * pct_rank(g, gs)), "news_peak": label(peak),
