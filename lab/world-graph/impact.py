@@ -11,6 +11,7 @@ Three steps, all explainable:
      (no substitution in the short run: the Leontief bottleneck).
   3. company impact: 1 - (1 - supply hit) x (1 - revenue share sold into the outage countries), where the supply
      hit is the node loss of each chain node the company works in, times the company's (estimated) weight there,
+     (or the share of its own output located in the outage countries, for mines and plants: `direct`),
      and the revenue share comes from the XBRL geography segments (WG-1 segment export).
 Every company line carries its evidence. Stdlib + psycopg.
 """
@@ -33,6 +34,16 @@ def connect():
     if not dsn:
         sys.exit("ARP_POSTGRES_DSN is not set")
     return psycopg.connect(dsn)
+
+
+def usgs_share(cur, usgs: dict, countries: list[str]) -> tuple[float, int]:
+    """(world share of the outage countries, year) for a USGS commodity and measure, latest year."""
+    cur.execute("select max(year) from material_production where commodity = %s and measure = %s",
+                (usgs["commodity"], usgs["measure"]))
+    year = cur.fetchone()[0]
+    cur.execute("select sum(world_share) from material_production where commodity = %s and measure = %s"
+                " and year = %s and country = any(%s)", (usgs["commodity"], usgs["measure"], year, countries))
+    return (cur.fetchone()[0] or 0.0), year
 
 
 def hs_shares(cur, codes: list[str], countries: list[str], year: int) -> tuple[float, float]:
@@ -81,7 +92,10 @@ def rank(chain: dict, scenario: dict, losses: dict[str, float], geo: dict, names
     for isin in set(mapped) | set(geo):
         c = mapped.get(isin, {"nodes": {}})
         supply, evidence = 0.0, []
-        for node, weight in c["nodes"].items():
+        if "direct" in c:  # own output located in the outage countries (mines, plants)
+            supply = c["direct"]["share"]
+            evidence.append(f"{supply:.0%} of own output in the outage countries: {c['direct']['note']}")
+        for node, weight in c.get("nodes", {}).items():
             hit = weight * losses[node]
             if hit > supply:
                 supply = hit
@@ -116,14 +130,17 @@ def main(argv: list[str] | None = None) -> int:
     own, node_notes = {}, {}
     with connect() as conn, conn.cursor() as cur:
         for n in chain["nodes"]:
-            if "shares" in n:
-                own[n["id"]] = sum(n["shares"].get(c, 0.0) for c in scenario["countries"])
+            if "usgs" in n:
+                own[n["id"]], year = usgs_share(cur, n["usgs"], scenario.get("usgs_countries", []))
+                node_notes[n["id"]] = f"USGS MCS 2026, {n['usgs']['commodity']} {n['usgs']['measure']} {year}"
+            elif "shares" in n:
+                own[n["id"]] = sum(n["shares"].get(c, 0.0) for c in scenario.get("countries", []))
                 node_notes[n["id"]] = n["source"]
             else:
-                own[n["id"]], world = hs_shares(cur, n["hs"], scenario["countries"], args.year)
+                own[n["id"]], world = hs_shares(cur, n["hs"], scenario.get("countries", []), args.year)
                 node_notes[n["id"]] = f"BACI {args.year}, HS {', '.join(n['hs'])}, world exports {world / 1e6:,.0f} bn USD"
     losses = node_losses(chain, own)
-    rows = rank(chain, scenario, losses, geo_shares(Path(args.segments), set(scenario["geo_labels"])), names)
+    rows = rank(chain, scenario, losses, geo_shares(Path(args.segments), set(scenario.get("geo_labels", []))), names)
 
     print(f"Scenario: {scenario['label']}\n\nChain nodes (direct loss -> after propagation):")
     for n in chain["nodes"]:

@@ -1,0 +1,3 @@
+{"id": "copper_chile_peru", "label": "Kupfer: Chile und Peru fallen aus (Minen und Raffinerien)", "kind": "material_outage",
+ "usgs_countries": ["Chile", "Peru"], "countries": ["CHL", "PER"], "geo_labels": ["Chile", "Peru", "CL", "PE"],
+ "note": "Short-run worst case: no inventories, no substitution. Miners outside Chile and Peru would gain from the price; not modelled yet."}

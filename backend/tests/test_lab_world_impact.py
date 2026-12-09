@@ -43,3 +43,30 @@ def test_cycle_is_refused():
         assert "cycle" in str(e)
     else:
         raise AssertionError("cycle not refused")
+
+
+def _demand():
+    spec = importlib.util.spec_from_file_location("demand", Path(__file__).resolve().parents[2] / "lab" / "world-graph" / "demand.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_demand_shock_sums_segment_share_times_drop_and_reports_missing_rows():
+    demand = _demand()
+    scenario = {"variants": {"v": {"drops": {"snacks": 0.5, "alcohol": 0.1}}},
+                "exposures": [{"isin": "A", "name": "SnackCo", "segment": "Snacks", "category": "snacks"},
+                              {"isin": "A", "name": "SnackCo", "segment": "Beer", "category": "alcohol"},
+                              {"isin": "B", "name": "Gone", "segment": "Nothing", "category": "snacks"}]}
+    rows = {("A", "Snacks"): {"share_of_axis": "0.4", "fiscal_year": "2025", "form": "10-K", "accession": "x"},
+            ("A", "Beer"): {"share_of_axis": "0.2", "fiscal_year": "2025", "form": "10-K", "accession": "x"}}
+    out, missing = demand.at_risk(scenario, "v", rows)
+    assert out[0]["revenue_at_risk"] == round(0.4 * 0.5 + 0.2 * 0.1, 4)
+    assert len(out[0]["evidence"]) == 2
+    assert missing == ["Gone: Nothing"]
+
+
+def test_direct_output_share_counts_as_supply_hit():
+    chain = {"nodes": [], "edges": [], "companies": [{"isin": "M", "name": "MineCo", "direct": {"share": 0.6, "note": "Chile"}}]}
+    rows = impact.rank(chain, {}, {}, {}, {})
+    assert rows[0]["impact"] == 0.6 and "Chile" in rows[0]["evidence"][0]

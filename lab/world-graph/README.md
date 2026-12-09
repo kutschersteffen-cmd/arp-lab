@@ -35,3 +35,12 @@ inventories: the short-run worst case). Company impact combines the supply hit (
 share sold into Taiwan (XBRL geography). Result of 2026-12-09: `results/taiwan-2026-12-09.txt`. Pre-registered controls:
 8 of 10 in the top 25 (Lam Research 26th, Applied Materials 32nd: only their Taiwan revenue counts so far); 10 of 10 in the top 40.
 Tests: `backend/tests/test_lab_world_impact.py`.
+
+## WG-4 light: copper and GLP-1
+
+- Copper (Chile and Peru out): `impact.py --chain chains/copper.json --scenario scenarios/copper.json ...`. Mine and
+  refinery nodes read USGS shares; miners carry a `direct` share of own output in Chile/Peru (estimates). Result:
+  `results/copper-2026-12-09.txt`. Miners elsewhere would gain from the price; not modelled yet.
+- GLP-1 (demand shock): `demand.py --scenario scenarios/glp1.json --segments ... --variant basis|dilusional`. Revenue
+  at risk = mapped XBRL segment share x category drop. Basis = Gallup adoption 12.4 % x Cornell household cuts;
+  dilusional = the plan's halving. Results: `results/glp1-*-2026-12-09.txt`. First-round effect only.
