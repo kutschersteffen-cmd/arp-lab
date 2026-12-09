@@ -31,6 +31,10 @@ class ManifestError(ValueError):
     """`str(e)` is the user-facing message."""
 
 
+class UuidTaken(ValueError):
+    """`str(e)` is the row problem: another company already holds the UUID as its universe id."""
+
+
 @dataclass
 class IngestReport:
     registered: int = 0
@@ -70,8 +74,11 @@ def _ingest_row(dsn: str, registry, documents_dir: Path, files: Path, row: dict)
         published = date.fromisoformat(row["published"])
     except ValueError:
         return f"published must be YYYY-MM-DD, got {row['published']!r}"
-    with transaction(dsn) as session:
-        ref = _company_ref(session, (row.get("isin") or "").strip(), (row.get("company_id") or "").strip())
+    try:
+        with transaction(dsn) as session:
+            ref = _company_ref(session, (row.get("isin") or "").strip(), (row.get("company_id") or "").strip())
+    except UuidTaken as taken:
+        return str(taken)
     if ref is None:
         return "company not in the ledger"
     target = documents_dir / ref.company_id / DocType.ANNUAL_REPORT_10K.value
@@ -103,10 +110,12 @@ def _uuid_key(session: Session, company: m.Company) -> str:
     company and not to a new one named after the UUID."""
     scheme = str(m.IdScheme.UNIVERSE)
     key = normalise_identifier(scheme, str(company.id))
-    known = session.scalar(select(m.CompanyIdentifier.id).where(
-        m.CompanyIdentifier.company_id == company.id, m.CompanyIdentifier.scheme == scheme,
-        m.CompanyIdentifier.value == key, m.CompanyIdentifier.valid_to.is_(None)))
-    if known is None:
+    holder = session.scalar(select(m.CompanyIdentifier.company_id).where(
+        m.CompanyIdentifier.scheme == scheme, m.CompanyIdentifier.value == key, m.CompanyIdentifier.valid_to.is_(None)))
+    if holder is None:
         session.add(m.CompanyIdentifier(company_id=company.id, scheme=scheme, value=key))
         session.flush()
+    elif holder != company.id:  # a phantom company named after the UUID, made by an earlier fetch
+        name = session.scalar(select(m.Company.name).where(m.Company.id == holder))
+        raise UuidTaken(f"UUID already used as universe id by company {name} (merge the phantom first)")
     return str(company.id)

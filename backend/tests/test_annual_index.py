@@ -486,6 +486,24 @@ def test_an_ingested_report_is_found_by_the_ledger_uuid_the_theme_run_uses(setti
         assert s.scalars(select(m.Document.company_id).where(m.Document.published_at == date(2026, 4, 29))).all() == [calb]
 
 
+def test_a_phantom_company_holding_the_uuid_is_a_row_problem_not_a_crash(settings, store, ledger, tmp_path):
+    from arp.retrieval.local_ingest import ingest_local_reports
+
+    with transaction(settings.postgres_dsn) as s:
+        resolve(s, [(m.IdScheme.UNIVERSE, "calb"), (m.IdScheme.ISIN, "CNE100000000")], name="CALB", allow_create=True)
+        resolve(s, [(m.IdScheme.UNIVERSE, str(lookup(s, m.IdScheme.UNIVERSE, "calb")))], name="Phantom CALB", allow_create=True)
+    files = tmp_path / "dl"
+    files.mkdir()
+    (files / "calb.txt").write_text(TEXT + "calb")
+    (files / "gamma.txt").write_text(TEXT + "gamma")
+    manifest = tmp_path / "manifest.csv"
+    manifest.write_text("isin,company_id,file,published,title,url\n,calb,calb.txt,2026-04-29,,\nXS0000000002,,gamma.txt,2026-04-29,,\n")
+    report = ingest_local_reports(settings.postgres_dsn, local_registry(tmp_path / "docs", store), tmp_path / "docs", manifest, files)
+    assert report.registered == 1  # Gamma, the row after the failing one
+    assert [p.split(": ")[1] for p in report.problems] == [
+        "UUID already used as universe id by company Phantom CALB (merge the phantom first)"]
+
+
 def test_a_manifest_without_the_required_columns_is_refused(tmp_path):
     from arp.retrieval.local_ingest import ManifestError, read_manifest
 
