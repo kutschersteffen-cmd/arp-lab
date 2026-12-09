@@ -68,6 +68,7 @@ def same_company(a: str, b: str) -> bool:
     return len(short) >= 5 and len(long_) - len(short) <= 2 and long_.startswith(short)
 
 
+ROLE_STRENGTH = {"pure_play": 3, "significant": 2, "minor": 1}
 _HOLDING = {"holding", "holdings", "reit"}  # dropped only by the looser second pass, see `resolve`
 
 
@@ -175,7 +176,12 @@ def score(case: dict, package: dict, base_universe: set[str] | None = None) -> d
     members = package.get("universe", [])
     resolved = {m["company_id"]: resolve(case, norm(m["name"])) for m in members}
     found = set(resolved.values())
-    graded = [ok for m in members if (ok := _role_ok(case, resolved[m["company_id"]], m["role"])) is not None]
+    strongest: dict[str, str] = {}  # a company proposed twice is graded once, on its strongest role
+    for m in members:
+        company = resolved[m["company_id"]]
+        if company and ROLE_STRENGTH.get(m["role"], 0) > ROLE_STRENGTH.get(strongest.get(company, ""), -1):
+            strongest[company] = m["role"]
+    graded = [ok for company, role in strongest.items() if (ok := _role_ok(case, company, role)) is not None]
     trace = package.get("trace", {})
     row: dict[str, float | None] = {
         "recall": _recall(case["core"], found),

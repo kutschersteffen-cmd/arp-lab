@@ -107,6 +107,19 @@ def test_packages_without_theme_run_numbers_print_no_cold_line(tmp_path):
     assert "kalt" not in _run(tmp_path, case, _package(case)).output
 
 
+def test_a_company_proposed_twice_is_graded_once_on_its_strongest_role(tmp_path):
+    case = _case()
+    names = case["core"][:2]
+    members = [("a", names[0], "pure_play"), ("b", names[0], "minor"), ("c", names[1], "significant")]
+    package = _package(case, found=0, hits=0)
+    package["universe"] = [{"company_id": i, "name": n, "role": r, "reason": "", "evidence": []} for i, n, r in members]
+    row = next(line for line in _run(tmp_path, case, package).output.splitlines() if line.startswith("t1"))
+    assert "role_acc 1.00" in row  # not 2/3: the minor duplicate of a pure play does not count
+    package["universe"] = [m | {"role": "minor"} for m in package["universe"][:2]]  # only minor rows: wrong for a core company
+    row = next(line for line in _run(tmp_path, case, package).output.splitlines() if line.startswith("t1"))
+    assert "role_acc 0.00" in row
+
+
 def test_no_universe_means_no_reachable_columns(tmp_path):
     case = _case()
     row = next(line for line in _run(tmp_path, case, _package(case)).output.splitlines() if line.startswith("t1"))
