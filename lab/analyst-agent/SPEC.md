@@ -10,6 +10,13 @@ This is a prototype in arp-lab (see `LAB.md`); after Steffen's verdict it is por
 
 - D1 (Steffen, card 2026-12-08): the 10-minute promise holds only on the warm path (theme ratified, companies in
   the ledger, reports indexed). A cold theme returns a preview after the time budget and finishes later.
+- M3 (warm path speed, PR #39): the warm theme run is started with `prefilter_top=40`, `deep_check_budget=45`, the funnel
+  off (`ARP_MODELS_UNIVERSE_FUNNEL_ENABLED=false`) and `field_request_budget=0`: at most 45 debate pairs x 3 calls = 135
+  model calls. The analyst only reads the newest completed theme run, so whoever starts that run sets these. The 10-minute
+  claim also needs the chunk vectors from slice G: without them the first run embeds every shortlisted report on CPU
+  (40 reports x ~600 chunks at ~1,100 chunks/min is ~22 min). The prefilter reads only the full-text index, so a company
+  without an indexed report (today almost all of MSCI EM: 1 of 1,186) is not in the run and only enters through
+  off-ledger proposals. No indexed report matching the keywords at all: `POST /api/themes/runs` answers 422.
 - D2 (recommendation, card open): two human gates, brief confirmation (skippable with defaults) and the existing
   Present storyline review.
 - D3 (Steffen, card 2026-12-08 19:53 Berlin, replaces the earlier MSCI World default): base universe without a named one

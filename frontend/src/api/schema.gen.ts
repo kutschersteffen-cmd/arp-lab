@@ -22010,6 +22010,11 @@ export interface components {
              */
             field_request_budget: number;
             /**
+             * Prefilter Top
+             * @description Run only the N companies whose indexed annual reports match the theme's seed keywords (with German terms) most densely, found by Postgres full-text search without a model call; the rest are left out of the run (`prefilter.json` in the run folder). The deep check then prefers the densest pairs. A company without an indexed report is left out. Empty: every company runs.
+             */
+            prefilter_top?: number | null;
+            /**
              * Revenue Catalogue Path
              * @description Server-side path to a structured revenue/capex catalogue CSV (see POST /api/revenue-catalogue/suggest-mapping).
              */
