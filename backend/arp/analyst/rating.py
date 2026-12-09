@@ -3,7 +3,8 @@
 What moves a band, by weight: how much of the company's revenue the theme makes (from a segment figure, else a quoted
 "N % of revenue", else estimated from the role), the ledger's STRATA figures (growth, capex and R&D intensity), Argus
 fields where the universe has them, and the role as a tiebreaker. A company without any figure is capped one band below
-the top, so neither a role nor an estimate alone makes a best name; a `minor` member is capped the same way.
+the top, so neither a role nor an estimate alone makes a best name; a `minor` member is capped the same way. A member
+without evidence, and one outside the ledger (rated on its theme share alone, "ohne Kennzahlen"), gets at most BBB.
 """
 
 from __future__ import annotations
@@ -15,13 +16,17 @@ from arp.domains.transition.public import ratings
 EXPOSURE = "theme_exposure"  # percent of revenue; not an Argus field: `rate` hands the engine all the values it reads
 ROLE = "theme_role"
 FIGURES = "figures_found"  # how many figures (ledger and Argus) the company has
+EVIDENCE = "evidence_found"  # how many passages cite the member
+IN_LEDGER = "in_ledger"  # 1.0 for a ledger member, else 0.0
 ROLE_POINTS = {"pure_play": 3, "significant": 2, "minor": 1}
 EXPOSURE_BANDS = [{"op": ">=", "value": 50, "score": 3}, {"op": ">=", "value": 20, "score": 2},
                   {"op": ">=", "value": 5, "score": 1}]
 LEDGER_METRICS = {"ledger_growth": "Umsatzwachstum", "ledger_capex_pct": "Capex-Quote", "ledger_rnd_pct": "F&E-Quote"}
 WEIGHTS = {True: (60, 20, 15, 5), False: (65, 30, 0, 5)}  # with / without Argus fields: exposure, ledger, argus, role
-# cap rules, in rule order: (field, op, value, reason shown in a driver); each caps the band at the second best
-CAPS = [(ROLE, "=", "minor", "Rolle minor"), (FIGURES, "<", 1.0, "keine Kennzahlen im Ledger oder in Argus")]
+# cap rules, in rule order: (field, op, value, band index the cap allows at most, reason shown in a driver); index 1 is
+# the second best band, 3 is BBB on the 7-band scale
+CAPS = [(ROLE, "=", "minor", 1, "Rolle minor"), (FIGURES, "<", 1.0, 1, "keine Kennzahlen im Ledger oder in Argus"),
+        (EVIDENCE, "<", 1.0, 3, "kein Beleg"), (IN_LEDGER, "<", 1.0, 3, "Firma nicht im Ledger (ohne Kennzahlen)")]
 _NUMBERS = ("number", "currency_amount", "percentage")
 _DEFAULT_FIELDS = 3
 _LOWER_IS_BETTER = ("emission", "ghg", "co2", "carbon", "intensity", "debt", "leverage", "liabilit", "waste", "fine")
@@ -79,7 +84,7 @@ def _definition(fields: list[dict]) -> ratings.Definition2:
         *([pillar("argus", "Argus-Kennzahlen", w_argus, [_metric(f) for f in fields])] if fields else []),
         pillar("role", "Rolle (Tiebreaker)", w_role, [
             {"field_id": ROLE, "weight": 1, "rule": {"type": "enum", "map": ROLE_POINTS}}])]
-    rules = [{"type": "cap", "field_id": f, "op": op, "value": value, "at_most": letters[1]} for f, op, value, _ in CAPS]
+    rules = [{"type": "cap", "field_id": f, "op": op, "value": value, "at_most": letters[level]} for f, op, value, level, _ in CAPS]
     return ratings.Definition2.model_validate({"pillars": pillars, "rules": rules})
 
 
@@ -93,26 +98,27 @@ def _drivers(result: dict, exposure: str, names: dict[str, str]) -> list[str]:
 
 
 def rate(brief: AnalystBrief, universe: list[UniverseMember], field_ids: list[str] | None = None) -> RatingResult:
-    """Saves the scorecard "Analyst: <theme>" (a draft, project_id "ratings") and rates every ledger member of the
-    universe; a member without a company id (off the ledger) gets no band."""
-    members = [u for u in universe if u.company_id]
-    ids = [u.company_id for u in members]
+    """Saves the scorecard "Analyst: <theme>" (a draft, project_id "ratings") and rates every member of the universe.
+    The bands are filed by `member.band_key`; a member off the ledger has no figures, so it is rated on its theme share
+    and capped at BBB."""
+    ids = [u.company_id for u in universe if u.company_id]
     fields, argus, notes = _chosen(ids, field_ids)
     points, terms = load_points(ids), theme_terms(brief.theme.name, brief.include)
     companies: dict[str, dict] = {}
     exposure: dict[str, str] = {}
     measured = 0
-    for u in members:
-        share, exposure[u.company_id], was_measured = exposure_of(u.role.value, points.get(u.company_id, []), u.evidence, terms)
+    for u in universe:
+        share, exposure[u.band_key], was_measured = exposure_of(u.role.value, points.get(u.company_id, []), u.evidence, terms)
         measured += was_measured
         figures = {**ledger_values(points.get(u.company_id, [])), **argus.get(u.company_id, {})}
-        companies[u.company_id] = {**figures, EXPOSURE: share, ROLE: u.role.value, FIGURES: float(len(figures))}
+        companies[u.band_key] = {**figures, EXPOSURE: share, ROLE: u.role.value, FIGURES: float(len(figures)),
+                                 EVIDENCE: float(len(u.evidence)), IN_LEDGER: float(bool(u.company_id))}
     definition = _definition(fields)
     results = ratings.evaluate(definition, companies)
     names = {f["field_id"]: f["name"] for f in fields} | LEDGER_METRICS
     saved = ratings.create_prepared(definition, f"Analyst: {brief.theme.name or brief.question}", _BY)
     notes.append("Segmente werden über Wörter des Themas gefunden (z. B. grid, storage); das kann Versorgersegmente treffen")
-    notes.append(f"Themenanteil aus Segment- oder Belegzahlen für {measured} von {len(members)} Firmen, der Rest aus der Rolle geschätzt")
+    notes.append(f"Themenanteil aus Segment- oder Belegzahlen für {measured} von {len(universe)} Firmen, der Rest aus der Rolle geschätzt")
     return RatingResult(
         scorecard_id=saved["scorecard_id"],
         bands={c: results[c]["calc_letter"] for c in companies},

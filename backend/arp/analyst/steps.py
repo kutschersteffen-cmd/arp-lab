@@ -276,9 +276,11 @@ def fill_gaps_step(settings: Settings) -> Step:
 async def rating(package: AnalystPackage, llm: LLMClient) -> None:
     result = await call_port(PORTS.rate, package.brief, package.universe, llm=llm)
     package.rating = Rating.model_validate(result, from_attributes=True)
-    unrated = [m.name for m in package.universe if m.company_id is None]
-    if unrated:
-        package.open_points.append(f"Ohne Band (nicht im Ledger): {', '.join(unrated)}")
+    off_ledger = [m for m in package.universe if m.company_id is None]
+    for label, names in (("Band ohne Kennzahlen (nicht im Ledger)", [m.name for m in off_ledger if m.band_key in package.rating.bands]),
+                         ("Ohne Band (nicht im Ledger)", [m.name for m in off_ledger if m.band_key not in package.rating.bands])):
+        if names:
+            package.open_points.append(f"{label}: {', '.join(names)}")
     package.open_points.extend(result.get("notes", []) if isinstance(result, dict) else getattr(result, "notes", []))  # D's notes
 
 

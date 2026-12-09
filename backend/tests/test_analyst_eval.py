@@ -90,6 +90,15 @@ def test_spearman_is_n_a_below_three_rated_companies_and_left_out_of_the_mean(tm
     assert "spearman n/a" in out and "GATE FAIL spearman n/a" in out
 
 
+def test_spearman_counts_members_off_the_ledger_by_their_band_key(tmp_path):
+    case = _case()
+    package = _package(case, found=0, hits=0)
+    package["universe"] = [{"company_id": None, "name": n, "role": "significant", "reason": "", "evidence": []} for n in case["core"][:4]]
+    package["rating"] = {"bands": {f"offledger:{n}": 100 - i for i, n in enumerate(case["core"][:4])}}
+    row = next(line for line in _run(tmp_path, case, package).output.splitlines() if line.startswith("t1"))
+    assert "spearman 1.00" in row
+
+
 def test_no_universe_means_no_reachable_columns(tmp_path):
     case = _case()
     row = next(line for line in _run(tmp_path, case, _package(case)).output.splitlines() if line.startswith("t1"))

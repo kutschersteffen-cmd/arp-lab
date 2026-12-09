@@ -17,11 +17,13 @@ export type AnalystBrief = {
   confirmed: boolean;
   created_at: string;
 };
-/** `company_id` is null for a company outside the ledger (`in_ledger` false): it has no company page and no band (spec D3). */
+/** `company_id` is null for a company outside the ledger (`in_ledger` false): it has no company page, but the rating files a band under `bandKey`. */
 export type UniverseMember = {
   company_id: string | null; name: string; role: Role; reason: string; evidence: Evidence[];
   in_ledger: boolean; index: "world" | "em" | "other"; isin: string | null; ticker: string | null; country: string | null;
 };
+/** Where the rating files a member: its ledger id, else `offledger:<name>` (same rule as the backend's `band_key`). */
+export const bandKey = (m: UniverseMember): string => m.company_id ?? `offledger:${m.name}`;
 type ClaimVerdict = { claim_id: string; verdict: Verdict; reason: string };
 export type TraceStep = { name: string; status: string; seconds: number; model_calls: number; cost_usd: number };
 export type AnalystPackage = {

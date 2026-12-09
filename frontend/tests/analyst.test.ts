@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { deckHref, isFinal, partialReason, sortedUniverse, splitLines, stepRows, type UniverseMember } from "../src/lib/analyst.ts";
+import { bandKey, deckHref, isFinal, partialReason, sortedUniverse, splitLines, stepRows, type UniverseMember } from "../src/lib/analyst.ts";
 
 // analyst-agent-lab, slice H: the pure parts of the lab page (AC-17).
 const step = (name: string, status = "done") => ({ name, status, seconds: 1.5, model_calls: 2, cost_usd: 0.01 });
@@ -66,4 +66,10 @@ test("the run slice's partial reasons all read as sentences", () => {
   assert.equal(partialReason("error:rating"), 'The step "Rate the companies" failed.');
   assert.equal(partialReason("error:odd"), 'The step "odd" failed.');
   assert.match(partialReason("cold_theme"), /still a draft/);
+});
+
+test("a member off the ledger is filed under its name, a ledger member under its id", () => {
+  const base = { role: "pure_play", reason: "-", evidence: [], in_ledger: true, index: "world", isin: null, ticker: null, country: null } as const;
+  assert.equal(bandKey({ ...base, company_id: "u1", name: "A" }), "u1");
+  assert.equal(bandKey({ ...base, company_id: null, in_ledger: false, name: "Fluence Energy" }), "offledger:Fluence Energy");
 });

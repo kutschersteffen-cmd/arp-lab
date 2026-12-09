@@ -23,8 +23,11 @@ BRIEF = AnalystBrief(question="Netzspeicher", language="de", theme=BriefTheme(na
 LETTERS = [b.letter for b in ratings.sorted_bands("7_band")]  # best first
 
 
+PASSAGE = Evidence(doc_id="d0", page=1, quote="We build battery storage systems.")  # a passage keeps the BBB cap off
+
+
 def member(ids: dict[str, str], name: str, role: str) -> UniverseMember:
-    return UniverseMember(company_id=ids[name], name=f"Co {name}", role=role, reason="-")
+    return UniverseMember(company_id=ids[name], name=f"Co {name}", role=role, reason="-", evidence=[PASSAGE])
 
 
 @pytest.fixture
@@ -68,7 +71,7 @@ def test_minor_role_is_capped_even_with_the_best_numbers(facts, ids):  # AC-13
     result = rate(BRIEF, [minor, pure], ["f_num"])
     assert result.bands[minor.company_id] != LETTERS[0]
     saved = ratings.get(result.scorecard_id)["versions"][0]
-    assert saved["definition"]["rules"] == [
+    assert saved["definition"]["rules"][:2] == [
         {"type": "cap", "field_id": "theme_role", "op": "=", "value": "minor", "at_most": LETTERS[1]},
         {"type": "cap", "field_id": "figures_found", "op": "<", "value": 1.0, "at_most": LETTERS[1]}]
 
@@ -99,10 +102,16 @@ def test_rate_with_no_argus_values_in_the_universe_rates_on_the_role(pg):
     assert set(result.bands) == {only.company_id}
 
 
-def test_members_off_the_ledger_get_no_band(universe):
-    off = UniverseMember(company_id="", name="Fluence Energy", role="pure_play", reason="-")
+def test_members_off_the_ledger_get_a_band_from_the_theme_share_capped_at_bbb(universe):
+    quote = "Our grid storage systems made up 70% of our revenue."
+    off = UniverseMember(company_id=None, name="Fluence Energy", role="pure_play", reason="-", in_ledger=False,
+                         evidence=[Evidence(doc_id="d1", page=2, quote=quote)])
     result = rate(BRIEF, [*universe, off], ["f_num"])
-    assert set(result.bands) == {u.company_id for u in universe}
+    assert off.band_key == "offledger:Fluence Energy"
+    assert set(result.bands) == {u.company_id for u in universe} | {off.band_key}
+    assert LETTERS.index(result.bands[off.band_key]) >= LETTERS.index("BBB")  # measured 70 % and a quote, still no figures
+    assert result.drivers[off.band_key][0] == "Themenanteil 70 % (Belegstelle)"
+    assert "Obergrenze BBB wegen Firma nicht im Ledger (ohne Kennzahlen)" in result.drivers[off.band_key]
 
 
 def test_values_are_read_by_isin_too(pg, facts, ids):
@@ -174,9 +183,21 @@ def test_a_quoted_revenue_share_counts_when_there_is_no_segment_figure(facts, id
     assert result.drivers[q.company_id][0] == "Themenanteil 35.5 % (Belegstelle)"
 
 
+def test_without_a_passage_a_member_gets_at_most_bbb(strata):
+    cited = Evidence(doc_id="d1", page=1, quote="We build battery storage systems.")
+    pure = UniverseMember(company_id=strata["Storex Inc"], name="Storex", role="pure_play", reason="-", evidence=[cited])
+    bare = pure.model_copy(update={"evidence": []})
+    group = UniverseMember(company_id=strata["Conglo AG"], name="Conglo", role="significant", reason="-")
+    top = LETTERS.index("BBB")
+    with_evidence, without = rate(BRIEF, [pure, group]), rate(BRIEF, [bare, group])
+    assert LETTERS.index(with_evidence.bands[pure.company_id]) < top  # AA or better
+    assert LETTERS.index(without.bands[pure.company_id]) >= top
+    assert "Obergrenze BBB wegen kein Beleg" in without.drivers[pure.company_id]
+
+
 def test_a_company_without_any_figure_is_capped_below_the_top_band(pg, facts, ids):
     facts("Z", "f_pct", 1)  # a company the ledger and Argus know, but with no figure for the rating
-    z = UniverseMember(company_id=ids()["Z"], name="Co Z", role="pure_play", reason="-")
+    z = UniverseMember(company_id=ids()["Z"], name="Co Z", role="pure_play", reason="-", evidence=[PASSAGE])
     result = rate(BRIEF, [z])
     assert result.bands[z.company_id] != LETTERS[0]
     assert result.drivers[z.company_id] == ["Themenanteil geschätzt 80 % (aus Rolle pure_play)"]

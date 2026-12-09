@@ -41,7 +41,7 @@ def universe_rows(package: AnalystPackage) -> list[dict[str, str]]:
         text = claim_text(m)
         return m.reason if text in supported or (text not in claimed and not numbers_in(m.reason)) else "Begründung ohne Beleg"
 
-    return [{"Unternehmen": m.name, "Rolle": m.role.value, "Rating": bands.get(m.company_id, ""), "Begründung": reason(m)}
+    return [{"Unternehmen": m.name, "Rolle": m.role.value, "Rating": bands.get(m.band_key, ""), "Begründung": reason(m)}
             for m in package.universe]
 
 

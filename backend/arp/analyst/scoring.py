@@ -152,10 +152,11 @@ def _evidence_cov(package: dict) -> float:
     return supported / total if total else 0.0
 
 
-def _spearman(case: dict, package: dict, companies: dict[str, str | None]) -> float | None:
+def _spearman(case: dict, package: dict) -> float | None:
     """Expected top-10 order against the package's bands, over the top-10 companies the package rated; None below 3."""
     values = band_values(package.get("rating", {}).get("bands", {}))
-    by_company = {companies[cid]: v for cid, v in values.items() if companies.get(cid)}
+    names = {m.get("company_id") or f"offledger:{m['name']}": resolve(case, norm(m["name"])) for m in package.get("universe", [])}  # a member's band key, as `UniverseMember.band_key`
+    by_company = {names[key]: v for key, v in values.items() if names.get(key)}
     rated = [(i, by_company[c]) for i, c in enumerate(case["top10"]) if c in by_company]
     return spearman([-i for i, _ in rated], [b for _, b in rated]) if len(rated) >= 3 else None
 
@@ -182,7 +183,7 @@ def score(case: dict, package: dict, base_universe: set[str] | None = None) -> d
         "excluded_hits": sum(c in found for c in case["exclude"]),
         "role_acc": sum(graded) / len(graded) if graded else 0.0,
         "evidence_cov": _evidence_cov(package),
-        "spearman": _spearman(case, package, resolved),
+        "spearman": _spearman(case, package),
         "seconds": float(trace.get("seconds", 0)),
         "cost_usd": float(trace.get("cost_usd", 0)),
     }
