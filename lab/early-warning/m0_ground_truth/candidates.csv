@@ -1,0 +1,841 @@
+series_id,fund,trust,tickers,theme,first_prospectus,date_basis,listed_from,listed_to,status
+S000052298,The 3D Printing ETF,Ark ETF Trust,PRNT,3D printing,2015-10-16,first 485/N-1A filing,2016,2026,active
+S000052960,3D Printing ETF,Global X Funds,,3D printing,2015-12-11,first 485/N-1A filing,2016,2016,closed
+S000064804,Defiance Connective Technologies ETF,ETF Series Solutions,FIVG SIXG UFOX,5G and next-gen networks,2018-11-20,first 485/N-1A filing,2019,2026,active
+S000030172,First Trust Indxx NextG ETF,FIRST TRUST EXCHANGE-TRADED FUND II,FONE NXTG,5G and next-gen networks,2019-01-01,"renamed, theme name since 2019 file",2011,2026,active
+S000067201,KraneShares CICC China 5G & Semiconductor Index ETF,Krane Shares Trust,KFVG,5G and next-gen networks,2019-09-16,first 485/N-1A filing,2020,2026,active
+S000065014,iShares Future Cloud 5G and Tech ETF,iSHARES TRUST,IDAT,5G and next-gen networks,2021-01-01,"renamed, theme name since 2021 file",2019,2026,active
+S000003030,Invesco Next Gen Connectivity ETF,POWERSHARES EXCHANGE TRADED FUND TRUST,KNCT PXQ,5G and next-gen networks,2024-01-01,"renamed, theme name since 2024 file",2010,2026,active
+S000052971,Aging Population ETF,Global X Funds,,Aging population,2015-12-11,first 485/N-1A filing,2016,2016,closed
+S000054082,The Long-Term Care ETF,Janus Detroit Street Trust,OLD,Aging population,2016-03-16,first 485/N-1A filing,2016,2023,closed
+S000054162,Global X Aging Population ETF,Global X Funds,AGNG LNGR,Aging population,2016-03-24,first 485/N-1A filing,2016,2026,active
+S000071195,Hartford Longevity Economy ETF,Lattice Strategies Trust,HLGE,Aging population,2020-12-21,first 485/N-1A filing,2021,2026,active
+S000080143,WisdomTree Siegel Longevity Digital Fund,WisdomTree Digital Trust,LNGVX,Aging population,2023-01-19,first 485/N-1A filing,2023,2026,active
+S000090228,Tema Longevity Protection 1951 ETF,Tema ETF Trust,,Aging population,2024-11-25,first 485/N-1A filing,2025,2026,active
+S000090229,Tema Longevity Protection 1952 ETF,Tema ETF Trust,,Aging population,2024-11-25,first 485/N-1A filing,2025,2026,active
+S000090230,Tema Longevity Protection 1953 ETF,Tema ETF Trust,,Aging population,2024-11-25,first 485/N-1A filing,2025,2026,active
+S000090231,Tema Longevity Protection 1954 ETF,Tema ETF Trust,,Aging population,2024-11-25,first 485/N-1A filing,2025,2026,active
+S000090232,Tema Longevity Protection 1955 ETF,Tema ETF Trust,,Aging population,2024-11-25,first 485/N-1A filing,2025,2026,active
+S000102673,Corgi Longevity Consumer ETF,Corgi ETF Trust I,,Aging population,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000018474,VanEck Agribusiness ETF,MARKET VECTORS ETF TRUST,MOO,Agriculture and food innovation,2007-05-17,first 485/N-1A filing,2010,2026,active
+S000023330,Invesco Global Agriculture ETF,PowerShares Exchange-Traded Fund Trust II,PAGG,Agriculture and food innovation,2008-06-25,first 485/N-1A filing,2010,2020,closed
+S000026187,Jefferies|TR/J CRB Global Agriculture Equity Index Fund,ALPS ETF Trust,,Agriculture and food innovation,2009-05-14,first 485/N-1A filing,2010,2013,closed
+S000027422,IQ Global Agribusiness Small Cap ETF,IndexIQ ETF Trust,CROP,Agriculture and food innovation,2009-11-16,first 485/N-1A filing,2010,2022,closed
+S000032850,EGShares Emerging Markets Food and Agriculture ETF,EGA Emerging Global Shares Trust,EATS,Agriculture and food innovation,2011-03-17,first 485/N-1A filing,2011,2014,closed
+S000032933,Global X Farming ETF,Global X Funds,,Agriculture and food innovation,2011-03-21,first 485/N-1A filing,2011,2011,closed
+S000035883,iShares MSCI Agriculture Producers ETF,iSHARES INC,VEGI,Agriculture and food innovation,2011-11-16,first 485/N-1A filing,2012,2026,active
+S000037604,First Trust Global Agriculture AlphaDEX Fund,FIRST TRUST EXCHANGE-TRADED ALPHADEX FUND II,,Agriculture and food innovation,2012-04-20,first 485/N-1A filing,2012,2014,closed
+S000044512,( )PowerShares Agriculture Strategy Portfolio,PowerShares Actively Managed Exchange-Traded Commodity Fund Trust,,Agriculture and food innovation,2013-12-30,first 485/N-1A filing,2014,2014,closed
+S000028546,First Trust Indxx Global Agriculture ETF,FIRST TRUST EXCHANGE-TRADED FUND II,FTAG PLTM,Agriculture and food innovation,2016-01-01,"renamed, theme name since 2016 file",2010,2026,active
+S000053885,Pointbreak Agriculture Commodity Strategy Fund,Pointbreak ETF Trust,PBAG,Agriculture and food innovation,2016-03-08,first 485/N-1A filing,2016,2017,closed
+S000054084,The Organics ETF,Janus Detroit Street Trust,ORG,Agriculture and food innovation,2016-03-16,first 485/N-1A filing,2016,2023,closed
+S000056191,Aberdeen Standard Bloomberg Agriculture Commodity Strategy K-1 Free ETF,ETFS Trust,AGRI,Agriculture and food innovation,2016-11-14,first 485/N-1A filing,2017,2020,closed
+S000061394,Teucrium Emerging Medical Agriculture Index Fund,TEUCRIUM ETF TRUST,,Agriculture and food innovation,2017-12-14,first 485/N-1A filing,2018,2018,closed
+S000056143,Invesco Agriculture Commodity Strategy No K-1 ETF,PowerShares Actively Managed Exchange-Traded Commodity Fund Trust,,Agriculture and food innovation,2018-06-29,first 485/N-1A filing,2017,2021,closed
+S000064805,Defiance Next Gen Food & Agriculture ETF,ETF Series Solutions,DIET,Agriculture and food innovation,2020-01-01,"renamed, theme name since 2020 file",2019,2021,closed
+S000072327,Global X AgTech & Food Innovation ETF,Global X Funds,KROP,Agriculture and food innovation,2021-04-09,first 485/N-1A filing,2021,2026,active
+S000072516,VanEck Future of Food ETF,VanEck Vectors ETF Trust,,Agriculture and food innovation,2021-05-05,first 485/N-1A filing,2021,2021,closed
+S000074132,VanEck Future of Food ETF,VanEck ETF Trust,YUMY,Agriculture and food innovation,2021-08-17,first 485/N-1A filing,2022,2026,active
+S000075506,iShares Emergent Food and AgTech Multisector ETF,iSHARES TRUST,IVEG,Agriculture and food innovation,2021-12-17,first 485/N-1A filing,2022,2026,active
+S000075991,Teucrium Agricultural Strategy No K-1 ETF,Listed Funds Trust,TILL,Agriculture and food innovation,2022-02-04,first 485/N-1A filing,2022,2026,active
+S000077281,Invesco Agriculture Commodity Strategy No K-1 ETF,Invesco Actively Managed Exchange-Traded Commodity Fund Trust,,Agriculture and food innovation,2022-06-07,first 485/N-1A filing,2022,2026,active
+S000077931,Subversive Food Security ETF,Series Portfolios Trust,KCAL,Agriculture and food innovation,2022-08-12,first 485/N-1A filing,2023,2025,closed
+S000078021,Direxion Future of Farming ETF,Direxion Shares ETF Trust,TFOF,Agriculture and food innovation,2022-08-23,first 485/N-1A filing,2023,2024,closed
+S000074724,VegTech Food Innovation & Climate ETF,ADVISORS SERIES TRUST,EATV,Agriculture and food innovation,2025-01-01,"renamed, theme name since 2025 file",2022,2026,active
+S000052970,Robotics & Artificial Intelligence ETF,Global X Funds,,Artificial intelligence,2015-12-11,first 485/N-1A filing,2016,2016,closed
+S000054693,Global X Robotics & Artificial Intelligence ETF,Global X Funds,BOTZ,Artificial intelligence,2016-05-16,first 485/N-1A filing,2016,2026,active
+S000058207,Cambria Robotics and AI Industry ETF,Cambria ETF Trust,,Artificial intelligence,2017-05-05,first 485/N-1A filing,2017,2018,closed
+S000061266,Horizons AI Digital Asset ETF,Horizons ETF Trust I,,Artificial intelligence,2017-11-22,first 485/N-1A filing,2018,2019,closed
+S000061316,First Trust Nasdaq Artificial Intelligence and Robotics ETF,FIRST TRUST EXCHANGE-TRADED FUND VI,ROBT,Artificial intelligence,2017-11-29,first 485/N-1A filing,2018,2026,active
+S000062026,O'Shares Quality Robotics and Artificial Intelligence ETF,OSI ETF Trust,,Artificial intelligence,2018-03-16,first 485/N-1A filing,2018,2022,closed
+S000062027,O'Shares Quality Artificial Intelligence ETF,OSI ETF Trust,,Artificial intelligence,2018-03-16,first 485/N-1A filing,2018,2022,closed
+S000062073,Rogers AI Global Macro ETF,ETF Managers Trust,BIKR,Artificial intelligence,2018-03-23,first 485/N-1A filing,2018,2021,closed
+S000062201,iShares Future AI & Tech ETF,iSHARES TRUST,ARTY IRBO,Artificial intelligence,2018-04-06,first 485/N-1A filing,2018,2026,active
+S000063652,KraneShares Global Humanoid Robotics and Physical AI Index ETF,Krane Shares Trust,KBOT KOID,Artificial intelligence,2018-09-24,first 485/N-1A filing,2019,2026,active
+S000064809,Defiance Junior Applied AI ETF,ETF Series Solutions,,Artificial intelligence,2018-11-20,first 485/N-1A filing,2019,2019,closed
+S000065729,ROBO Global(R) Artificial Intelligence ETF,EXCHANGE TRADED CONCEPTS TRUST,THNQ,Artificial intelligence,2019-04-02,first 485/N-1A filing,2019,2026,active
+S000068068,"TrueShares Technology, AI & Deep Learning ETF",Listed Funds Trust,LRNZ,Artificial intelligence,2019-12-13,first 485/N-1A filing,2020,2026,active
+S000069912,Merlyn.AI Best-of-Breed Core Momentum ETF,Alpha Architect ETF Trust,BOB,Artificial intelligence,2020-08-12,first 485/N-1A filing,2021,2025,closed
+S000069913,Merlyn.AI SectorSurfer Momentum ETF,Alpha Architect ETF Trust,DUDE,Artificial intelligence,2020-08-12,first 485/N-1A filing,2021,2025,closed
+S000061326,Global X Artificial Intelligence & Technology ETF,Global X Funds,AIQ,Artificial intelligence,2021-01-01,"renamed, theme name since 2021 file",2018,2026,active
+S000074466,WisdomTree Artificial Intelligence and Innovation Fund,WisdomTree Trust,WTAI,Artificial intelligence,2021-09-10,first 485/N-1A filing,2022,2026,active
+S000075289,AI Quality Dividend ETF,Starboard Investment Trust,AQDX,Artificial intelligence,2021-11-26,first 485/N-1A filing,2022,2022,closed
+S000075564,Optimize AI Smart Sentiment Event-Driven ETF,Series Portfolios Trust,OAIE,Artificial intelligence,2021-12-29,first 485/N-1A filing,2022,2025,closed
+S000072155,AI Quality Growth ETF,Starboard Investment Trust,AFGX AQGX,Artificial intelligence,2022-01-01,"renamed, theme name since 2022 file",2021,2023,closed
+S000080203,"Conversational AI, AI and Innovation ETF",Tidal Trust II,,Artificial intelligence,2023-02-02,first 485/N-1A filing,2023,2023,closed
+S000080348,Roundhill Generative AI & Technology ETF,Tidal Trust II,CHAT,Artificial intelligence,2023-02-17,first 485/N-1A filing,2023,2026,active
+S000081040,Themes Generative Artificial Intelligence ETF,Themes ETF Trust,WISE,Artificial intelligence,2023-05-05,first 485/N-1A filing,2023,2026,active
+S000081627,Kurv Yield Premium C3.ai (AI) ETF,NEOS ETF Trust,,Artificial intelligence,2023-06-09,first 485/N-1A filing,2024,2024,closed
+S000082897,Subversive Generative AI ETF,Series Portfolios Trust,,Artificial intelligence,2023-08-17,first 485/N-1A filing,2024,2024,closed
+S000083049,Merlyn.AI Tactical Risk Mitigation ETF,EA Series Trust,,Artificial intelligence,2023-09-06,first 485/N-1A filing,2024,2024,closed
+S000084281,Alger AI Enablers & Adopters ETF,Alger ETF Trust,ALAI,Artificial intelligence,2023-12-26,first 485/N-1A filing,2024,2026,active
+S000084288,TCW Artificial Intelligence ETF,TCW ETF Trust,AIFD,Artificial intelligence,2023-12-26,first 485/N-1A filing,2024,2026,active
+S000003033,Invesco AI and Next Gen Software ETF,POWERSHARES EXCHANGE TRADED FUND TRUST,IGPT PSJ,Artificial intelligence,2024-01-01,"renamed, theme name since 2024 file",2010,2026,active
+S000084615,Draco Evolution AI ETF,EA Series Trust,DRAI,Artificial intelligence,2024-01-25,first 485/N-1A filing,2024,2026,active
+S000085311,Xtrackers Artificial Intelligence and Big Data ETF,DBX ETF TRUST,XAIX,Artificial intelligence,2024-03-21,first 485/N-1A filing,2024,2026,active
+S000085506,KraneShares Artificial Intelligence and Technology ETF,Krane Shares Trust,AGIX,Artificial intelligence,2024-04-03,first 485/N-1A filing,2024,2026,active
+S000086268,iShares A.I. Innovation and Tech Active ETF,BlackRock ETF Trust,,Artificial intelligence,2024-05-21,first 485/N-1A filing,2024,2026,active
+S000087664,First Trust Bloomberg Artificial Intelligence ETF,FIRST TRUST EXCHANGE-TRADED FUND II,FAI,Artificial intelligence,2024-06-21,first 485/N-1A filing,2025,2026,active
+S000087829,VistaShares Artificial Intelligence Supercycle ETF,Tidal Trust III,AIS,Artificial intelligence,2024-07-02,first 485/N-1A filing,2025,2026,active
+S000090210,Defiance AI & Power Infrastructure ETF,Tidal Trust II,AIPO,Artificial intelligence,2024-11-25,first 485/N-1A filing,2025,2026,active
+S000081032,Themes China Generative Artificial Intelligence ETF,Themes ETF Trust,DENG DRGN,Artificial intelligence,2025-01-01,"renamed, theme name since 2025 file",2023,2026,active
+S000082270,Amplify Bloomberg AI Equal Weight ETF,Amplify ETF Trust,AIVC,Artificial intelligence,2025-01-01,"renamed, theme name since 2025 file",2024,2026,active
+S000091793,Tuttle Capital AI Power Generation ETF,ETF Opportunities Trust,,Artificial intelligence,2025-02-03,first 485/N-1A filing,2025,2026,active
+S000091794,Tuttle Capital AI in Healthcare ETF,ETF Opportunities Trust,,Artificial intelligence,2025-02-03,first 485/N-1A filing,2025,2026,active
+S000091795,Tuttle Capital Agentic AI ETF,ETF Opportunities Trust,,Artificial intelligence,2025-02-03,first 485/N-1A filing,2025,2026,active
+S000091796,Tuttle Capital DeepSeek Global AI Innovation and Disruption ETF,ETF Opportunities Trust,,Artificial intelligence,2025-02-03,first 485/N-1A filing,2025,2026,active
+S000091902,Dan IVES Wedbush AI Revolution ETF,Wedbush Series Trust,IVES,Artificial intelligence,2025-02-07,first 485/N-1A filing,2025,2026,active
+S000092123,"TrueShares Technology, AI & Deep Learning ETF",Elevation Series Trust,LRNZ,Artificial intelligence,2025-02-18,first 485/N-1A filing,2025,2026,active
+S000092602,Grayscale Artificial Intelligence Infrastructure ETF,Grayscale Funds Trust,GRAI,Artificial intelligence,2025-03-11,first 485/N-1A filing,2025,2026,active
+S000093687,Tortoise AI Infrastructure ETF,Tortoise Capital Series Trust,TCAI,Artificial intelligence,2025-05-02,first 485/N-1A filing,2025,2026,active
+S000094567,Janus Henderson Global Artificial Intelligence ETF,Janus Detroit Street Trust,JHAI,Artificial intelligence,2025-05-30,first 485/N-1A filing,2025,2026,active
+S000094822,SoFi Agentic AI ETF,Tidal Trust I,AGIQ,Artificial intelligence,2025-06-12,first 485/N-1A filing,2026,2026,active
+S000095124,Pictet AI & Automation ETF,2023 ETF Series Trust,,Artificial intelligence,2025-06-24,first 485/N-1A filing,2026,2026,active
+S000095265,Global X AI Semiconductor & Quantum ETF,Global X Funds,CHPX,Artificial intelligence,2025-06-30,first 485/N-1A filing,2026,2026,active
+S000095944,FINQ DOLLAR NEUTRAL U.S. Large Cap AI-Managed Equity ETF,Tidal Trust I,AINT,Artificial intelligence,2025-08-05,first 485/N-1A filing,2026,2026,active
+S000095945,FINQ FIRST U.S. Large Cap AI-Managed Equity ETF,Tidal Trust I,AIUP,Artificial intelligence,2025-08-05,first 485/N-1A filing,2026,2026,active
+S000097720,Harbor AI Inflection Strategy ETF,Harbor ETF Trust,EPAI,Artificial intelligence,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000097748,Roundhill Artificial Intelligence 1 ETF,Roundhill ETF Trust,,Artificial intelligence,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000097749,Roundhill Artificial Intelligence 2 ETF,Roundhill ETF Trust,,Artificial intelligence,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000101019,AI Data Center REIT & Infrastructure ETF,Corgi ETF Trust II,,Artificial intelligence,2025-11-13,first 485/N-1A filing,2026,2026,active
+S000101841,Dan IVES Wedbush AI Power & Infrastructure ETF,Wedbush Series Trust,,Artificial intelligence,2025-12-19,first 485/N-1A filing,2026,2026,active
+S000101877,Ai Funds Downside Defense AI-Managed ETF,ETF Opportunities Trust,,Artificial intelligence,2025-12-22,first 485/N-1A filing,2026,2026,active
+S000101878,Ai Funds High Conviction US Equity AI-Managed ETF,ETF Opportunities Trust,,Artificial intelligence,2025-12-22,first 485/N-1A filing,2026,2026,active
+S000101879,Ai Funds Multi Crypto Coin AI-Managed ETF,ETF Opportunities Trust,,Artificial intelligence,2025-12-22,first 485/N-1A filing,2026,2026,active
+S000092155,Defiance AI Magnificent 10 ETF,Tidal Trust II,AIMG,Artificial intelligence,2026-01-01,"renamed, theme name since 2026 file",2025,2026,active
+S000102104,"WisdomTree Physical AI, Humanoids, and Drones Fund",WisdomTree Trust,WDRN,Artificial intelligence,2026-01-12,first 485/N-1A filing,2026,2026,active
+S000102681,Corgi AI Cybersecurity ETF,Corgi ETF Trust I,,Artificial intelligence,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000104207,Tema Healthcare AI ETF,Tema ETF Trust,,Artificial intelligence,2026-02-20,first 485/N-1A filing,2026,2026,active
+S000105615,Defiance US 100 Tech AI Moat ETF,ETF Series Solutions,,Artificial intelligence,2026-03-27,first 485/N-1A filing,2026,2026,active
+S000105778,KraneShares China AI and Technology ETF,Krane Shares Trust,,Artificial intelligence,2026-04-03,first 485/N-1A filing,2026,2026,active
+S000106178,KraneShares Optical AI Infrastructure ETF,Krane Shares Trust,,Artificial intelligence,2026-04-21,first 485/N-1A filing,2026,2026,active
+S000106252,Defiance US AI Resilience ETF,ETF Series Solutions,,Artificial intelligence,2026-04-23,first 485/N-1A filing,2026,2026,active
+S000106671,KraneShares Public-Private AI Energy Demand ETF,Krane Shares Trust,,Artificial intelligence,2026-05-12,first 485/N-1A filing,2026,2026,active
+S000106708,VegaShares AI Inference ETF,Tidal Trust IV,,Artificial intelligence,2026-05-13,first 485/N-1A filing,2026,2026,active
+S000106709,"VegaShares AI Metals, Miners & Materials ETF",Tidal Trust IV,,Artificial intelligence,2026-05-13,first 485/N-1A filing,2026,2026,active
+S000106710,VegaShares AI Storage ETF,Tidal Trust IV,,Artificial intelligence,2026-05-13,first 485/N-1A filing,2026,2026,active
+S000106711,VegaShares Junior AI ETF,Tidal Trust IV,,Artificial intelligence,2026-05-13,first 485/N-1A filing,2026,2026,active
+S000106775,ProShares AI Computing Power ETF,PROSHARES TRUST,,Artificial intelligence,2026-05-14,first 485/N-1A filing,2026,2026,active
+S000106786,VegaShares AI Compute ETF,Tidal Trust IV,,Artificial intelligence,2026-05-15,first 485/N-1A filing,2026,2026,active
+S000106787,VegaShares AI Fab Equipment ETF,Tidal Trust IV,,Artificial intelligence,2026-05-15,first 485/N-1A filing,2026,2026,active
+S000106788,VegaShares AI Networking ETF,Tidal Trust IV,,Artificial intelligence,2026-05-15,first 485/N-1A filing,2026,2026,active
+S000106789,VegaShares AI Rack Hardware ETF,Tidal Trust IV,,Artificial intelligence,2026-05-15,first 485/N-1A filing,2026,2026,active
+S000106790,"VegaShares AI Thermal, Cooling & Power Management ETF",Tidal Trust IV,,Artificial intelligence,2026-05-15,first 485/N-1A filing,2026,2026,active
+S000106825,Aura AI Photonics ETF,Tidal Trust III,,Artificial intelligence,2026-05-15,first 485/N-1A filing,2026,2026,active
+S000107090,Defiance Inference AI Chip ETF,ETF Series Solutions,,Artificial intelligence,2026-05-20,first 485/N-1A filing,2026,2026,active
+S000107091,Defiance AI Packaging & Testing ETF,ETF Series Solutions,,Artificial intelligence,2026-05-20,first 485/N-1A filing,2026,2026,active
+S000107166,Defiance Korea AI Semiconductor Top 10 ETF,Tidal Trust V,,Artificial intelligence,2026-05-21,first 485/N-1A filing,2026,2026,active
+S000107175,REX AI Compute Power ETF,REX ETF Trust,,Artificial intelligence,2026-05-21,first 485/N-1A filing,2026,2026,active
+S000107257,Anthropic AI Lab ETF,Harbor ETF Trust,,Artificial intelligence,2026-05-22,first 485/N-1A filing,2026,2026,active
+S000107258,Google DeepMind AI Lab ETF,Harbor ETF Trust,,Artificial intelligence,2026-05-22,first 485/N-1A filing,2026,2026,active
+S000107259,Meta AI Lab ETF,Harbor ETF Trust,,Artificial intelligence,2026-05-22,first 485/N-1A filing,2026,2026,active
+S000107546,xETFs Korea AI Semiconductor ETF,Listed Funds Trust,,Artificial intelligence,2026-05-27,first 485/N-1A filing,2026,2026,active
+S000107571,SoFi AI Power Grid ETF,Tidal Trust I,,Artificial intelligence,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000107589,GraniteShares 3D Stacked AI Chips ETF,GraniteShares ETF Trust,,Artificial intelligence,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000107593,GraniteShares Speed of Light AI ETF,GraniteShares ETF Trust,,Artificial intelligence,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000107596,GraniteShares K-AI ETF,GraniteShares ETF Trust,,Artificial intelligence,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000107597,GraniteShares AI Energy ETF,GraniteShares ETF Trust,,Artificial intelligence,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000107599,GraniteShares Orbital AI ETF,GraniteShares ETF Trust,,Artificial intelligence,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000107602,GraniteShares Dragon AI ETF,GraniteShares ETF Trust,,Artificial intelligence,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000107603,GraniteShares Defense AI ETF,GraniteShares ETF Trust,,Artificial intelligence,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000107605,The Emerging Markets AI ETF,Tidal Trust IV,,Artificial intelligence,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000107682,AI Computing Power ETF,Volatility Shares Trust,,Artificial intelligence,2026-05-29,first 485/N-1A filing,2026,2026,active
+S000050190,PureFunds ISE Big Data ETF,FactorShares Trust,BDAT BIGD,Big data and data centers,2015-05-01,first 485/N-1A filing,2015,2021,closed
+S000052398,Global X Big Data ETF,Global X Funds,,Big data and data centers,2015-10-28,first 485/N-1A filing,2016,2016,closed
+S000069709,Global X Data Center & Digital Infrastructure ETF,Global X Funds,DTCR VPN,Big data and data centers,2020-07-31,first 485/N-1A filing,2021,2026,active
+S000070439,Franklin Exponential Data ETF,Franklin Templeton ETF Trust,XDAT,Big data and data centers,2020-10-08,first 485/N-1A filing,2021,2026,active
+S000072008,Defiance Next Gen Big Data ETF,ETF Series Solutions,BIGY,Big data and data centers,2021-03-19,first 485/N-1A filing,2021,2023,closed
+S000073423,ProShares Big Data Refiners ETF,PROSHARES TRUST,DAT,Big data and data centers,2021-06-25,first 485/N-1A filing,2021,2026,active
+S000073924,Roundhill IO Digital Infrastructure ETF,Listed Funds Trust,BYTE,Big data and data centers,2021-08-05,first 485/N-1A filing,2022,2025,closed
+S000075916,Pacer Data and Digital Revolution ETF,Pacer Funds Trust,TRFK,Big data and data centers,2022-01-28,first 485/N-1A filing,2022,2026,active
+S000079572,Kelly SRVR Data Center & Tech Infrastructure ETF,Strategic Trust,,Big data and data centers,2022-11-17,first 485/N-1A filing,2023,2024,closed
+S000004353,iShares U.S. Digital Infrastructure and Real Estate ETF,iSHARES TRUST,IDGT IGN,Big data and data centers,2024-01-01,"renamed, theme name since 2024 file",2010,2026,active
+S000085311,Xtrackers Artificial Intelligence and Big Data ETF,DBX ETF TRUST,XAIX,Big data and data centers,2024-03-21,first 485/N-1A filing,2024,2026,active
+S000101017,Data Center Power & Cooling ETF,Corgi ETF Trust II,,Big data and data centers,2025-11-13,first 485/N-1A filing,2026,2026,active
+S000101019,AI Data Center REIT & Infrastructure ETF,Corgi ETF Trust II,,Big data and data centers,2025-11-13,first 485/N-1A filing,2026,2026,active
+S000102404,Defiance Space Data Center Leaders ETF,Tidal Trust II,UFOX,Big data and data centers,2026-01-22,first 485/N-1A filing,2026,2026,active
+S000105321,VanEck Data Center Supply Chain ETF,VanEck ETF Trust,RACK,Big data and data centers,2026-03-17,first 485/N-1A filing,2026,2026,active
+S000107591,GraniteShares Data Center Cooling ETF,GraniteShares ETF Trust,,Big data and data centers,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000059387,VanEck Vectors Bitcoin Strategy ETF,VanEck Vectors ETF Trust,,Blockchain and crypto,2017-08-11,first 485/N-1A filing,2017,2018,closed
+S000059576,REX Bitcoin Strategy ETF,Exchange Listed Funds Trust,,Blockchain and crypto,2017-08-23,first 485/N-1A filing,2017,2018,closed
+S000061168,REALITY SHARES NASDAQ NEXGEN ECONOMY ETF,Reality Shares ETF Trust,BLCN,Blockchain and crypto,2017-11-02,first 485/N-1A filing,2018,2022,closed
+S000061266,Horizons AI Digital Asset ETF,Horizons ETF Trust I,,Blockchain and crypto,2017-11-22,first 485/N-1A filing,2018,2019,closed
+S000061369,First Trust Bitcoin Plus Strategy ETF,FIRST TRUST EXCHANGE-TRADED FUND VII,,Blockchain and crypto,2017-12-11,first 485/N-1A filing,2018,2018,closed
+S000061373,First Trust Bitcoin Strategy ETF,FIRST TRUST EXCHANGE-TRADED FUND VII,,Blockchain and crypto,2017-12-11,first 485/N-1A filing,2018,2018,closed
+S000061409,Direxion Bitcoin ETF,Direxion Shares ETF Trust,,Blockchain and crypto,2017-12-15,first 485/N-1A filing,2018,2018,closed
+S000061449,ProShares Bitcoin Futures Strategy ETF,PROSHARES TRUST,,Blockchain and crypto,2017-12-19,first 485/N-1A filing,2018,2018,closed
+S000061451,ProShares Bitcoin Futures/Equity Strategy ETF,PROSHARES TRUST,,Blockchain and crypto,2017-12-19,first 485/N-1A filing,2018,2018,closed
+S000061452,ProShares Bitcoin/Blockchain Strategy ETF,PROSHARES TRUST,,Blockchain and crypto,2017-12-19,first 485/N-1A filing,2018,2018,closed
+S000062164,REALITY SHARES NASDAQ NEXGEN ECONOMY CHINA ETF,Reality Shares ETF Trust,BCNA,Blockchain and crypto,2018-04-05,first 485/N-1A filing,2018,2021,closed
+S000069719,SIREN NEXGEN ECONOMY ETF,Siren ETF Trust,BLCN,Blockchain and crypto,2020-07-31,first 485/N-1A filing,2021,2026,active
+S000071591,Bitwise Crypto Industry Innovators ETF,EXCHANGE TRADED CONCEPTS TRUST,BITQ,Blockchain and crypto,2021-02-08,first 485/N-1A filing,2021,2026,active
+S000072329,Global X Blockchain ETF,Global X Funds,BKCH,Blockchain and crypto,2021-04-09,first 485/N-1A filing,2021,2026,active
+S000072385,Viridi Bitcoin Miners ETF,Alpha Architect ETF Trust,RIGZ,Blockchain and crypto,2021-04-14,first 485/N-1A filing,2021,2024,closed
+S000072822,Volt Crypto Industry and Equity ETF,Volt ETF Trust,BTCR,Blockchain and crypto,2021-06-07,first 485/N-1A filing,2021,2023,closed
+S000072836,Invesco Alerian Galaxy Blockchain Users and Decentralized Commerce ETF,Invesco Exchange-Traded Fund Trust II,BLKC,Blockchain and crypto,2021-06-09,first 485/N-1A filing,2021,2026,active
+S000072837,Invesco Alerian Galaxy Crypto Economy ETF,Invesco Exchange-Traded Fund Trust II,SATO,Blockchain and crypto,2021-06-09,first 485/N-1A filing,2021,2026,active
+S000073418,ProShares S&P Kensho Global Crypto & Blockchain ETF,PROSHARES TRUST,,Blockchain and crypto,2021-06-25,first 485/N-1A filing,2021,2022,closed
+S000073441,First Trust SkyBridge Crypto Industry and Digital Economy ETF,FIRST TRUST EXCHANGE-TRADED FUND VIII,CRPT,Blockchain and crypto,2021-06-28,first 485/N-1A filing,2021,2026,active
+S000073808,Goldman Sachs Innovate DeFi and Blockchain Equity ETF,Goldman Sachs ETF Trust,,Blockchain and crypto,2021-07-26,first 485/N-1A filing,2022,2023,closed
+S000073866,Valkyrie Bitcoin Miners ETF,Valkyrie ETF Trust I,,Blockchain and crypto,2021-07-30,first 485/N-1A filing,2022,2022,closed
+S000073908,ProShares Bitcoin ETF,PROSHARES TRUST,BITO,Blockchain and crypto,2021-08-04,first 485/N-1A filing,2022,2026,active
+S000073917,Invesco Bitcoin Strategy ETF,INVESCO ACTIVELY MANAGED EXCHANGE-TRADED FUND TRUST,,Blockchain and crypto,2021-08-05,first 485/N-1A filing,2022,2023,closed
+S000074020,VanEck Bitcoin Strategy ETF,VanEck ETF Trust,XBTF,Blockchain and crypto,2021-08-10,first 485/N-1A filing,2022,2026,active
+S000074058,CoinShares Bitcoin and Ether ETF,Valkyrie ETF Trust II,BTF,Blockchain and crypto,2021-08-11,first 485/N-1A filing,2022,2026,active
+S000074097,Galaxy Bitcoin Strategy ETF,Galaxy ETF Trust,,Blockchain and crypto,2021-08-17,first 485/N-1A filing,2022,2022,closed
+S000074154,VanEck Ethereum Strategy ETF,VanEck ETF Trust,EFUT,Blockchain and crypto,2021-08-18,first 485/N-1A filing,2022,2026,active
+S000074165,ProShares Ether ETF,PROSHARES TRUST,EETH,Blockchain and crypto,2021-08-18,first 485/N-1A filing,2022,2026,active
+S000074177,Global X Blockchain & Bitcoin Strategy ETF,Global X Funds,BITS,Blockchain and crypto,2021-08-19,first 485/N-1A filing,2022,2026,active
+S000074207,AdvisorShares Managed Bitcoin Strategy ETF,AdvisorShares Trust,CRYP,Blockchain and crypto,2021-08-20,first 485/N-1A filing,2022,2024,closed
+S000074478,Bitwise Bitcoin Strategy ETF,ETF Series Solutions,,Blockchain and crypto,2021-09-14,first 485/N-1A filing,2022,2022,closed
+S000074808,BlockFi Bitcoin Strategy ETF,ETF Series Solutions,,Blockchain and crypto,2021-10-08,first 485/N-1A filing,2022,2023,closed
+S000074855,ARK 21Shares Bitcoin Futures Strategy ETF,EA Series Trust,,Blockchain and crypto,2021-10-13,first 485/N-1A filing,2022,2024,closed
+S000074986,AXS Bitcoin Strategy ETF,Investment Managers Series Trust II,,Blockchain and crypto,2021-10-27,first 485/N-1A filing,2022,2023,closed
+S000075052,CoinShares Bitcoin Mining ETF,Valkyrie ETF Trust II,WGMI,Blockchain and crypto,2021-11-04,first 485/N-1A filing,2022,2026,active
+S000075328,VanEck Digital Assets Mining ETF,VanEck ETF Trust,DAM,Blockchain and crypto,2021-12-01,first 485/N-1A filing,2022,2024,closed
+S000075496,VanEck Gold and Bitcoin Strategy ETF,VanEck ETF Trust,,Blockchain and crypto,2021-12-17,first 485/N-1A filing,2022,2023,closed
+S000075636,Simplify Volt Web3 ETF,Simplify Exchange Traded Funds,WIII,Blockchain and crypto,2022-01-12,first 485/N-1A filing,2022,2023,closed
+S000075811,iShares Blockchain and Tech ETF,iSHARES TRUST,IBLC,Blockchain and crypto,2022-01-21,first 485/N-1A filing,2022,2026,active
+S000075902,Fidelity Crypto Industry and Digital Payments ETF,FIDELITY COVINGTON TRUST,FDIG,Blockchain and crypto,2022-01-27,first 485/N-1A filing,2022,2026,active
+S000076371,Schwab Crypto Thematic ETF,SCHWAB STRATEGIC TRUST,STCE,Blockchain and crypto,2022-03-02,first 485/N-1A filing,2022,2026,active
+S000076378,VanEck Gold and Digital Assets Mining ETF,VanEck ETF Trust,,Blockchain and crypto,2022-03-03,first 485/N-1A filing,2022,2023,closed
+S000076426,Digital Funds S&P 500 Bitcoin 75/25 Index ETF,Digital Funds Trust,,Blockchain and crypto,2022-03-11,first 485/N-1A filing,2022,2022,closed
+S000076633,SoFi Web 3 ETF,Tidal ETF Trust,TWEB,Blockchain and crypto,2022-04-07,first 485/N-1A filing,2022,2026,active
+S000076848,Horizon Kinetics Blockchain Development ETF,Listed Funds Trust,BCDF,Blockchain and crypto,2022-05-03,first 485/N-1A filing,2022,2026,active
+S000077055,Bitwise Web3 ETF,Bitwise Funds Trust,BWEB,Blockchain and crypto,2022-05-12,first 485/N-1A filing,2022,2026,active
+S000077467,Roundhill Bitcoin Futures ETF,Listed Funds Trust,,Blockchain and crypto,2022-06-24,first 485/N-1A filing,2023,2023,closed
+S000079705,Bitwise Trendwise Bitcoin and Treasuries Rotation Strategy ETF,Bitwise Funds Trust,BITC,Blockchain and crypto,2022-11-23,first 485/N-1A filing,2023,2026,active
+S000079831,CYBER HORNET S&P 500(R) and Bitcoin 75/25 Strategy ETF,ONEFUND Trust,BBB ZZZ,Blockchain and crypto,2022-12-16,first 485/N-1A filing,2023,2026,active
+S000081101,Grayscale Global Bitcoin Composite ETF,Grayscale Funds Trust,,Blockchain and crypto,2023-05-09,first 485/N-1A filing,2023,2024,closed
+S000081102,Grayscale Ethereum Futures ETF,Grayscale Funds Trust,,Blockchain and crypto,2023-05-09,first 485/N-1A filing,2023,2024,closed
+S000081198,Bitwise Trendwise Ethereum and Treasuries Rotation Strategy ETF,Bitwise Funds Trust,AETH,Blockchain and crypto,2023-05-10,first 485/N-1A filing,2023,2026,active
+S000081200,Direxion Ether Strategy ETF,Direxion Shares ETF Trust,,Blockchain and crypto,2023-05-10,first 485/N-1A filing,2023,2023,closed
+S000081201,Roundhill Ether Strategy ETF,Listed Funds Trust,,Blockchain and crypto,2023-05-10,first 485/N-1A filing,2023,2024,closed
+S000081242,Valkyrie Ethereum Strategy ETF,Valkyrie ETF Trust II,,Blockchain and crypto,2023-05-12,first 485/N-1A filing,2023,2024,closed
+S000081252,NEOS Bitcoin Quantitative Trend ETF,SHP ETF Trust,,Blockchain and crypto,2023-05-12,first 485/N-1A filing,2023,2025,closed
+S000082111,Global X Bitcoin Trend Strategy ETF,Global X Funds,BTRN,Blockchain and crypto,2023-07-20,first 485/N-1A filing,2024,2026,active
+S000082347,Direxion Bitcoin Ether Strategy ETF,Direxion Shares ETF Trust,,Blockchain and crypto,2023-08-02,first 485/N-1A filing,2024,2026,active
+S000082352,ProShares Bitcoin & Ether Market Cap Weight ETF,PROSHARES TRUST,BETH,Blockchain and crypto,2023-08-02,first 485/N-1A filing,2024,2026,active
+S000082363,Bitwise Bitcoin and Ether Market Cap Weight Strategy ETF,Bitwise Funds Trust,,Blockchain and crypto,2023-08-03,first 485/N-1A filing,2024,2024,closed
+S000082365,ProShares Bitcoin & Ether Equal Weight ETF,PROSHARES TRUST,BETE,Blockchain and crypto,2023-08-03,first 485/N-1A filing,2024,2026,active
+S000082798,ARK 21Shares Active Bitcoin Futures Strategy ETF,EA Series Trust,ARKA,Blockchain and crypto,2023-08-11,first 485/N-1A filing,2024,2026,active
+S000082799,ARK 21Shares Active On-Chain Bitcoin Strategy ETF,EA Series Trust,ARKC,Blockchain and crypto,2023-08-11,first 485/N-1A filing,2024,2026,active
+S000082800,ARK 21Shares Blockchain and Digital Economy Innovation ETF,EA Series Trust,ARKD,Blockchain and crypto,2023-08-11,first 485/N-1A filing,2024,2026,active
+S000083010,ARK 21Shares Active Bitcoin Ethereum Strategy ETF,EA Series Trust,ARKY,Blockchain and crypto,2023-08-24,first 485/N-1A filing,2024,2026,active
+S000083011,ARK 21Shares Active Ethereum Futures Strategy ETF,EA Series Trust,ARKZ,Blockchain and crypto,2023-08-24,first 485/N-1A filing,2024,2026,active
+S000084126,First Trust Bitcoin Floor 15 ETF - [Month],FIRST TRUST EXCHANGE-TRADED FUND,,Blockchain and crypto,2023-12-14,first 485/N-1A filing,2024,2024,closed
+S000073956,Kelly Ethereum Ether Strategy ETF,Kelly Strategic ETF Trust,EX XPAY,Blockchain and crypto,2024-01-01,"renamed, theme name since 2024 file",2022,2024,closed
+S000085908,Calamos Bitcoin Structured Alt Protection ETF - Month TBD 1,Calamos ETF Trust,,Blockchain and crypto,2024-05-14,first 485/N-1A filing,2024,2025,closed
+S000085909,Calamos Bitcoin Structured Alt Protection ETF - Month TBD 2,Calamos ETF Trust,,Blockchain and crypto,2024-05-14,first 485/N-1A filing,2024,2025,closed
+S000085910,Calamos Bitcoin Structured Alt Protection ETF - Month TBD 3,Calamos ETF Trust,,Blockchain and crypto,2024-05-14,first 485/N-1A filing,2024,2025,closed
+S000085911,Calamos Bitcoin Structured Alt Protection ETF - Month TBD 4,Calamos ETF Trust,,Blockchain and crypto,2024-05-14,first 485/N-1A filing,2024,2025,closed
+S000086456,GraniteShares YieldBOOST Bitcoin ETF,GraniteShares ETF Trust,XBTY,Blockchain and crypto,2024-05-28,first 485/N-1A filing,2024,2026,active
+S000087748,State Street(R) Galaxy Digital Asset Ecosystem ETF,SSGA Active Trust,DECO,Blockchain and crypto,2024-06-26,first 485/N-1A filing,2025,2026,active
+S000087750,State Street(R) Galaxy Hedged Digital Asset Ecosystem ETF,SSGA Active Trust,HECO,Blockchain and crypto,2024-06-26,first 485/N-1A filing,2025,2026,active
+S000087755,STKd 100% Bitcoin & 100% Gold ETF,Tidal Trust II,BTGD,Blockchain and crypto,2024-06-26,first 485/N-1A filing,2025,2026,active
+S000089379,Fortuna Hedged Bitcoin ETF,Listed Funds Trust,HBTC,Blockchain and crypto,2024-10-03,first 485/N-1A filing,2025,2026,active
+S000089870,Grayscale Bitcoin Miners ETF,Grayscale Funds Trust,MNRS,Blockchain and crypto,2024-11-08,first 485/N-1A filing,2025,2026,active
+S000090058,Calamos Bitcoin 80 Series Structured Alt Protection ETF - January,Calamos ETF Trust,,Blockchain and crypto,2024-11-20,first 485/N-1A filing,2025,2026,active
+S000090059,Calamos Bitcoin 80 Series Structured Alt Protection ETF - April,Calamos ETF Trust,,Blockchain and crypto,2024-11-20,first 485/N-1A filing,2025,2026,active
+S000090060,Calamos Bitcoin 80 Series Structured Alt Protection ETF - July,Calamos ETF Trust,,Blockchain and crypto,2024-11-20,first 485/N-1A filing,2025,2026,active
+S000090061,Calamos Bitcoin 80 Series Structured Alt Protection ETF - October,Calamos ETF Trust,,Blockchain and crypto,2024-11-20,first 485/N-1A filing,2025,2026,active
+S000090062,Calamos Bitcoin Structured Alt Protection ETF - 6 Mo Jan/Jul,Calamos ETF Trust,,Blockchain and crypto,2024-11-20,first 485/N-1A filing,2025,2026,active
+S000090063,Calamos Bitcoin Structured Alt Protection ETF - 6 Mo Apr/Oct,Calamos ETF Trust,,Blockchain and crypto,2024-11-20,first 485/N-1A filing,2025,2026,active
+S000090064,Calamos Bitcoin 90 Series Structured Alt Protection ETF - January,Calamos ETF Trust,,Blockchain and crypto,2024-11-20,first 485/N-1A filing,2025,2026,active
+S000090065,Calamos Bitcoin 90 Series Structured Alt Protection ETF - April,Calamos ETF Trust,,Blockchain and crypto,2024-11-20,first 485/N-1A filing,2025,2026,active
+S000090066,Calamos Bitcoin 90 Series Structured Alt Protection ETF - July,Calamos ETF Trust,,Blockchain and crypto,2024-11-20,first 485/N-1A filing,2025,2026,active
+S000090067,Calamos Bitcoin 90 Series Structured Alt Protection ETF - October,Calamos ETF Trust,,Blockchain and crypto,2024-11-20,first 485/N-1A filing,2025,2026,active
+S000090114,Calamos Bitcoin Structured Alt Protection ETF - January,Calamos ETF Trust,,Blockchain and crypto,2024-11-21,first 485/N-1A filing,2025,2026,active
+S000090115,Calamos Bitcoin Structured Alt Protection ETF - April,Calamos ETF Trust,,Blockchain and crypto,2024-11-21,first 485/N-1A filing,2025,2026,active
+S000090116,Calamos Bitcoin Structured Alt Protection ETF - July,Calamos ETF Trust,,Blockchain and crypto,2024-11-21,first 485/N-1A filing,2025,2026,active
+S000090117,Calamos Bitcoin Structured Alt Protection ETF - October,Calamos ETF Trust,,Blockchain and crypto,2024-11-21,first 485/N-1A filing,2025,2026,active
+S000090181,Innovator Uncapped Bitcoin 20 Floor ETF - Quarterly,Innovator ETFs Trust,,Blockchain and crypto,2024-11-22,first 485/N-1A filing,2025,2026,active
+S000090189,FT Vest Bitcoin Strategy Floor15 ETF - April,FIRST TRUST EXCHANGE-TRADED FUND,BFAP,Blockchain and crypto,2024-11-22,first 485/N-1A filing,2025,2026,active
+S000090386,One+One Bitcoin and Ether ETF,Volatility Shares Trust,,Blockchain and crypto,2024-11-27,first 485/N-1A filing,2025,2026,active
+S000090387,One+One Nasdaq-100(R) and Bitcoin ETF,Volatility Shares Trust,,Blockchain and crypto,2024-11-27,first 485/N-1A filing,2025,2026,active
+S000090389,One+One Nasdaq-100(R) and Ether ETF,Volatility Shares Trust,,Blockchain and crypto,2024-11-27,first 485/N-1A filing,2025,2026,active
+S000090391,One+One S&P 500 and Bitcoin ETF,Volatility Shares Trust,,Blockchain and crypto,2024-11-27,first 485/N-1A filing,2025,2026,active
+S000090392,One+One S&P 500 and Ether ETF,Volatility Shares Trust,,Blockchain and crypto,2024-11-27,first 485/N-1A filing,2025,2026,active
+S000090619,Innovator Hedged Bitcoin ETF,Innovator ETFs Trust,,Blockchain and crypto,2024-12-12,first 485/N-1A filing,2025,2026,active
+S000091067,Strive Bitcoin Bond ETF,EA Series Trust,,Blockchain and crypto,2024-12-26,first 485/N-1A filing,2025,2025,closed
+S000091079,Bitwise Bitcoin Standard Corporations ETF,Bitwise Funds Trust,OWNB,Blockchain and crypto,2024-12-26,first 485/N-1A filing,2025,2026,active
+S000091103,REX Bitcoin Corporate Treasury Convertible Bond ETF,ETF Opportunities Trust,,Blockchain and crypto,2024-12-27,first 485/N-1A filing,2025,2026,active
+S000091114,ProShares Gold Bitcoin ETF,PROSHARES TRUST,,Blockchain and crypto,2024-12-27,first 485/N-1A filing,2025,2025,closed
+S000091115,ProShares Bitcoin-Denominated Nasdaq-100 ETF,PROSHARES TRUST,QB,Blockchain and crypto,2024-12-27,first 485/N-1A filing,2025,2025,closed
+S000091116,ProShares Bitcoin-Denominated S&P 500 ETF,PROSHARES TRUST,,Blockchain and crypto,2024-12-27,first 485/N-1A filing,2025,2025,closed
+S000071926,Simplify US Equity Plus Bitcoin Strategy ETF,Simplify Exchange Traded Funds,SPBC,Blockchain and crypto,2025-01-01,"renamed, theme name since 2025 file",2021,2026,active
+S000091510,Onchain Economy ETF,VanEck Funds,NODE,Blockchain and crypto,2025-01-15,first 485/N-1A filing,2025,2026,active
+S000091562,Digital Asset Debt Strategy ETF,Tidal ETF Trust,DADS,Blockchain and crypto,2025-01-17,first 485/N-1A filing,2025,2026,active
+S000091689,Grayscale Bitcoin Adopters ETF,Grayscale Funds Trust,BCOR,Blockchain and crypto,2025-01-24,first 485/N-1A filing,2025,2026,active
+S000091930,Return Stacked(R) U.S. Stocks & Gold/Bitcoin ETF,Tidal Trust II,RSSX,Blockchain and crypto,2025-02-11,first 485/N-1A filing,2025,2026,active
+S000093273,FT Vest Bitcoin Strategy Floor15 ETF - July,FIRST TRUST EXCHANGE-TRADED FUND,BFJL,Blockchain and crypto,2025-04-04,first 485/N-1A filing,2025,2026,active
+S000093581,Bitwise Crypto Industry Innovators ETF,Bitwise Funds Trust,BITQ,Blockchain and crypto,2025-04-25,first 485/N-1A filing,2025,2026,active
+S000093727,Defiance Bitcoin vs Ether ETF,Tidal Trust III,BVE,Blockchain and crypto,2025-05-06,first 485/N-1A filing,2025,2026,active
+S000093728,Defiance Bitcoin vs Gold ETF,Tidal Trust III,BVG,Blockchain and crypto,2025-05-06,first 485/N-1A filing,2025,2026,active
+S000093729,Defiance Ether vs Bitcoin ETF,Tidal Trust III,EVB,Blockchain and crypto,2025-05-06,first 485/N-1A filing,2025,2026,active
+S000093730,Defiance Gold vs Bitcoin ETF,Tidal Trust III,GVB,Blockchain and crypto,2025-05-06,first 485/N-1A filing,2025,2026,active
+S000094683,LevMax(TM) Bitcoin [Monthly 3x1] ETF,Tidal Trust II,,Blockchain and crypto,2025-06-03,first 485/N-1A filing,2026,2026,active
+S000095614,FT Vest Bitcoin Strategy Floor15 ETF - October,FIRST TRUST EXCHANGE-TRADED FUND,BFOC,Blockchain and crypto,2025-07-15,first 485/N-1A filing,2026,2026,active
+S000095621,Calamos Laddered Bitcoin Structured Alt Protection ETF,Calamos ETF Trust,,Blockchain and crypto,2025-07-16,first 485/N-1A filing,2026,2026,active
+S000095622,Calamos Laddered Bitcoin 90 Series Structured Alt Protection ETF,Calamos ETF Trust,,Blockchain and crypto,2025-07-16,first 485/N-1A filing,2026,2026,active
+S000095623,Calamos Laddered Bitcoin 80 Series Structured Alt Protection ETF,Calamos ETF Trust,,Blockchain and crypto,2025-07-16,first 485/N-1A filing,2026,2026,active
+S000095658,21Shares FTSE Crypto 10 ex-BTC Index ETF,Listed Funds Trust,TXBC,Blockchain and crypto,2025-07-18,first 485/N-1A filing,2026,2026,active
+S000095659,21Shares FTSE Crypto 10 Index ETF,Listed Funds Trust,TTOP,Blockchain and crypto,2025-07-18,first 485/N-1A filing,2026,2026,active
+S000095664,ARK Crypto Active ETF,ARK ETF Trust,,Blockchain and crypto,2025-07-18,first 485/N-1A filing,2026,2026,active
+S000096105,REX IncomeMax Bitcoin ETF,REX ETF Trust,,Blockchain and crypto,2025-08-08,first 485/N-1A filing,2026,2026,active
+S000096297,USCF Oil Plus Bitcoin Strategy Fund,USCF ETF Trust,,Blockchain and crypto,2025-08-13,first 485/N-1A filing,2026,2026,active
+S000096434,WisdomTree Efficient Equity Plus Crypto Fund,WisdomTree Trust,,Blockchain and crypto,2025-08-15,first 485/N-1A filing,2026,2026,active
+S000096435,WisdomTree Efficient Blockchain Plus Crypto Fund,WisdomTree Trust,,Blockchain and crypto,2025-08-15,first 485/N-1A filing,2026,2026,active
+S000096554,21Shares Active Crypto ETF,Listed Funds Trust,TKNS,Blockchain and crypto,2025-08-21,first 485/N-1A filing,2026,2026,active
+S000096975,VistaShares Ethereum Treasury ETF,Tidal Trust III,,Blockchain and crypto,2025-09-02,first 485/N-1A filing,2026,2026,active
+S000097480,Defiance Bitcoin Basis Market Neutral ETF,ETF Series Solutions,,Blockchain and crypto,2025-09-16,first 485/N-1A filing,2026,2026,active
+S000097481,Defiance Ethereum Basis Market Neutral ETF,ETF Series Solutions,,Blockchain and crypto,2025-09-16,first 485/N-1A filing,2026,2026,active
+S000097692,GSR CRYPTO CORE3 ETF,ETF Opportunities Trust,BESO,Blockchain and crypto,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000097693,GSR CRYPTO STAKINGMAX ETF,ETF Opportunities Trust,STZK,Blockchain and crypto,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000097694,GSR DIGITAL ASSET TREASURY COMPANIES ETF,ETF Opportunities Trust,DATZ,Blockchain and crypto,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000097695,GSR ETHEREUM STAKING OPPORTUNITY ETF,ETF Opportunities Trust,ETSO,Blockchain and crypto,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000097696,GSR ETHEREUM YIELDEDGE ETF,ETF Opportunities Trust,EEDG,Blockchain and crypto,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000097899,CYBER HORNET S&P 500(R) and Ethereum 75/25 Strategy ETF,CYBER HORNET TRUST,,Blockchain and crypto,2025-09-26,first 485/N-1A filing,2026,2026,active
+S000097950,FT Vest Bitcoin Strategy Floor15 ETF - January,FIRST TRUST EXCHANGE-TRADED FUND,BFJA,Blockchain and crypto,2025-09-29,first 485/N-1A filing,2026,2026,active
+S000098065,GraniteShares YieldBOOST Ether ETF,GraniteShares ETF Trust,,Blockchain and crypto,2025-09-30,first 485/N-1A filing,2026,2026,active
+S000099115,IncomeQ Crypto & Crypto Treasury mNAV Harvester ETF,Tidal Trust II,MNAV,Blockchain and crypto,2025-10-08,first 485/N-1A filing,2026,2026,active
+S000099118,IncomeQ Bitcoin & Bitcoin Treasury mNAV Harvester ETF,Tidal Trust II,YTSM,Blockchain and crypto,2025-10-08,first 485/N-1A filing,2026,2026,active
+S000099632,CYBER HORNET S&P 500(R) and Crypto Top 10 Strategy ETF,CYBER HORNET TRUST,,Blockchain and crypto,2025-10-10,first 485/N-1A filing,2026,2026,active
+S000099881,5x Bitcoin ETF,Volatility Shares Trust,,Blockchain and crypto,2025-10-14,first 485/N-1A filing,2026,2026,active
+S000099890,5x Ether ETF,Volatility Shares Trust,,Blockchain and crypto,2025-10-14,first 485/N-1A filing,2026,2026,active
+S000099893,ARK DIET Q1 Bitcoin 1 ETF,ARK ETF Trust,,Blockchain and crypto,2025-10-14,first 485/N-1A filing,2026,2026,active
+S000099894,ARK DIET Q1 Bitcoin 2 ETF,ARK ETF Trust,,Blockchain and crypto,2025-10-14,first 485/N-1A filing,2026,2026,active
+S000099895,ARK DIET Q2 Bitcoin 1 ETF,ARK ETF Trust,,Blockchain and crypto,2025-10-14,first 485/N-1A filing,2026,2026,active
+S000099896,ARK DIET Q2 Bitcoin 2 ETF,ARK ETF Trust,,Blockchain and crypto,2025-10-14,first 485/N-1A filing,2026,2026,active
+S000099897,ARK DIET Q3 Bitcoin 1 ETF,ARK ETF Trust,,Blockchain and crypto,2025-10-14,first 485/N-1A filing,2026,2026,active
+S000099898,ARK DIET Q3 Bitcoin 2 ETF,ARK ETF Trust,,Blockchain and crypto,2025-10-14,first 485/N-1A filing,2026,2026,active
+S000099899,ARK DIET Q4 Bitcoin 1 ETF,ARK ETF Trust,,Blockchain and crypto,2025-10-14,first 485/N-1A filing,2026,2026,active
+S000099900,ARK DIET Q4 Bitcoin 2 ETF,ARK ETF Trust,,Blockchain and crypto,2025-10-14,first 485/N-1A filing,2026,2026,active
+S000099902,ARK Bitcoin Yield ETF,ARK ETF Trust,,Blockchain and crypto,2025-10-14,first 485/N-1A filing,2026,2026,active
+S000100106,ProShares CoinDesk 20 Crypto ETF,PROSHARES TRUST,KRYP,Blockchain and crypto,2025-10-20,first 485/N-1A filing,2026,2026,active
+S000100342,REX-Osprey(TM) Crypto Yield ETF,ETF Opportunities Trust,,Blockchain and crypto,2025-10-23,first 485/N-1A filing,2026,2026,active
+S000100343,REX-Osprey(TM) Top 10 Capped Weightings Crypto Index ETF,ETF Opportunities Trust,CBAL,Blockchain and crypto,2025-10-23,first 485/N-1A filing,2026,2026,active
+S000100344,REX-Osprey(TM) Top 10 Crypto Index ETF,ETF Opportunities Trust,CTEN,Blockchain and crypto,2025-10-23,first 485/N-1A filing,2026,2026,active
+S000100345,REX-Osprey(TM) Top 10 Ex-BTC Crypto Index ETF,ETF Opportunities Trust,,Blockchain and crypto,2025-10-23,first 485/N-1A filing,2026,2026,active
+S000100844,Tuttle Capital COIN Crypto Blast ETF,ETF Opportunities Trust,,Blockchain and crypto,2025-11-05,first 485/N-1A filing,2026,2026,active
+S000100845,Tuttle Capital HOOD Crypto Blast ETF,ETF Opportunities Trust,,Blockchain and crypto,2025-11-05,first 485/N-1A filing,2026,2026,active
+S000100846,Tuttle Capital MSTR Crypto Blast ETF,ETF Opportunities Trust,,Blockchain and crypto,2025-11-05,first 485/N-1A filing,2026,2026,active
+S000100847,Tuttle Capital NVDA Crypto Blast ETF,ETF Opportunities Trust,,Blockchain and crypto,2025-11-05,first 485/N-1A filing,2026,2026,active
+S000100848,Tuttle Capital PLTR Crypto Blast ETF,ETF Opportunities Trust,,Blockchain and crypto,2025-11-05,first 485/N-1A filing,2026,2026,active
+S000100849,Tuttle Capital TSLA Crypto Blast ETF,ETF Opportunities Trust,,Blockchain and crypto,2025-11-05,first 485/N-1A filing,2026,2026,active
+S000101058,BlockBridge Bitcoin and Aggressive Allocation 50/50 Strategy ETF,Bergstrom Financial Group Trust,,Blockchain and crypto,2025-11-14,first 485/N-1A filing,2026,2026,active
+S000101060,BlockBridge Bitcoin and Floating Rate 50/50 Strategy ETF,Bergstrom Financial Group Trust,,Blockchain and crypto,2025-11-14,first 485/N-1A filing,2026,2026,active
+S000101061,BlockBridge Bitcoin and Gold 50/50 Strategy ETF,Bergstrom Financial Group Trust,,Blockchain and crypto,2025-11-14,first 485/N-1A filing,2026,2026,active
+S000101062,BlockBridge Bitcoin and Magnificent 7 50/50 Strategy ETF,Bergstrom Financial Group Trust,,Blockchain and crypto,2025-11-14,first 485/N-1A filing,2026,2026,active
+S000101063,BlockBridge Bitcoin and Mortgage Opportunities 50/50 Strategy ETF,Bergstrom Financial Group Trust,,Blockchain and crypto,2025-11-14,first 485/N-1A filing,2026,2026,active
+S000101064,BlockBridge Bitcoin and Nasdaq 100(R) 50/50 Strategy ETF,Bergstrom Financial Group Trust,,Blockchain and crypto,2025-11-14,first 485/N-1A filing,2026,2026,active
+S000101065,BlockBridge Bitcoin and S&P 500(R) 50/50 Strategy ETF,Bergstrom Financial Group Trust,,Blockchain and crypto,2025-11-14,first 485/N-1A filing,2026,2026,active
+S000101512,Nicholas Bitcoin Tail ETF,Tidal Trust II,,Blockchain and crypto,2025-12-09,first 485/N-1A filing,2026,2026,active
+S000101513,Nicholas Bitcoin and Treasuries AfterDark ETF,Tidal Trust II,NGHT,Blockchain and crypto,2025-12-09,first 485/N-1A filing,2026,2026,active
+S000101879,Ai Funds Multi Crypto Coin AI-Managed ETF,ETF Opportunities Trust,,Blockchain and crypto,2025-12-22,first 485/N-1A filing,2026,2026,active
+S000061158,Amplify Blockchain Technology ETF,Amplify ETF Trust,BLOK,Blockchain and crypto,2026-01-01,"renamed, theme name since 2026 file",2018,2026,active
+S000064752,ARK Blockchain & Fintech Innovation ETF,Ark ETF Trust,ARKF,Blockchain and crypto,2026-01-01,"renamed, theme name since 2026 file",2019,2026,active
+S000076784,Simplify Bitcoin Strategy ETF,Simplify Exchange Traded Funds,MAXI,Blockchain and crypto,2026-01-01,"renamed, theme name since 2026 file",2022,2026,active
+S000081280,CoinShares Bitcoin Leverage ETF,Valkyrie ETF Trust II,BTFX,Blockchain and crypto,2026-01-01,"renamed, theme name since 2026 file",2023,2026,active
+S000081947,REX INCOMEMAX BITCOIN STRATEGY ETF,ETF Opportunities Trust,,Blockchain and crypto,2026-01-01,"renamed, theme name since 2026 file",2024,2026,active
+S000102696,Corgi Crypto Infrastructure ETF,Corgi ETF Trust I,,Blockchain and crypto,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000103296,ProShares QuadPro Ether ETF,PROSHARES TRUST,,Blockchain and crypto,2026-02-09,first 485/N-1A filing,2026,2026,active
+S000103297,ProShares QuadPro Bitcoin ETF,PROSHARES TRUST,,Blockchain and crypto,2026-02-09,first 485/N-1A filing,2026,2026,active
+S000103636,Yorkville America Bitcoin and Ether Dynamic Index ETF,Yorkville America Investment Trust,,Blockchain and crypto,2026-02-13,first 485/N-1A filing,2026,2026,active
+S000105422,CoinShares Bitcoin Volatility ETF,Valkyrie ETF Trust II,,Blockchain and crypto,2026-03-23,first 485/N-1A filing,2026,2026,active
+S000105437,Bitcoin Volatility ETF,Volatility Shares Trust,,Blockchain and crypto,2026-03-23,first 485/N-1A filing,2026,2026,active
+S000105601,Unlimited Dynamic Leverage Bitcoin ETF,Tidal Trust I,,Blockchain and crypto,2026-03-27,first 485/N-1A filing,2026,2026,active
+S000106121,Predictive Bitcoin Moonshot Target [TBA Year] [TBA Upside] ETF,ETF Series Solutions,,Blockchain and crypto,2026-04-17,first 485/N-1A filing,2026,2026,active
+S000106122,Predictive Ethereum Moonshot Target [TBA Year] [TBA Upside] ETF,ETF Series Solutions,,Blockchain and crypto,2026-04-17,first 485/N-1A filing,2026,2026,active
+S000106457,Amplify Fairlead Tactical Bitcoin ETF,Amplify ETF Trust,,Blockchain and crypto,2026-05-04,first 485/N-1A filing,2026,2026,active
+S000107572,SoFi Blockchain Infrastructure ETF,Tidal Trust I,,Blockchain and crypto,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000058209,Cambria Cannabis ETF,Cambria ETF Trust,TOKE,Cannabis,2017-05-05,first 485/N-1A filing,2017,2026,active
+S000064108,Amplify Seymour Cannabis ETF,Amplify ETF Trust,CNBS,Cannabis,2018-10-26,first 485/N-1A filing,2019,2026,active
+S000064815,The Cannabis ETF,Spinnaker ETF Series,THCX,Cannabis,2018-11-21,first 485/N-1A filing,2019,2023,closed
+S000065228,AdvisorShares Pure Cannabis ETF,AdvisorShares Trust,YOLO,Cannabis,2019-01-28,first 485/N-1A filing,2019,2026,active
+S000066218,Global X Cannabis ETF,Global X Funds,POTX,Cannabis,2019-06-07,first 485/N-1A filing,2019,2024,closed
+S000066948,AdvisorShares Pure US Cannabis ETF,AdvisorShares Trust,MSOS,Cannabis,2019-08-19,first 485/N-1A filing,2020,2026,active
+S000067533,Trend Aggregation Cannabis ETF,Collaborative Investment Series Trust,,Cannabis,2019-10-30,first 485/N-1A filing,2020,2020,closed
+S000071980,Cannabis Growth ETF,Investment Managers Series Trust II,,Cannabis,2021-03-15,first 485/N-1A filing,2021,2023,closed
+S000074074,AdvisorShares Poseidon Dynamic Cannabis ETF,AdvisorShares Trust,PSDN,Cannabis,2021-08-13,first 485/N-1A filing,2022,2025,closed
+S000074090,Roundhill Cannabis ETF,Listed Funds Trust,WEED,Cannabis,2021-08-16,first 485/N-1A filing,2022,2026,active
+S000074851,Subversive Cannabis ETF,Series Portfolios Trust,,Cannabis,2021-10-13,first 485/N-1A filing,2022,2022,closed
+S000077372,AXS Cannabis ETF,Investment Managers Series Trust II,THCX,Cannabis,2022-06-15,first 485/N-1A filing,2023,2025,closed
+S000077834,Subversive Cannabis ETF,Tidal ETF Trust,LGLZ,Cannabis,2022-08-03,first 485/N-1A filing,2023,2026,active
+S000047509,State Street(R) SPDR(R) MSCI ACWI Climate Paris Aligned ETF,SPDR INDEX SHARES FUNDS (Formerly streetTRACKS Index Shares Funds),LOWC NZAC,Carbon and climate,2014-09-24,first 485/N-1A filing,2015,2026,active
+S000047644,iShares Low Carbon Optimized MSCI ACWI ETF,iSHARES TRUST,CRBN,Carbon and climate,2014-10-03,first 485/N-1A filing,2015,2026,active
+S000051348,Etho Climate Leadership U.S. ETF,FactorShares Trust,ETHO,Carbon and climate,2015-08-14,first 485/N-1A filing,2015,2023,closed
+S000063769,US Vegan Climate ETF,ETF Series Solutions,VEGN,Carbon and climate,2018-10-01,first 485/N-1A filing,2019,2026,active
+S000066286,KraneShares Global Carbon Strategy ETF,Krane Shares Trust,KRBN,Carbon and climate,2019-06-11,first 485/N-1A filing,2019,2026,active
+S000016884,VanEck Low Carbon Energy ETF,MARKET VECTORS ETF TRUST,GEX SMOG,Carbon and climate,2020-01-01,"renamed, theme name since 2020 file",2010,2026,active
+S000069191,JPMorgan Carbon Transition U.S. Equity ETF,J.P. Morgan Exchange-Traded Fund Trust,JCTR,Carbon and climate,2020-05-22,first 485/N-1A filing,2020,2026,active
+S000070523,Uncommon Promethos Global Climate Resilience ETF,Uncommon Investment Funds Trust,,Carbon and climate,2020-10-15,first 485/N-1A filing,2021,2021,closed
+S000071281,iShares U.S. Carbon Transition Readiness Aware Active ETF,BlackRock ETF Trust,,Carbon and climate,2021-01-07,first 485/N-1A filing,2021,2026,active
+S000071282,iShares World ex U.S. Carbon Transition Readiness Aware Active ETF,BlackRock ETF Trust,,Carbon and climate,2021-01-07,first 485/N-1A filing,2021,2026,active
+S000072048,iClima Climate Change Solutions ETF,Tidal ETF Trust,CLMA,Carbon and climate,2021-03-23,first 485/N-1A filing,2021,2023,closed
+S000072413,BlackRock Future Climate and Sustainable Economy ETF,BlackRock ETF Trust,,Carbon and climate,2021-04-15,first 485/N-1A filing,2021,2026,active
+S000072749,KraneShares California Carbon Allowance Strategy ETF,Krane Shares Trust,KCCA,Carbon and climate,2021-05-28,first 485/N-1A filing,2021,2026,active
+S000072750,KraneShares European Carbon Allowance Strategy ETF,Krane Shares Trust,KEUA,Carbon and climate,2021-05-28,first 485/N-1A filing,2021,2026,active
+S000072751,KraneShares Eastern US Carbon Strategy ETF,Krane Shares Trust,KRGI,Carbon and climate,2021-05-28,first 485/N-1A filing,2021,2026,active
+S000073432,Janus Henderson Net Zero Transition Resources ETF,Janus Detroit Street Trust,JZRO,Carbon and climate,2021-06-25,first 485/N-1A filing,2021,2025,closed
+S000073613,ETFMG Breakwave Sea Decarbonization Tech ETF,ETF Managers Trust,BSEA,Carbon and climate,2021-07-09,first 485/N-1A filing,2021,2023,closed
+S000073809,Strategy Shares Halt Climate Change ETF,Strategy Shares,NZRO,Carbon and climate,2021-07-26,first 485/N-1A filing,2022,2023,closed
+S000073853,JPMorgan Climate Change Solutions ETF,J.P. Morgan Exchange-Traded Fund Trust,TEMP,Carbon and climate,2021-07-30,first 485/N-1A filing,2022,2026,active
+S000073897,Impact Shares MSCI Global Climate Select ETF,Impact Shares Trust I,,Carbon and climate,2021-08-03,first 485/N-1A filing,2022,2024,closed
+S000074467,Goldman Sachs ActiveBeta(R) Paris-Aligned Climate U.S. Large Cap Equity ETF,Goldman Sachs ETF Trust,GPAL,Carbon and climate,2021-09-10,first 485/N-1A filing,2022,2024,closed
+S000074724,VegTech Food Innovation & Climate ETF,ADVISORS SERIES TRUST,EATV,Carbon and climate,2021-09-30,first 485/N-1A filing,2022,2026,active
+S000074757,iShares Paris-Aligned Climate Optimized MSCI USA ETF,iSHARES TRUST,PABU,Carbon and climate,2021-10-01,first 485/N-1A filing,2022,2026,active
+S000075459,ProShares Carbon Offsets Strategy ETF,PROSHARES TRUST,OFFS,Carbon and climate,2021-12-15,first 485/N-1A filing,2022,2024,closed
+S000075539,KraneShares Global Carbon Transformation ETF,Krane Shares Trust,KGHG,Carbon and climate,2021-12-22,first 485/N-1A filing,2022,2025,closed
+S000075545,KraneShares Global Carbon Offset Strategy ETF,Krane Shares Trust,KSET,Carbon and climate,2021-12-23,first 485/N-1A filing,2022,2025,closed
+S000075557,Carbon Strategy ETF,ETF Series Solutions,KARB,Carbon and climate,2021-12-29,first 485/N-1A filing,2022,2025,closed
+S000060056,Xtrackers Emerging Markets Carbon Reduction and Climate Improvers ETF,DBX ETF Trust,ACSG EMCR,Carbon and climate,2022-01-01,"renamed, theme name since 2022 file",2018,2026,active
+S000075919,Strategic Innovations Net Zero Equity ETF,Strategic Innovations Funds Trust,,Carbon and climate,2022-01-31,first 485/N-1A filing,2022,2022,closed
+S000076007,State Street(R) SPDR(R) MSCI USA Climate Paris Aligned ETF,SPDR SERIES TRUST,NZUS,Carbon and climate,2022-02-04,first 485/N-1A filing,2022,2026,active
+S000076256,V-Shares MSCI World ESG Materiality and Carbon Transition ETF,Managed Portfolio Series,VMAT,Carbon and climate,2022-02-18,first 485/N-1A filing,2022,2025,closed
+S000076557,Xtrackers Net Zero Pathway Paris Aligned US Equity ETF,DBX ETF TRUST,USNZ,Carbon and climate,2022-04-01,first 485/N-1A filing,2022,2026,active
+S000076569,Viridi ICE Global Carbon Futures Index ETF,EA Series Trust,,Carbon and climate,2022-04-01,first 485/N-1A filing,2022,2024,closed
+S000076615,Nuveen Global Net Zero Transition ETF,Nushares ETF Trust,NTZG,Carbon and climate,2022-04-06,first 485/N-1A filing,2022,2024,closed
+S000076622,WisdomTree Recycling Decarbonization Fund,WisdomTree Trust,,Carbon and climate,2022-04-06,first 485/N-1A filing,2022,2023,closed
+S000076804,Carbon Collective Climate Solutions U.S. Equity ETF,Tidal ETF Trust II,CCSO,Carbon and climate,2022-04-26,first 485/N-1A filing,2022,2026,active
+S000077108,SPDR MSCI EAFE Climate Paris Aligned ETF,SPDR INDEX SHARES FUNDS,,Carbon and climate,2022-05-19,first 485/N-1A filing,2022,2026,active
+S000077109,SPDR MSCI Emerging Markets Climate Paris Aligned ETF,SPDR INDEX SHARES FUNDS,,Carbon and climate,2022-05-19,first 485/N-1A filing,2022,2026,active
+S000077728,Goldman Sachs ActiveBeta(R) Paris-Aligned Climate Emerging Markets Equity ETF,Goldman Sachs ETF Trust,,Carbon and climate,2022-07-18,first 485/N-1A filing,2023,2023,closed
+S000077729,Goldman Sachs ActiveBeta(R) Paris-Aligned Climate International Equity ETF,Goldman Sachs ETF Trust,,Carbon and climate,2022-07-18,first 485/N-1A filing,2023,2023,closed
+S000077733,Goldman Sachs Paris-Aligned Climate High Yield Corporate Bond ETF,Goldman Sachs ETF Trust,,Carbon and climate,2022-07-18,first 485/N-1A filing,2023,2023,closed
+S000077930,Subversive Decarbonization ETF,Series Portfolios Trust,DKRB,Carbon and climate,2022-08-12,first 485/N-1A filing,2023,2025,closed
+S000079282,Impact Shares Climate Risk Reinsurance ETF,Impact Shares Trust I,,Carbon and climate,2022-10-11,first 485/N-1A filing,2023,2024,closed
+S000079334,Veridien Climate Action ETF,Tidal Trust II,CLIA,Carbon and climate,2022-10-14,first 485/N-1A filing,2023,2026,active
+S000079480,iShares Breakthrough Environmental Solutions ETF,iSHARES TRUST,ETEC,Carbon and climate,2022-11-07,first 485/N-1A filing,2023,2026,active
+S000079857,IQ Candriam Climate Solutions ETF,IndexIQ Active ETF Trust,,Carbon and climate,2022-12-21,first 485/N-1A filing,2023,2024,closed
+S000079903,Global X Carbon Credits Strategy ETF,Global X Funds,NTRL,Carbon and climate,2022-12-28,first 485/N-1A filing,2023,2024,closed
+S000079909,Xtrackers MSCI USA Climate Action Equity ETF,DBX ETF TRUST,USCA,Carbon and climate,2022-12-29,first 485/N-1A filing,2023,2026,active
+S000079934,Touchstone Climate Transition ETF,Touchstone ETF Trust,HEAT,Carbon and climate,2023-01-05,first 485/N-1A filing,2023,2026,active
+S000080342,CNIC ICE U.S. Carbon Neutral Power Futures Index ETF,Tidal Trust II,AMPD,Carbon and climate,2023-02-16,first 485/N-1A filing,2023,2026,active
+S000080443,iShares Climate Conscious & Transition MSCI USA ETF,iSHARES TRUST,USCL,Carbon and climate,2023-03-03,first 485/N-1A filing,2023,2026,active
+S000082271,Amplify Etho Climate Leadership U.S. ETF,Amplify ETF Trust,,Carbon and climate,2023-07-26,first 485/N-1A filing,2024,2026,active
+S000083315,Xtrackers S&P 500 Carbon Budget ETF,DBX ETF TRUST,CBGT,Carbon and climate,2023-09-27,first 485/N-1A filing,2024,2025,closed
+S000083456,iShares Paris-Aligned Climate Optimized MSCI World ex USA ETF,iSHARES TRUST,PABD,Carbon and climate,2023-10-04,first 485/N-1A filing,2024,2026,active
+S000085579,Invesco MSCI Global Climate 500 ETF,Invesco Exchange-Traded Fund Trust II,,Carbon and climate,2024-04-10,first 485/N-1A filing,2024,2026,active
+S000089010,Invesco MSCI North America Climate ETF,Invesco Exchange-Traded Fund Trust II,,Carbon and climate,2024-09-18,first 485/N-1A filing,2025,2026,active
+S000060054,Xtrackers MSCI Emerging Markets Climate Selection ETF,DBX ETF Trust,EMCS EMSG,Carbon and climate,2025-01-01,"renamed, theme name since 2025 file",2018,2026,active
+S000093577,Invesco Global Equity Net Zero ETF,INVESCO ACTIVELY MANAGED EXCHANGE-TRADED FUND TRUST,,Carbon and climate,2025-04-25,first 485/N-1A filing,2025,2026,active
+S000101315,Climate Global - Climate Resilient REIT Index ETF,Exchange Listed Funds Trust,CLIM,Carbon and climate,2025-11-25,first 485/N-1A filing,2026,2026,active
+S000069640,Global X ClimateTech ETF,Global X Funds,CTEC,Carbon and climate,2026-01-01,"renamed, theme name since 2026 file",2021,2026,active
+S000103905,International Vegan Climate ETF,ETF Series Solutions,,Carbon and climate,2026-02-18,first 485/N-1A filing,2026,2026,active
+S000003053,Invesco WilderHill Clean Energy ETF,POWERSHARES EXCHANGE TRADED FUND TRUST,PBW,Clean energy,2006-06-27,first 485/N-1A filing,2010,2026,active
+S000015169,First Trust Nasdaq Clean Edge Green Energy Index Fund,FIRST TRUST EXCHANGE-TRADED FUND,QCLN,Clean energy,2006-10-31,first 485/N-1A filing,2010,2026,active
+S000015279,Invesco Global Clean Energy ETF,PowerShares Exchange-Traded Fund Trust II,PBD,Clean energy,2006-11-07,first 485/N-1A filing,2010,2026,active
+S000022498,iShares Global Clean Energy ETF,iSHARES TRUST,ICLN,Clean energy,2008-04-02,first 485/N-1A filing,2010,2026,active
+S000034468,KraneShares Dow Jones China Alternative Energy ETF,EXCHANGE TRADED CONCEPTS TRUST,,Clean energy,2011-08-17,first 485/N-1A filing,2012,2016,closed
+S000049858,KraneShares MSCI China Clean Technology Index ETF,Krane Shares Trust,KGRN,Clean energy,2015-04-13,first 485/N-1A filing,2015,2026,active
+S000062205,ALPS Clean Energy ETF,ALPS ETF Trust,ACES,Clean energy,2018-04-06,first 485/N-1A filing,2018,2026,active
+S000063360,State Street(R) SPDR(R) S&P Kensho Clean Power ETF,SPDR SERIES TRUST,CNRG,Clean energy,2018-08-07,first 485/N-1A filing,2019,2026,active
+S000060899,Pickens Morningstar Renewable Energy Response ETF,ETF Series Solutions,BOON RENW,Clean energy,2020-01-01,"renamed, theme name since 2020 file",2018,2021,closed
+S000069046,Gabelli Green Energy ETF,Gabelli ETFs Trust,,Clean energy,2020-05-08,first 485/N-1A filing,2020,2026,active
+S000049685,Global X Renewable Energy Producers ETF,Global X Funds,RNRG YLCO,Clean energy,2021-01-01,"renamed, theme name since 2021 file",2015,2026,active
+S000072510,Virtus Duff & Phelps Clean Energy ETF,Virtus ETF Trust II,VCLN,Clean energy,2021-05-04,first 485/N-1A filing,2021,2026,active
+S000073419,ProShares S&P Kensho Cleantech ETF,PROSHARES TRUST,CTEX,Clean energy,2021-06-25,first 485/N-1A filing,2021,2026,active
+S000073597,Fidelity Clean Energy ETF,FIDELITY COVINGTON TRUST,FRNW,Clean energy,2021-07-08,first 485/N-1A filing,2021,2026,active
+S000074528,Goldman Sachs Bloomberg Clean Energy Equity ETF,Goldman Sachs ETF Trust,GCLN,Clean energy,2021-09-17,first 485/N-1A filing,2022,2025,closed
+S000075342,First Trust Nasdaq Clean Edge International Green Energy ETF,FIRST TRUST EXCHANGE-TRADED FUND II,,Clean energy,2021-12-02,first 485/N-1A filing,2022,2025,closed
+S000061192,Capital Link Global Green Energy Transport and Technology Leaders ETF,EXCHANGE TRADED CONCEPTS TRUST,EKAR,Clean energy,2022-01-01,"renamed, theme name since 2022 file",2018,2025,closed
+S000076298,WisdomTree Energy Transition Metals Strategy Fund,WisdomTree Trust,,Clean energy,2022-02-25,first 485/N-1A filing,2022,2023,closed
+S000076438,Harbor Energy Transition Strategy ETF,Harbor ETF Trust,RENW,Clean energy,2022-03-17,first 485/N-1A filing,2022,2026,active
+S000078696,UnoShares Adani Green Energy Listing,Tema ETF Trust,,Clean energy,2022-09-02,first 485/N-1A filing,2023,2023,closed
+S000078726,UnoShares Longi Green Energy Listing,Tema ETF Trust,,Clean energy,2022-09-02,first 485/N-1A filing,2023,2023,closed
+S000081025,Themes Renewable Energy ETF,Themes ETF Trust,KAMI,Clean energy,2023-05-05,first 485/N-1A filing,2023,2026,active
+S000082263,Nomura Energy Transition ETF,Macquarie ETF Trust,PWER,Clean energy,2023-07-24,first 485/N-1A filing,2024,2026,active
+S000075395,Neuberger Energy Transition & Infrastructure ETF,Neuberger Berman ETF Trust,NBCT NBET,Clean energy,2025-01-01,"renamed, theme name since 2025 file",2022,2026,active
+S000033237,First Trust Cloud Computing ETF,FIRST TRUST EXCHANGE-TRADED FUND II,SKYY,Cloud computing,2011-04-20,first 485/N-1A filing,2011,2026,active
+S000065014,iShares Future Cloud 5G and Tech ETF,iSHARES TRUST,IDAT,Cloud computing,2018-12-21,first 485/N-1A filing,2019,2026,active
+S000065121,Global X Cloud Computing ETF,Global X Funds,CLOU,Cloud computing,2019-01-11,first 485/N-1A filing,2019,2026,active
+S000066390,WisdomTree Cloud Computing Fund,WisdomTree Trust,WCLD,Cloud computing,2019-06-17,first 485/N-1A filing,2019,2026,active
+S000053021,Wedbush ETFMG Global Cloud Technology ETF,ETF Managers Trust,IFLY IVES,Cloud computing,2020-01-01,"renamed, theme name since 2020 file",2016,2023,closed
+S000070130,Simplify Volt Cloud and Cybersecurity Disruption ETF,Simplify Exchange Traded Funds,VCLO,Cloud computing,2020-09-14,first 485/N-1A filing,2021,2024,closed
+S000071704,Skyrocket Real Estate Cloud and Technology ETF,Listed Funds Trust,,Cloud computing,2021-02-17,first 485/N-1A filing,2021,2022,closed
+S000073422,ProShares Cloud Securities ETF,PROSHARES TRUST,,Cloud computing,2021-06-25,first 485/N-1A filing,2021,2022,closed
+S000073598,Fidelity Cloud Computing ETF,FIDELITY COVINGTON TRUST,FCLD,Cloud computing,2021-07-08,first 485/N-1A filing,2021,2026,active
+S000074625,WisdomTree China Cloud Computing Fund,WisdomTree Trust,,Cloud computing,2021-09-24,first 485/N-1A filing,2022,2022,closed
+S000075340,First Trust Nasdaq International Cloud Computing ETF,FIRST TRUST EXCHANGE-TRADED FUND II,,Cloud computing,2021-12-02,first 485/N-1A filing,2022,2025,closed
+S000081036,Themes Cloud Computing ETF,Themes ETF Trust,CLOD,Cloud computing,2023-05-05,first 485/N-1A filing,2023,2026,active
+S000047480,ETFMG Prime Cyber Security ETF,FactorShares Trust,HACK,Cybersecurity,2014-09-19,first 485/N-1A filing,2015,2023,closed
+S000050385,First Trust NASDAQ Cybersecurity ETF,FIRST TRUST EXCHANGE-TRADED FUND II,CIBR,Cybersecurity,2015-06-03,first 485/N-1A filing,2015,2026,active
+S000052964,Cyber Security ETF,Global X Funds,,Cybersecurity,2015-12-11,first 485/N-1A filing,2016,2016,closed
+S000053354,Pointbreak Internet Security Index Fund,Pointbreak ETF Trust,PBCS,Cybersecurity,2016-01-15,first 485/N-1A filing,2016,2017,closed
+S000064806,Defiance Junior Cyber Security ETF,ETF Series Solutions,,Cybersecurity,2018-11-20,first 485/N-1A filing,2019,2019,closed
+S000065015,iShares Cybersecurity and Tech ETF,iSHARES TRUST,IHAK,Cybersecurity,2018-12-21,first 485/N-1A filing,2019,2026,active
+S000066713,Global X Cybersecurity ETF,Global X Funds,BUG,Cybersecurity,2019-07-26,first 485/N-1A filing,2020,2026,active
+S000069609,ISE Cyber Security ETF,ETF Series Solutions,,Cybersecurity,2020-07-10,first 485/N-1A filing,2021,2022,closed
+S000070130,Simplify Volt Cloud and Cybersecurity Disruption ETF,Simplify Exchange Traded Funds,VCLO,Cybersecurity,2020-09-14,first 485/N-1A filing,2021,2024,closed
+S000070495,WisdomTree Cybersecurity Fund,WisdomTree Trust,WCBR,Cybersecurity,2020-10-14,first 485/N-1A filing,2021,2026,active
+S000080469,Xtrackers Cybersecurity Select Equity ETF,DBX ETF TRUST,PSWD,Cybersecurity,2023-03-10,first 485/N-1A filing,2023,2026,active
+S000081037,Themes Cybersecurity ETF,Themes ETF Trust,SPAM,Cybersecurity,2023-05-05,first 485/N-1A filing,2023,2026,active
+S000081103,Grayscale Privacy ETF,Grayscale Funds Trust,PRVC,Cybersecurity,2023-05-09,first 485/N-1A filing,2023,2025,closed
+S000082278,Amplify Cybersecurity ETF,Amplify ETF Trust,,Cybersecurity,2023-07-26,first 485/N-1A filing,2024,2026,active
+S000079831,CYBER HORNET S&P 500(R) and Bitcoin 75/25 Strategy ETF,ONEFUND Trust,BBB ZZZ,Cybersecurity,2024-01-01,"renamed, theme name since 2024 file",2023,2026,active
+S000097899,CYBER HORNET S&P 500(R) and Ethereum 75/25 Strategy ETF,CYBER HORNET TRUST,,Cybersecurity,2025-09-26,first 485/N-1A filing,2026,2026,active
+S000097900,CYBER HORNET S&P 500(R) and Solana 75/25 Strategy ETF,CYBER HORNET TRUST,,Cybersecurity,2025-09-26,first 485/N-1A filing,2026,2026,active
+S000097901,CYBER HORNET S&P 500(R) and XRP 75/25 Strategy ETF,CYBER HORNET TRUST,,Cybersecurity,2025-09-26,first 485/N-1A filing,2026,2026,active
+S000099632,CYBER HORNET S&P 500(R) and Crypto Top 10 Strategy ETF,CYBER HORNET TRUST,,Cybersecurity,2025-10-10,first 485/N-1A filing,2026,2026,active
+S000102681,Corgi AI Cybersecurity ETF,Corgi ETF Trust I,,Cybersecurity,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000081193,Global X Defense Tech ETF,Global X Funds,SHLD,Defense technology,2023-05-10,first 485/N-1A filing,2023,2026,active
+S000089367,Pacer Solactive Whitney Future of Warfare ETF,Pacer Funds Trust,FOWF,Defense technology,2024-10-02,first 485/N-1A filing,2025,2026,active
+S000100754,Xtrackers Europe Defense Technologies ETF,DBX ETF TRUST,XDEF,Defense technology,2025-11-05,first 485/N-1A filing,2026,2026,active
+S000106673,KraneShares Public-Private Space and Defense Tech ETF,Krane Shares Trust,,Defense technology,2026-05-12,first 485/N-1A filing,2026,2026,active
+S000107185,Amplify Top 10(TM) Defense Tech ETF,Amplify ETF Trust,,Defense technology,2026-05-21,first 485/N-1A filing,2026,2026,active
+S000054643,ETFMG ETFx HealthTech ETF,ETF Managers Trust,IMED,Digital health and telemedicine,2016-05-13,first 485/N-1A filing,2016,2021,closed
+S000069056,Global X HealthTech ETF,Global X Funds,EDOC HEAL,Digital health and telemedicine,2020-05-12,first 485/N-1A filing,2020,2026,active
+S000073599,Fidelity Digital Health ETF,FIDELITY COVINGTON TRUST,FDHT,Digital health and telemedicine,2021-07-08,first 485/N-1A filing,2021,2026,active
+S000075528,First Trust Nasdaq Lux Digital Health Solutions ETF,FIRST TRUST EXCHANGE-TRADED FUND II,EKG,Digital health and telemedicine,2021-12-21,first 485/N-1A filing,2022,2026,active
+S000082910,Langar Global HealthTech ETF,Spinnaker ETF Series,LGHT,Digital health and telemedicine,2023-08-17,first 485/N-1A filing,2024,2026,active
+S000054491,Drone ETF,ETF Series Solutions,,Drones,2016-04-20,first 485/N-1A filing,2016,2017,closed
+S000075536,AdvisorShares Drone Technology ETF,AdvisorShares Trust,UAV,Drones,2021-12-22,first 485/N-1A filing,2022,2024,closed
+S000095495,Defiance Drone and Modern Warfare ETF,ETF Series Solutions,JEDI,Drones,2025-07-11,first 485/N-1A filing,2026,2026,active
+S000095810,REX Drone ETF,REX ETF Trust,DRNZ,Drones,2025-07-25,first 485/N-1A filing,2026,2026,active
+S000100601,Hood River Drone Innovators ETF,Manager Directed Portfolios,,Drones,2025-10-29,first 485/N-1A filing,2026,2026,active
+S000102104,"WisdomTree Physical AI, Humanoids, and Drones Fund",WisdomTree Trust,WDRN,Drones,2026-01-12,first 485/N-1A filing,2026,2026,active
+S000102690,Corgi Drones & Urban Air Mobility ETF,Corgi ETF Trust I,,Drones,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000052601,Amplify Online Retail ETF,Amplify ETF Trust,IBUY,E-commerce,2015-11-10,first 485/N-1A filing,2016,2026,active
+S000062674,Global X E-commerce ETF,Global X Funds,EBIZ,E-commerce,2018-05-25,first 485/N-1A filing,2018,2026,active
+S000063144,ProShares Online Retail ETF,PROSHARES TRUST,ONLN,E-commerce,2018-07-09,first 485/N-1A filing,2018,2026,active
+S000067392,Franklin Disruptive Commerce ETF,Franklin Templeton ETF Trust,BUYZ,E-commerce,2019-10-15,first 485/N-1A filing,2020,2026,active
+S000069924,Global X Emerging Markets Internet & E-commerce ETF,Global X Funds,EWEB,E-commerce,2020-08-13,first 485/N-1A filing,2021,2025,closed
+S000070183,First Trust Benchmark Technology & E-Commerce Real Estate ETF,FIRST TRUST EXCHANGE-TRADED FUND VI,,E-commerce,2020-09-18,first 485/N-1A filing,2021,2021,closed
+S000071576,Strategic E-Commerce & Logistics Sector ETF,Alpha Architect ETF Trust,,E-commerce,2021-02-05,first 485/N-1A filing,2021,2024,closed
+S000071582,Strategic Technology & E-Commerce Real Estate ETF,Alpha Architect ETF Trust,,E-commerce,2021-02-05,first 485/N-1A filing,2021,2024,closed
+S000073955,Kelly E-Commerce & Logistics Sector ETF,Kelly Strategic ETF Trust,ECMM,E-commerce,2021-08-05,first 485/N-1A filing,2022,2024,closed
+S000073960,Kelly Technology & E-Commerce Real Estate ETF,Kelly Strategic ETF Trust,TRE,E-commerce,2021-08-05,first 485/N-1A filing,2022,2024,closed
+S000053946,First Trust S-Network E-Commerce ETF,FIRST TRUST EXCHANGE-TRADED FUND VI,FTXD ISHP,E-commerce,2022-01-01,"renamed, theme name since 2022 file",2016,2026,active
+S000078708,UnoShares FSN E-Commerce Ventures Listing,Tema ETF Trust,,E-commerce,2022-09-02,first 485/N-1A filing,2023,2023,closed
+S000052967,Education Technology & Innovation ETF,Global X Funds,,Education technology,2015-12-11,first 485/N-1A filing,2016,2016,closed
+S000054690,Global X Education ETF,Global X Funds,EDUT EDUX,Education technology,2016-05-16,first 485/N-1A filing,2016,2024,closed
+S000078738,UnoShares New Oriental Education Listing,Tema ETF Trust,,Education technology,2022-09-02,first 485/N-1A filing,2023,2023,closed
+S000061165,KraneShares Electric Vehicles and Future Mobility Index ETF,Krane Shares Trust,KARS,Electric and autonomous vehicles,2017-11-01,first 485/N-1A filing,2018,2026,active
+S000061415,Global X Autonomous & Electric Vehicles ETF,Global X Funds,DRIV,Electric and autonomous vehicles,2017-12-15,first 485/N-1A filing,2018,2026,active
+S000059701,State Street(R) SPDR(R) S&P Kensho Smart Mobility ETF,SPDR SERIES TRUST,HAIL XKST,Electric and autonomous vehicles,2018-01-01,"renamed, theme name since 2018 file",2017,2026,active
+S000063520,iShares Self-Driving EV and Tech ETF,iSHARES TRUST,IDRV,Electric and autonomous vehicles,2018-08-31,first 485/N-1A filing,2019,2026,active
+S000042976,ARK Autonomous Technology & Robotics ETF,Ark ETF Trust,ARKQ,Electric and autonomous vehicles,2020-01-01,"renamed, theme name since 2020 file",2014,2026,active
+S000073415,ProShares Electric Vehicles ETF,PROSHARES TRUST,,Electric and autonomous vehicles,2021-06-25,first 485/N-1A filing,2021,2022,closed
+S000073600,Fidelity Electric Vehicles and Future Transportation ETF,FIDELITY COVINGTON TRUST,FDRV,Electric and autonomous vehicles,2021-07-08,first 485/N-1A filing,2021,2026,active
+S000073839,NYLI Cleaner Transport ETF,IndexIQ ETF Trust,CLNR,Electric and autonomous vehicles,2021-07-28,first 485/N-1A filing,2022,2026,active
+S000074643,O'Shares Autonomous and Electric Vehicles ETF,OSI ETF Trust,,Electric and autonomous vehicles,2021-09-27,first 485/N-1A filing,2022,2023,closed
+S000075602,Invesco Electric Vehicle Metals Commodity Strategy No K-1 ETF,Invesco Actively Managed Exchange-Traded Commodity Fund Trust,,Electric and autonomous vehicles,2022-01-07,first 485/N-1A filing,2022,2026,active
+S000078022,Direxion Electric and Autonomous Vehicles ETF,Direxion Shares ETF Trust,EVEH,Electric and autonomous vehicles,2022-08-23,first 485/N-1A filing,2023,2024,closed
+S000078790,Defiance Pure Electric Vehicle ETF,ETF Series Solutions,EVXX,Electric and autonomous vehicles,2022-09-02,first 485/N-1A filing,2023,2025,closed
+S000079345,"The Energy & Minerals Group EV, Solar & Battery Materials (Lithium, Nickel, Copper, Cobalt) Futures Strategy ETF",RBB Fund Trust,CHRG,Electric and autonomous vehicles,2022-10-14,first 485/N-1A filing,2023,2026,active
+S000097750,"Roundhill Robotaxi, Autonomous Vehicles & Technology ETF",Roundhill ETF Trust,,Electric and autonomous vehicles,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000107573,SoFi Robotaxi and Autonomous Vehicles ETF,Tidal Trust I,,Electric and autonomous vehicles,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000050191,ETFMG Prime Mobile Payments ETF,FactorShares Trust,IPAY,Fintech and digital payments,2015-05-01,first 485/N-1A filing,2015,2023,closed
+S000052399,Global X FinTech ETF,Global X Funds,,Fintech and digital payments,2015-10-28,first 485/N-1A filing,2016,2017,closed
+S000054642,PureFunds Solactive FinTech ETF,ETF Managers Trust,FINQ,Fintech and digital payments,2016-05-13,first 485/N-1A filing,2016,2021,closed
+S000054691,Global X FinTech ETF,Global X Funds,FINX,Fintech and digital payments,2016-05-16,first 485/N-1A filing,2016,2026,active
+S000063450,UP Fintech China-U.S. Internet Titans ETF,TIGERSHARES TRUST,TTTN,Fintech and digital payments,2018-08-17,first 485/N-1A filing,2019,2020,closed
+S000064752,ARK Blockchain & Fintech Innovation ETF,Ark ETF Trust,ARKF,Fintech and digital payments,2018-11-14,first 485/N-1A filing,2019,2026,active
+S000069608,ISE Mobile Payments ETF,ETF Series Solutions,,Fintech and digital payments,2020-07-10,first 485/N-1A filing,2021,2022,closed
+S000070131,Simplify Volt Fintech Disruption ETF,Simplify Exchange Traded Funds,VFIN,Fintech and digital payments,2020-09-14,first 485/N-1A filing,2021,2023,closed
+S000071577,Strategic Fintech & Digital Payments Sector ETF,Alpha Architect ETF Trust,,Fintech and digital payments,2021-02-05,first 485/N-1A filing,2021,2024,closed
+S000074553,Roundhill Digital Payments ETF,Listed Funds Trust,,Fintech and digital payments,2021-09-22,first 485/N-1A filing,2022,2022,closed
+S000061191,Capital Link Global Fintech Leaders ETF,EXCHANGE TRADED CONCEPTS TRUST,KOIN,Fintech and digital payments,2022-01-01,"renamed, theme name since 2022 file",2018,2025,closed
+S000063605,Amplify Emerging Markets FinTech ETF,Amplify ETF Trust,EMFQ XBUY,Fintech and digital payments,2022-01-01,"renamed, theme name since 2022 file",2019,2026,active
+S000075902,Fidelity Crypto Industry and Digital Payments ETF,FIDELITY COVINGTON TRUST,FDIG,Fintech and digital payments,2022-01-27,first 485/N-1A filing,2022,2026,active
+S000082268,Amplify Digital Payments ETF,Amplify ETF Trust,,Fintech and digital payments,2023-07-26,first 485/N-1A filing,2024,2026,active
+S000076808,iShares FinTech Active ETF,BlackRock ETF Trust,,Fintech and digital payments,2025-01-01,"renamed, theme name since 2025 file",2022,2026,active
+S000097752,Roundhill Fintech ETF,Roundhill ETF Trust,,Fintech and digital payments,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000102688,Corgi Digital Banking & Fintech Infrastructure ETF,Corgi ETF Trust I,,Fintech and digital payments,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000068856,Direxion Work From Home ETF,Direxion Shares ETF Trust,WFH,Future of work,2020-04-07,first 485/N-1A filing,2020,2026,active
+S000069237,Emles @Home ETF,Emles Trust,LIV,Future of work,2020-05-29,first 485/N-1A filing,2020,2022,closed
+S000069338,iShares Virtual Work and Life Multisector ETF,iSHARES TRUST,IWFH,Future of work,2020-06-12,first 485/N-1A filing,2020,2026,active
+S000073420,ProShares On-Demand ETF,PROSHARES TRUST,OND,Future of work,2021-06-25,first 485/N-1A filing,2021,2026,active
+S000003026,Invesco Biotechnology & Genome ETF,POWERSHARES EXCHANGE TRADED FUND TRUST,PBE,Genomics and gene editing,2006-06-27,first 485/N-1A filing,2010,2026,active
+S000042975,ARK Genomic Revolution ETF,Ark ETF Trust,ARKG,Genomics and gene editing,2013-09-06,first 485/N-1A filing,2014,2026,active
+S000062676,Global X Genomics & Biotechnology ETF,Global X Funds,GNOM,Genomics and gene editing,2018-05-25,first 485/N-1A filing,2018,2026,active
+S000065599,iShares Genomics Immunology and Healthcare ETF,iSHARES TRUST,IDNA,Genomics and gene editing,2019-03-14,first 485/N-1A filing,2019,2026,active
+S000067393,Franklin Genomic Advancements ETF,Franklin Templeton ETF Trust,HELX,Genomics and gene editing,2019-10-15,first 485/N-1A filing,2020,2026,active
+S000071961,WisdomTree BioRevolution Fund,WisdomTree Trust,WDNA,Genomics and gene editing,2021-03-12,first 485/N-1A filing,2021,2026,active
+S000073961,Kelly CRISPR & Gene Editing Technology ETF,Kelly Strategic ETF Trust,XDNA,Genomics and gene editing,2021-08-05,first 485/N-1A filing,2022,2025,closed
+S000077138,Putnam BioRevolution ETF,Putnam ETF Trust,,Genomics and gene editing,2022-05-23,first 485/N-1A filing,2022,2026,active
+S000102698,Corgi Genomics & Precision Medicine ETF,Corgi ETF Trust I,,Genomics and gene editing,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000071206,Defiance Next Gen H2 ETF,ETF Series Solutions,HDRO,Hydrogen and fuel cells,2020-12-22,first 485/N-1A filing,2021,2026,active
+S000071278,Direxion Hydrogen ETF,Direxion Shares ETF Trust,HJEN,Hydrogen and fuel cells,2021-01-07,first 485/N-1A filing,2021,2026,active
+S000072330,Global X Hydrogen ETF,Global X Funds,HYDR,Hydrogen and fuel cells,2021-04-09,first 485/N-1A filing,2021,2026,active
+S000072419,CG Hydrogen Age ETF,Alpha Architect ETF Trust,,Hydrogen and fuel cells,2021-04-16,first 485/N-1A filing,2021,2024,closed
+S000072572,The Hydrogen Economy ETF,Spinnaker ETF Series,,Hydrogen and fuel cells,2021-05-07,first 485/N-1A filing,2021,2022,closed
+S000014041,State Street(R) SPDR(R) S&P(R) Global Infrastructure ETF,SPDR INDEX SHARES FUNDS (Formerly streetTRACKS Index Shares Funds),GII,Infrastructure buildout,2006-08-25,first 485/N-1A filing,2010,2026,active
+S000019356,iShares Global Infrastructure ETF,iSHARES TRUST,IGF,Infrastructure buildout,2007-08-09,first 485/N-1A filing,2010,2026,active
+S000021401,PowerShares Developed Markets Infrastructure Portfolio,PowerShares Exchange-Traded Fund Trust II,,Infrastructure buildout,2008-01-09,first 485/N-1A filing,2010,2012,closed
+S000021402,Invesco Emerging Markets Infrastructure ETF,PowerShares Exchange-Traded Fund Trust II,PXR,Infrastructure buildout,2008-01-09,first 485/N-1A filing,2010,2020,closed
+S000022497,iShares Emerging Markets Infrastructure ETF,iSHARES TRUST,EMIF,Infrastructure buildout,2008-04-02,first 485/N-1A filing,2010,2026,active
+S000025934,IQ ARB Global Infrastructure ETF,IndexIQ ETF Trust,,Infrastructure buildout,2009-04-08,first 485/N-1A filing,2010,2014,closed
+S000026919,First Trust NASDAQ Clean Edge Smart Grid Infrastructure Index Fund,FIRST TRUST EXCHANGE-TRADED FUND II,GRID,Infrastructure buildout,2009-08-25,first 485/N-1A filing,2010,2026,active
+S000027068,CLAYMORE/ALPHASHARES CHINA INFRASTRUCTURE ETF,Claymore Exchange-Traded Fund Trust 2,RAO,Infrastructure buildout,2009-09-23,first 485/N-1A filing,2010,2013,closed
+S000027356,Columbia India Infrastructure ETF,EGA Emerging Global Shares Trust,INXX,Infrastructure buildout,2009-11-06,first 485/N-1A filing,2010,2019,closed
+S000027357,EGShares China Infrastructure ETF,EGA Emerging Global Shares Trust,CHXX,Infrastructure buildout,2009-11-06,first 485/N-1A filing,2010,2014,closed
+S000027358,EGShares Brazil Infrastructure ETF,EGA Emerging Global Shares Trust,BRXX,Infrastructure buildout,2009-11-06,first 485/N-1A filing,2010,2016,closed
+S000033287,Alerian Plus MLP Infrastructure ETF,ALPS ETF Trust,,Infrastructure buildout,2011-05-02,first 485/N-1A filing,2011,2014,closed
+S000033403,IndiaShares Infrastructure Shares,Direxion Shares ETF Trust,,Infrastructure buildout,2011-05-11,first 485/N-1A filing,2011,2014,closed
+S000033458,First Trust North American Energy Infrastructure Fund,FIRST TRUST EXCHANGE-TRADED FUND IV,EMLP,Infrastructure buildout,2011-05-19,first 485/N-1A filing,2011,2026,active
+S000036057,EGShares Beyond BRICs Emerging Asia Infrastructure ETF,EGA Emerging Global Shares Trust,,Infrastructure buildout,2011-12-05,first 485/N-1A filing,2012,2014,closed
+S000040181,ProShares DJ Brookfield Global Infrastructure ETF,PROSHARES TRUST,TOLZ,Infrastructure buildout,2013-01-08,first 485/N-1A filing,2013,2026,active
+S000040498,Xtrackers Municipal Infrastructure Revenue Bond ETF,DBX ETF Trust,RVNU,Infrastructure buildout,2013-02-05,first 485/N-1A filing,2013,2026,active
+S000040962,Salient MLP & Energy Infrastructure ETF,MARKETSHARES ETF TRUST,,Infrastructure buildout,2013-03-26,first 485/N-1A filing,2013,2014,closed
+S000042676,Alerian Energy Infrastructure ETF,ALPS ETF Trust,ENFR,Infrastructure buildout,2013-08-07,first 485/N-1A filing,2014,2026,active
+S000040076,Global X MLP & Energy Infrastructure ETF,Global X Funds,MLPX,Infrastructure buildout,2014-01-01,"renamed, theme name since 2014 file",2013,2026,active
+S000048463,Deutsche X-trackers S&P Hedged Global Infrastructure ETF,DBX ETF Trust,DBIF,Infrastructure buildout,2014-12-23,first 485/N-1A filing,2015,2018,closed
+S000053157,Summit Water Infrastructure Multifactor ETF,Elevation ETF Trust,WTRX,Infrastructure buildout,2016-01-06,first 485/N-1A filing,2016,2019,closed
+S000053717,Whetstone Energy Infrastructure ETF,ETF Series Solutions,PIPE,Infrastructure buildout,2016-02-12,first 485/N-1A filing,2016,2018,closed
+S000055902,Legg Mason Global Infrastructure ETF,Legg Mason ETF Investment Trust,INFR,Infrastructure buildout,2016-10-05,first 485/N-1A filing,2017,2024,closed
+S000056509,Global X U.S. Infrastructure Development ETF,Global X Funds,PAVE,Infrastructure buildout,2016-12-13,first 485/N-1A filing,2017,2026,active
+S000061314,iShares U.S. Infrastructure ETF,iSHARES TRUST,IFRA,Infrastructure buildout,2017-11-29,first 485/N-1A filing,2018,2026,active
+S000061573,Pacer Data & Infrastructure Real Estate ETF,Pacer Funds Trust,SRVR,Infrastructure buildout,2018-01-05,first 485/N-1A filing,2018,2026,active
+S000065471,AGF Global Infrastructure ETF,FQF Trust,GLIF,Infrastructure buildout,2019-03-01,first 485/N-1A filing,2019,2026,active
+S000068298,Goldman Sachs Energy Infrastructure Enhanced ETF,Goldman Sachs ETF Trust,,Infrastructure buildout,2020-01-21,first 485/N-1A filing,2020,2021,closed
+S000069709,Global X Data Center & Digital Infrastructure ETF,Global X Funds,DTCR VPN,Infrastructure buildout,2020-07-31,first 485/N-1A filing,2021,2026,active
+S000072818,Goldman Sachs Future Real Estate and Infrastructure Equity ETF,Goldman Sachs ETF Trust,GREI,Infrastructure buildout,2021-06-04,first 485/N-1A filing,2021,2025,closed
+S000073924,Roundhill IO Digital Infrastructure ETF,Listed Funds Trust,BYTE,Infrastructure buildout,2021-08-05,first 485/N-1A filing,2022,2025,closed
+S000075013,Direxion Internet Infrastructure ETF,Direxion Shares ETF Trust,HTTP,Infrastructure buildout,2021-10-28,first 485/N-1A filing,2022,2024,closed
+S000075395,Neuberger Energy Transition & Infrastructure ETF,Neuberger Berman ETF Trust,NBCT NBET,Infrastructure buildout,2021-12-09,first 485/N-1A filing,2022,2026,active
+S000076158,JPMorgan Sustainable Infrastructure ETF,J.P. Morgan Exchange-Traded Fund Trust,BLLD,Infrastructure buildout,2022-02-16,first 485/N-1A filing,2022,2026,active
+S000077216,VanEck Green Infrastructure ETF,VanEck ETF Trust,RNEW,Infrastructure buildout,2022-05-27,first 485/N-1A filing,2022,2026,active
+S000077884,iShares Environmental Infrastructure and Industrials ETF,iSHARES TRUST,EFRA,Infrastructure buildout,2022-08-10,first 485/N-1A filing,2023,2026,active
+S000079010,ClearBridge Sustainable Infrastructure ETF,Franklin Templeton ETF Trust,,Infrastructure buildout,2022-09-21,first 485/N-1A filing,2023,2026,active
+S000079296,SL Transition Infrastructure and Innovation ETF,Valkyrie ETF Trust II,,Infrastructure buildout,2022-10-12,first 485/N-1A filing,2023,2024,closed
+S000079572,Kelly SRVR Data Center & Tech Infrastructure ETF,Strategic Trust,,Infrastructure buildout,2022-11-17,first 485/N-1A filing,2023,2024,closed
+S000024215,First Trust Alerian U.S. NextGen Infrastructure ETF,FIRST TRUST EXCHANGE-TRADED FUND II,FLM RBLD,Infrastructure buildout,2023-01-01,"renamed, theme name since 2023 file",2010,2026,active
+S000080471,Xtrackers US Green Infrastructure Select Equity ETF,DBX ETF TRUST,UPGR,Infrastructure buildout,2023-03-10,first 485/N-1A filing,2023,2026,active
+S000082262,Nomura Global Listed Infrastructure ETF,Macquarie ETF Trust,BILD,Infrastructure buildout,2023-07-24,first 485/N-1A filing,2024,2026,active
+S000004353,iShares U.S. Digital Infrastructure and Real Estate ETF,iSHARES TRUST,IDGT IGN,Infrastructure buildout,2024-01-01,"renamed, theme name since 2024 file",2010,2026,active
+S000085030,Global X Infrastructure Development ex-U.S. ETF,Global X Funds,IPAV,Infrastructure buildout,2024-03-06,first 485/N-1A filing,2024,2026,active
+S000085500,Themes US Infrastructure ETF,Themes ETF Trust,HWAY,Infrastructure buildout,2024-04-02,first 485/N-1A filing,2024,2026,active
+S000089994,Russell Investments Global Infrastructure ETF,Russell Investments Exchange Traded Funds,RIFR,Infrastructure buildout,2024-11-19,first 485/N-1A filing,2025,2026,active
+S000090149,Invesco SteelPath MLP & Energy Infrastructure ETF,INVESCO ACTIVELY MANAGED EXCHANGE-TRADED FUND TRUST,,Infrastructure buildout,2024-11-22,first 485/N-1A filing,2025,2026,active
+S000090210,Defiance AI & Power Infrastructure ETF,Tidal Trust II,AIPO,Infrastructure buildout,2024-11-25,first 485/N-1A filing,2025,2026,active
+S000091676,ALPS Electrification Infrastructure ETF,ALPS ETF Trust,,Infrastructure buildout,2025-01-24,first 485/N-1A filing,2025,2026,active
+S000091848,Simplify Kayne Anderson Energy and Infrastructure Credit ETF,Simplify Exchange Traded Funds,,Infrastructure buildout,2025-02-06,first 485/N-1A filing,2025,2026,active
+S000092126,Amplify Samsung U.S. Natural Gas Infrastructure ETF,Amplify ETF Trust,USNG,Infrastructure buildout,2025-02-18,first 485/N-1A filing,2025,2026,active
+S000092602,Grayscale Artificial Intelligence Infrastructure ETF,Grayscale Funds Trust,GRAI,Infrastructure buildout,2025-03-11,first 485/N-1A filing,2025,2026,active
+S000093569,iShares Infrastructure Active ETF,BlackRock ETF Trust,,Infrastructure buildout,2025-04-25,first 485/N-1A filing,2025,2026,active
+S000093687,Tortoise AI Infrastructure ETF,Tortoise Capital Series Trust,TCAI,Infrastructure buildout,2025-05-02,first 485/N-1A filing,2025,2026,active
+S000094312,Lazard Listed Infrastructure ETF,Lazard Active ETF Trust,GLIX,Infrastructure buildout,2025-05-21,first 485/N-1A filing,2025,2026,active
+S000097367,Cohen & Steers Infrastructure Opportunities Active ETF,Cohen & Steers ETF Trust,CSIO,Infrastructure buildout,2025-09-15,first 485/N-1A filing,2026,2026,active
+S000098391,Impax Global Sustainable Infrastructure ETF,IMPAX FUNDS SERIES TRUST I,,Infrastructure buildout,2025-10-03,first 485/N-1A filing,2026,2026,active
+S000099722,Harrison Street Infrastructure Active ETF,2023 ETF Series Trust,,Infrastructure buildout,2025-10-10,first 485/N-1A filing,2026,2026,active
+S000101019,AI Data Center REIT & Infrastructure ETF,Corgi ETF Trust II,,Infrastructure buildout,2025-11-13,first 485/N-1A filing,2026,2026,active
+S000101023,Nuclear Energy & Infrastructure ETF,Corgi ETF Trust II,,Infrastructure buildout,2025-11-13,first 485/N-1A filing,2026,2026,active
+S000101841,Dan IVES Wedbush AI Power & Infrastructure ETF,Wedbush Series Trust,,Infrastructure buildout,2025-12-19,first 485/N-1A filing,2026,2026,active
+S000035884,iShares U.S. Power Infrastructure ETF,iSHARES INC,FILL POWR,Infrastructure buildout,2026-01-01,"renamed, theme name since 2026 file",2012,2026,active
+S000067253,Pacer American Energy Infrastructure ETF,Pacer Funds Trust,USAI,Infrastructure buildout,2026-01-01,"renamed, theme name since 2026 file",2020,2026,active
+S000088745,TORTOISE ELECTRIFICATION INFRASTRUCTURE ETF,Tortoise Capital Series Trust,TPZ,Infrastructure buildout,2026-01-01,"renamed, theme name since 2026 file",2025,2026,active
+S000102688,Corgi Digital Banking & Fintech Infrastructure ETF,Corgi ETF Trust I,,Infrastructure buildout,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000102696,Corgi Crypto Infrastructure ETF,Corgi ETF Trust I,,Infrastructure buildout,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000105400,Kurv Energy Infrastructure ETF,Kurv ETF Trust,,Infrastructure buildout,2026-03-20,first 485/N-1A filing,2026,2026,active
+S000105401,Kurv Nuclear Infrastructure ETF,Kurv ETF Trust,,Infrastructure buildout,2026-03-20,first 485/N-1A filing,2026,2026,active
+S000105402,Kurv Space Infrastructure ETF,Kurv ETF Trust,,Infrastructure buildout,2026-03-20,first 485/N-1A filing,2026,2026,active
+S000105637,Nuveen U.S. Infrastructure ETF,Nushares ETF Trust,,Infrastructure buildout,2026-03-30,first 485/N-1A filing,2026,2026,active
+S000105648,Westwood Salient Enhanced Power & Infrastructure ETF,Ultimus Managers Trust,,Infrastructure buildout,2026-03-31,first 485/N-1A filing,2026,2026,active
+S000105689,North Square Global Infrastructure ETF,Exchange Place Advisors Trust,,Infrastructure buildout,2026-04-01,first 485/N-1A filing,2026,2026,active
+S000105992,Tema Commodity Infrastructure ETF,Tema ETF Trust,,Infrastructure buildout,2026-04-13,first 485/N-1A filing,2026,2026,active
+S000106072,GMO Power Infrastructure ETF,GMO ETF Trust,,Infrastructure buildout,2026-04-16,first 485/N-1A filing,2026,2026,active
+S000106178,KraneShares Optical AI Infrastructure ETF,Krane Shares Trust,,Infrastructure buildout,2026-04-21,first 485/N-1A filing,2026,2026,active
+S000107572,SoFi Blockchain Infrastructure ETF,Tidal Trust I,,Infrastructure buildout,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000052401,Global X Internet of Things ETF,Global X Funds,,Internet of things,2015-10-28,first 485/N-1A filing,2016,2017,closed
+S000054692,Global X Internet of Things ETF,Global X Funds,SNSR,Internet of things,2016-05-16,first 485/N-1A filing,2016,2026,active
+S000071580,Strategic Internet of Things Technology ETF,Alpha Architect ETF Trust,,Internet of things,2021-02-05,first 485/N-1A filing,2021,2024,closed
+S000073957,Kelly Internet of Things Technology ETF,Kelly Strategic ETF Trust,INET,Internet of things,2021-08-05,first 485/N-1A filing,2022,2024,closed
+S000029441,Global X Lithium & Battery Tech ETF,Global X Funds,LIT,Lithium and batteries,2010-04-30,first 485/N-1A filing,2011,2026,active
+S000061920,Amplify Lithium & Battery Technology ETF,Amplify ETF Trust,BATT,Lithium and batteries,2018-03-07,first 485/N-1A filing,2018,2026,active
+S000065212,GraniteShares Battery and Miners ETF,GraniteShares ETF Trust,,Lithium and batteries,2019-01-24,first 485/N-1A filing,2019,2019,closed
+S000072191,WisdomTree Battery Value Chain and Innovation Fund,WisdomTree Trust,WBAT,Lithium and batteries,2021-03-31,first 485/N-1A filing,2021,2026,active
+S000073701,USCF Sustainable Battery Metals Strategy Fund,USCF ETF Trust,ZSB,Lithium and batteries,2021-07-16,first 485/N-1A filing,2022,2026,active
+S000078011,ProShares S&P Global Core Battery Metals ETF,PROSHARES TRUST,ION,Lithium and batteries,2022-08-19,first 485/N-1A filing,2023,2026,active
+S000078983,Sprott Lithium Miners ETF,SPROTT FUNDS TRUST,,Lithium and batteries,2022-09-20,first 485/N-1A filing,2023,2026,active
+S000079345,"The Energy & Minerals Group EV, Solar & Battery Materials (Lithium, Nickel, Copper, Cobalt) Futures Strategy ETF",RBB Fund Trust,CHRG,Lithium and batteries,2022-10-14,first 485/N-1A filing,2023,2026,active
+S000080108,iShares Lithium Miners and Producers ETF,iSHARES TRUST,ILIT,Lithium and batteries,2023-01-17,first 485/N-1A filing,2023,2026,active
+S000082790,Mast Global Battery Recycling & Production ETF,NEOS ETF Trust,EV,Lithium and batteries,2023-08-10,first 485/N-1A filing,2024,2026,active
+S000083386,iShares Energy Storage & Materials ETF,iSHARES TRUST,IBAT,Lithium and batteries,2023-09-29,first 485/N-1A filing,2024,2026,active
+S000083848,Roundhill Lithium Futures ETF,Roundhill ETF Trust,,Lithium and batteries,2023-11-03,first 485/N-1A filing,2024,2025,closed
+S000085496,Themes Lithium & Battery Metal Miners ETF,Themes ETF Trust,LIMI,Lithium and batteries,2024-04-02,first 485/N-1A filing,2024,2026,active
+S000087805,USCF Lithium Strategy Fund,USCF ETF Trust,,Lithium and batteries,2024-06-28,first 485/N-1A filing,2025,2026,active
+S000102692,Corgi Battery Energy Storage Systems ETF,Corgi ETF Trust I,,Lithium and batteries,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000018388,Claymore/Robb Report Global Luxury Index ETF,Claymore Exchange-Traded Fund Trust 2,ROB,Luxury,2007-05-04,first 485/N-1A filing,2010,2010,closed
+S000034467,KraneShares Dow Jones Global Luxury Consumer ETF,EXCHANGE TRADED CONCEPTS TRUST,,Luxury,2011-08-17,first 485/N-1A filing,2012,2016,closed
+S000047303,Global X FTSE Luxury Consumer ETF,Global X Funds,,Luxury,2014-08-28,first 485/N-1A filing,2015,2019,closed
+S000051660,U.S. Global Luxury Goods ETF,ETF Series Solutions,LUXE,Luxury,2015-09-03,first 485/N-1A filing,2015,2018,closed
+S000070037,Emles Luxury Goods ETF,Emles Trust,LUXE,Luxury,2020-09-04,first 485/N-1A filing,2021,2022,closed
+S000078301,Tema Luxury ETF,Tema ETF Trust,,Luxury,2022-08-31,first 485/N-1A filing,2023,2026,active
+S000080402,Roundhill S&P Global Luxury ETF,Listed Funds Trust,LUXX,Luxury,2023-02-28,first 485/N-1A filing,2023,2026,active
+S000081038,Themes European Luxury ETF,Themes ETF Trust,FINE,Luxury,2023-05-05,first 485/N-1A filing,2023,2026,active
+S000081686,KraneShares Global Luxury Index ETF,Krane Shares Trust,KLXY,Luxury,2023-06-14,first 485/N-1A filing,2024,2026,active
+S000072321,Roundhill Ball Metaverse ETF,Listed Funds Trust,META METV,Metaverse and VR,2021-04-09,first 485/N-1A filing,2021,2026,active
+S000073824,Fount Metaverse ETF,EXCHANGE TRADED CONCEPTS TRUST,MTVR,Metaverse and VR,2021-07-27,first 485/N-1A filing,2022,2025,closed
+S000074852,Subversive Metaverse ETF,Series Portfolios Trust,PUNK,Metaverse and VR,2021-10-13,first 485/N-1A filing,2022,2024,closed
+S000075360,First Trust Indxx Metaverse ETF,FIRST TRUST EXCHANGE-TRADED FUND II,ARVR,Metaverse and VR,2021-12-07,first 485/N-1A filing,2022,2026,active
+S000075552,ProShares Metaverse ETF,PROSHARES TRUST,VERS,Metaverse and VR,2021-12-28,first 485/N-1A filing,2022,2026,active
+S000075903,Fidelity Metaverse ETF,FIDELITY COVINGTON TRUST,FMET,Metaverse and VR,2022-01-27,first 485/N-1A filing,2022,2026,active
+S000075995,Global X Metaverse ETF,Global X Funds,VR,Metaverse and VR,2022-02-04,first 485/N-1A filing,2022,2024,closed
+S000077289,Invesco NASDAQ Metaverse ETF,Invesco Exchange-Traded Fund Trust II,,Metaverse and VR,2022-06-07,first 485/N-1A filing,2022,2025,closed
+S000079170,iShares Future Metaverse Tech and Communications ETF,iSHARES TRUST,IVRS,Metaverse and VR,2022-09-29,first 485/N-1A filing,2023,2026,active
+S000052962,Millennial Generation ETF,Global X Funds,,Millennials and Gen Z,2015-12-11,first 485/N-1A filing,2016,2016,closed
+S000053756,Telsey Millennial Consumer ETF,ETFis Series Trust I,,Millennials and Gen Z,2016-02-22,first 485/N-1A filing,2016,2018,closed
+S000054163,Global X Millennial Consumer ETF,Global X Funds,MILN,Millennials and Gen Z,2016-03-24,first 485/N-1A filing,2016,2026,active
+S000054612,Principal Millennial Global Growth ETF,Principal Exchange-Traded Funds,GENY,Millennials and Gen Z,2016-05-05,first 485/N-1A filing,2016,2025,closed
+S000074694,The Gen Z ETF,EA Series Trust,ZGEN,Millennials and Gen Z,2021-09-29,first 485/N-1A filing,2022,2024,closed
+S000003047,PowerShares Lux Nanotech Portfolio,POWERSHARES EXCHANGE TRADED FUND TRUST,PXN,Nanotechnology,2006-06-27,first 485/N-1A filing,2010,2014,closed
+S000052969,Nanotechnology ETF,Global X Funds,,Nanotechnology,2015-12-11,first 485/N-1A filing,2016,2016,closed
+S000073421,ProShares Nanotechnology ETF,PROSHARES TRUST,TINY,Nanotechnology,2021-06-25,first 485/N-1A filing,2021,2026,active
+S000074011,Direxion Nanotechnology ETF,Direxion Shares ETF Trust,TYNE,Nanotechnology,2021-08-09,first 485/N-1A filing,2022,2026,active
+S000054083,The Obesity ETF,Janus Detroit Street Trust,SLIM,Obesity and GLP-1,2016-03-16,first 485/N-1A filing,2016,2023,closed
+S000085000,Roundhill GLP-1 & Weight Loss ETF,Roundhill ETF Trust,OZEM,Obesity and GLP-1,2024-03-05,first 485/N-1A filing,2024,2026,active
+S000085024,Amplify Weight Loss Drug & Treatment ETF,Amplify ETF Trust,,Obesity and GLP-1,2024-03-06,first 485/N-1A filing,2024,2026,active
+S000073838,NYLI Clean Oceans ETF,IndexIQ ETF Trust,OCEN,Ocean health,2021-07-28,first 485/N-1A filing,2022,2026,active
+S000075593,Newday Ocean Health ETF,Tidal ETF Trust,AHOY,Ocean health,2022-01-05,first 485/N-1A filing,2022,2026,active
+S000080796,KraneShares Rockefeller Ocean Engagement ETF,Krane Shares Trust,KSEA,Ocean health,2023-04-24,first 485/N-1A filing,2023,2026,active
+S000085657,Ocean Park Domestic ETF,Northern Lights Fund Trust,,Ocean health,2024-04-15,first 485/N-1A filing,2024,2026,active
+S000085659,Ocean Park International ETF,Northern Lights Fund Trust,,Ocean health,2024-04-15,first 485/N-1A filing,2024,2026,active
+S000061572,Pacer BioThreat Strategy ETF,Pacer Funds Trust,VIRS,Pandemic and vaccines,2020-01-01,"renamed, theme name since 2020 file",2018,2026,active
+S000068972,"ETFMG Treatments, Testing and Advancements ETF",ETF Managers Trust,GERM,Pandemic and vaccines,2020-04-24,first 485/N-1A filing,2020,2023,closed
+S000074486,Direxion mRNA ETF,Direxion Shares ETF Trust,MSGR,Pandemic and vaccines,2021-09-15,first 485/N-1A filing,2022,2026,active
+S000082275,"Amplify Treatments, Testing and Advancements ETF",Amplify ETF Trust,,Pandemic and vaccines,2023-07-26,first 485/N-1A filing,2024,2026,active
+S000062559,ProShares Pet Care ETF,PROSHARES TRUST,PAWZ,Pet economy,2018-05-17,first 485/N-1A filing,2018,2026,active
+S000071901,Defiance Next Gen Altered Experience ETF,ETF Series Solutions,PSY,Psychedelics and mental health,2021-03-05,first 485/N-1A filing,2021,2025,closed
+S000072085,AdvisorShares Psychedelics ETF,AdvisorShares Trust,PSIL,Psychedelics and mental health,2021-03-24,first 485/N-1A filing,2021,2026,active
+S000072630,PSYK ETF,ETF Series Solutions,PSYK,Psychedelics and mental health,2021-05-14,first 485/N-1A filing,2021,2025,closed
+S000077932,Subversive Mental Health ETF,Series Portfolios Trust,SANE,Psychedelics and mental health,2022-08-12,first 485/N-1A filing,2023,2025,closed
+S000081543,Tema Neuroscience and Mental Health ETF,Tema ETF Trust,MNTL,Psychedelics and mental health,2023-06-06,first 485/N-1A filing,2023,2026,active
+S000062478,Defiance Quantum ETF,ETF Series Solutions,QTUM,Quantum computing,2018-05-08,first 485/N-1A filing,2018,2026,active
+S000094488,Grayscale Quantum Computing ETF,Grayscale Funds Trust,,Quantum computing,2025-05-29,first 485/N-1A filing,2025,2026,active
+S000095265,Global X AI Semiconductor & Quantum ETF,Global X Funds,CHPX,Quantum computing,2025-06-30,first 485/N-1A filing,2026,2026,active
+S000095648,WisdomTree Quantum Computing Fund,WisdomTree Trust,WQTM,Quantum computing,2025-07-17,first 485/N-1A filing,2026,2026,active
+S000100128,Defiance Long Pure Quantum ETF,Tidal Trust II,QTUP,Quantum computing,2025-10-22,first 485/N-1A filing,2026,2026,active
+S000102677,Corgi Quantum Computing ETF,Corgi ETF Trust I,,Quantum computing,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000107183,Roundhill Quantum Computing ETF,Roundhill ETF Trust,,Quantum computing,2026-05-21,first 485/N-1A filing,2026,2026,active
+S000107186,Amplify Top 10(TM) Quantum ETF,Amplify ETF Trust,,Quantum computing,2026-05-21,first 485/N-1A filing,2026,2026,active
+S000028727,Global X Copper Miners ETF,Global X Funds,COPX,Rare earths and critical metals,2010-02-01,first 485/N-1A filing,2010,2026,active
+S000030045,VanEck Rare Earth and Strategic Metals ETF,MARKET VECTORS ETF TRUST,REMX,Rare earths and critical metals,2010-06-28,first 485/N-1A filing,2011,2026,active
+S000032487,Global X Rare Earths ETF,Global X Funds,RERX,Rare earths and critical metals,2011-02-17,first 485/N-1A filing,2011,2016,closed
+S000032488,Global X Strategic Metals ETF,Global X Funds,SMX,Rare earths and critical metals,2011-02-17,first 485/N-1A filing,2011,2016,closed
+S000075604,Optica Rare Earths & Critical Materials ETF,EXCHANGE TRADED CONCEPTS TRUST,CRIT,Rare earths and critical metals,2022-01-07,first 485/N-1A filing,2022,2026,active
+S000078702,UnoShares China Northern Rare Earth Listing,Tema ETF Trust,,Rare earths and critical metals,2022-09-02,first 485/N-1A filing,2023,2023,closed
+S000078981,Sprott Junior Copper Miners ETF,SPROTT FUNDS TRUST,,Rare earths and critical metals,2022-09-20,first 485/N-1A filing,2023,2026,active
+S000080106,iShares Copper and Metals Mining ETF,iSHARES TRUST,ICOP,Rare earths and critical metals,2023-01-17,first 485/N-1A filing,2023,2026,active
+S000084097,Sprott Copper Miners ETF,SPROTT FUNDS TRUST,,Rare earths and critical metals,2023-12-08,first 485/N-1A filing,2024,2026,active
+S000085495,Themes Copper Miners ETF,Themes ETF Trust,COPA,Rare earths and critical metals,2024-04-02,first 485/N-1A filing,2024,2026,active
+S000078980,Sprott Critical Materials ETF,SPROTT FUNDS TRUST,SETM,Rare earths and critical metals,2025-01-01,"renamed, theme name since 2025 file",2023,2026,active
+S000095822,First Trust Indxx Critical Metals ETF,FIRST TRUST EXCHANGE-TRADED FUND II,FMTL,Rare earths and critical metals,2025-07-29,first 485/N-1A filing,2026,2026,active
+S000101802,WisdomTree Efficient Rare Earth Plus Strategic Metals Fund,WisdomTree Trust,WDIG,Rare earths and critical metals,2025-12-18,first 485/N-1A filing,2026,2026,active
+S000034190,Global X Rare Earth & Critical Materials ETF,Global X Funds,DMAT EART,Rare earths and critical metals,2026-01-01,"renamed, theme name since 2026 file",2012,2026,active
+S000080439,iShares Strategic Metals ETF,iShares U.S. ETF Trust,ISTM TMET,Rare earths and critical metals,2026-01-01,"renamed, theme name since 2026 file",2023,2026,active
+S000102163,Sprott Rare Earths Ex-China ETF,SPROTT FUNDS TRUST,,Rare earths and critical metals,2026-01-13,first 485/N-1A filing,2026,2026,active
+S000102344,Corgi U.S. Rare Earth & Critical Minerals ETF,Corgi ETF Trust III,,Rare earths and critical metals,2026-01-20,first 485/N-1A filing,2026,2026,active
+S000063261,Cushing Energy Supply Chain & MLP ETF,Cushing ETF Trust,XLSY,Reshoring and supply chains,2018-07-31,first 485/N-1A filing,2019,2020,closed
+S000069238,Emles Made in America ETF,Emles Trust,AMER,Reshoring and supply chains,2020-05-29,first 485/N-1A filing,2020,2022,closed
+S000075630,ProShares Supply Chain Logistics ETF,PROSHARES TRUST,SUPL,Reshoring and supply chains,2022-01-11,first 485/N-1A filing,2022,2026,active
+S000077466,TCW Transform Supply Chain ETF,Engine No. 1 ETF Trust,SUPP,Reshoring and supply chains,2022-06-24,first 485/N-1A filing,2023,2026,active
+S000078298,Tema American Reshoring ETF,Tema ETF Trust,RSHO,Reshoring and supply chains,2022-08-31,first 485/N-1A filing,2023,2026,active
+S000083086,Aztlan North America Nearshoring Stock Selection ETF,Tidal ETF Trust,NRSH,Reshoring and supply chains,2023-09-11,first 485/N-1A filing,2024,2026,active
+S000105321,VanEck Data Center Supply Chain ETF,VanEck ETF Trust,RACK,Reshoring and supply chains,2026-03-17,first 485/N-1A filing,2026,2026,active
+S000042659,ROBO Global(R) Robotics and Automation Index ETF,EXCHANGE TRADED CONCEPTS TRUST,ROBO,Robotics and automation,2013-08-06,first 485/N-1A filing,2014,2026,active
+S000052970,Robotics & Artificial Intelligence ETF,Global X Funds,,Robotics and automation,2015-12-11,first 485/N-1A filing,2016,2016,closed
+S000054693,Global X Robotics & Artificial Intelligence ETF,Global X Funds,BOTZ,Robotics and automation,2016-05-16,first 485/N-1A filing,2016,2026,active
+S000058207,Cambria Robotics and AI Industry ETF,Cambria ETF Trust,,Robotics and automation,2017-05-05,first 485/N-1A filing,2017,2018,closed
+S000061316,First Trust Nasdaq Artificial Intelligence and Robotics ETF,FIRST TRUST EXCHANGE-TRADED FUND VI,ROBT,Robotics and automation,2017-11-29,first 485/N-1A filing,2018,2026,active
+S000062026,O'Shares Quality Robotics and Artificial Intelligence ETF,OSI ETF Trust,,Robotics and automation,2018-03-16,first 485/N-1A filing,2018,2022,closed
+S000063652,KraneShares Global Humanoid Robotics and Physical AI Index ETF,Krane Shares Trust,KBOT KOID,Robotics and automation,2018-09-24,first 485/N-1A filing,2019,2026,active
+S000067394,Franklin Intelligent Machines ETF,Franklin Templeton ETF Trust,IQM,Robotics and automation,2019-10-15,first 485/N-1A filing,2020,2026,active
+S000042976,ARK Autonomous Technology & Robotics ETF,Ark ETF Trust,ARKQ,Robotics and automation,2020-01-01,"renamed, theme name since 2020 file",2014,2026,active
+S000079664,VanEck Robotics ETF,VanEck ETF Trust,IBOT,Robotics and automation,2022-11-22,first 485/N-1A filing,2023,2026,active
+S000079685,Fidelity Disruptive Automation ETF,FIDELITY COVINGTON TRUST,FBOT,Robotics and automation,2022-11-23,first 485/N-1A filing,2023,2026,active
+S000081026,Themes Humanoid Robotics ETF,Themes ETF Trust,BOTT,Robotics and automation,2023-05-05,first 485/N-1A filing,2023,2026,active
+S000093377,Roundhill Humanoid Robotics ETF,Roundhill ETF Trust,HUMN,Robotics and automation,2025-04-11,first 485/N-1A filing,2025,2026,active
+S000095124,Pictet AI & Automation ETF,2023 ETF Series Trust,,Robotics and automation,2025-06-24,first 485/N-1A filing,2026,2026,active
+S000096618,Robotaxi ETF,Tidal Trust V,CAB,Robotics and automation,2025-08-22,first 485/N-1A filing,2026,2026,active
+S000097750,"Roundhill Robotaxi, Autonomous Vehicles & Technology ETF",Roundhill ETF Trust,,Robotics and automation,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000097753,Roundhill Robotics ETF,Roundhill ETF Trust,,Robotics and automation,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000102678,Corgi Robots & Humanoids ETF,Corgi ETF Trust I,,Robotics and automation,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000106362,VistaShares Robotics Supercycle ETF,Tidal Trust III,,Robotics and automation,2026-04-28,first 485/N-1A filing,2026,2026,active
+S000107187,Amplify Top 10(TM) Robotics ETF,Amplify ETF Trust,,Robotics and automation,2026-05-21,first 485/N-1A filing,2026,2026,active
+S000107536,Defiance China Robotics ETF,ETF Series Solutions,,Robotics and automation,2026-05-27,first 485/N-1A filing,2026,2026,active
+S000107573,SoFi Robotaxi and Autonomous Vehicles ETF,Tidal Trust I,,Robotics and automation,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000107587,iShares Future Robotics and Related Technologies Active ETF,BlackRock ETF Trust,,Robotics and automation,2026-05-28,first 485/N-1A filing,2026,2026,active
+S000052961,Urbanization & Smart Cities ETF,Global X Funds,,Smart cities,2015-12-11,first 485/N-1A filing,2016,2016,closed
+S000026919,First Trust NASDAQ Clean Edge Smart Grid Infrastructure Index Fund,FIRST TRUST EXCHANGE-TRADED FUND II,GRID,Smart grid and electrification,2009-08-25,first 485/N-1A filing,2010,2026,active
+S000076428,KraneShares Electrification Metals Strategy ETF,Krane Shares Trust,KMET,Smart grid and electrification,2023-01-01,"renamed, theme name since 2023 file",2022,2026,active
+S000087830,VistaShares Electrification Supercycle ETF,Tidal Trust III,POW,Smart grid and electrification,2024-07-02,first 485/N-1A filing,2025,2026,active
+S000088946,Tema Electrification ETF,Tema ETF Trust,VOLT,Smart grid and electrification,2024-09-13,first 485/N-1A filing,2025,2026,active
+S000089023,Global X U.S. Electrification ETF,Global X Funds,ZAP,Smart grid and electrification,2024-09-19,first 485/N-1A filing,2025,2026,active
+S000090210,Defiance AI & Power Infrastructure ETF,Tidal Trust II,AIPO,Smart grid and electrification,2024-11-25,first 485/N-1A filing,2025,2026,active
+S000091676,ALPS Electrification Infrastructure ETF,ALPS ETF Trust,,Smart grid and electrification,2025-01-24,first 485/N-1A filing,2025,2026,active
+S000035884,iShares U.S. Power Infrastructure ETF,iSHARES INC,FILL POWR,Smart grid and electrification,2026-01-01,"renamed, theme name since 2026 file",2012,2026,active
+S000073995,VanEck Copper and Electrification Metals ETF,VanEck ETF Trust,EMET GMET,Smart grid and electrification,2026-01-01,"renamed, theme name since 2026 file",2022,2026,active
+S000088745,TORTOISE ELECTRIFICATION INFRASTRUCTURE ETF,Tortoise Capital Series Trust,TPZ,Smart grid and electrification,2026-01-01,"renamed, theme name since 2026 file",2025,2026,active
+S000106072,GMO Power Infrastructure ETF,GMO ETF Trust,,Smart grid and electrification,2026-04-16,first 485/N-1A filing,2026,2026,active
+S000034155,Global X Social Media ETF,Global X Funds,SOCL,Social media,2011-07-22,first 485/N-1A filing,2012,2026,active
+S000022000,Guggenheim Solar ETF,Claymore Exchange-Traded Fund Trust 2,TAN,Solar energy,2008-02-14,first 485/N-1A filing,2010,2018,closed
+S000022365,VanEck Vectors Solar Energy ETF,MARKET VECTORS ETF TRUST,KWT,Solar energy,2008-03-06,first 485/N-1A filing,2010,2019,closed
+S000060822,Invesco Solar ETF,Invesco Exchange-Traded Fund Trust II,TAN,Solar energy,2017-10-20,first 485/N-1A filing,2018,2026,active
+S000072699,Global X Solar ETF,Global X Funds,RAYS,Solar energy,2021-05-24,first 485/N-1A filing,2021,2025,closed
+S000079345,"The Energy & Minerals Group EV, Solar & Battery Materials (Lithium, Nickel, Copper, Cobalt) Futures Strategy ETF",RBB Fund Trust,CHRG,Solar energy,2022-10-14,first 485/N-1A filing,2023,2026,active
+S000061584,Procure Space ETF,Procure ETF Trust II,UFO,Space economy,2018-01-08,first 485/N-1A filing,2018,2026,active
+S000063378,Xtrackers Indxx Space & Exploration ETF,DBX ETF Trust,GLXY,Space economy,2018-08-08,first 485/N-1A filing,2019,2019,closed
+S000071318,ARK Space & Defense Innovation ETF,Ark ETF Trust,ARKX,Space economy,2021-01-13,first 485/N-1A filing,2021,2026,active
+S000097755,Roundhill Space & Technology ETF,Roundhill ETF Trust,,Space economy,2025-09-24,first 485/N-1A filing,2026,2026,active
+S000102162,Global X Space Tech ETF,Global X Funds,ORBX,Space economy,2026-01-13,first 485/N-1A filing,2026,2026,active
+S000102192,Tema Space Innovators ETF,Tema ETF Trust,NASA,Space economy,2026-01-14,first 485/N-1A filing,2026,2026,active
+S000102404,Defiance Space Data Center Leaders ETF,Tidal Trust II,UFOX,Space economy,2026-01-22,first 485/N-1A filing,2026,2026,active
+S000102686,Corgi Space & Satellite Communications ETF,Corgi ETF Trust I,,Space economy,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000104183,VanEck Space ETF,VanEck ETF Trust,WARP,Space economy,2026-02-20,first 485/N-1A filing,2026,2026,active
+S000105402,Kurv Space Infrastructure ETF,Kurv ETF Trust,,Space economy,2026-03-20,first 485/N-1A filing,2026,2026,active
+S000106047,First Trust Bloomberg Space Economy ETF,FIRST TRUST EXCHANGE-TRADED FUND II,,Space economy,2026-04-15,first 485/N-1A filing,2026,2026,active
+S000106090,WisdomTree Space Economy Fund,WisdomTree Trust,,Space economy,2026-04-17,first 485/N-1A filing,2026,2026,active
+S000106363,VistaShares Space Supercycle ETF,Tidal Trust III,,Space economy,2026-04-28,first 485/N-1A filing,2026,2026,active
+S000106673,KraneShares Public-Private Space and Defense Tech ETF,Krane Shares Trust,,Space economy,2026-05-12,first 485/N-1A filing,2026,2026,active
+S000107189,Amplify Top 10(TM) Space ETF,Amplify ETF Trust,,Space economy,2026-05-21,first 485/N-1A filing,2026,2026,active
+S000068603,Roundhill Sports Betting & iGaming ETF,Listed Funds Trust,BETZ,Sports betting and iGaming,2020-03-10,first 485/N-1A filing,2020,2026,active
+S000074300,iBET Sports Betting & Gaming ETF,ETF Series Solutions,IBET,Sports betting and iGaming,2021-08-27,first 485/N-1A filing,2022,2025,closed
+S000072238,iBET Sports Betting & Gaming ETF,Trust for Advised Portfolios,iBET,Sports betting and iGaming,2022-01-01,"renamed, theme name since 2022 file",2021,2022,closed
+S000102680,Corgi Sports Betting & Gambling ETF,Corgi ETF Trust I,,Sports betting and iGaming,2026-01-29,first 485/N-1A filing,2026,2026,active
+S000073825,Fount Subscription Economy ETF,EXCHANGE TRADED CONCEPTS TRUST,SUBS,Subscription economy,2021-07-27,first 485/N-1A filing,2022,2025,closed
+S000018475,VanEck Uranium and Nuclear ETF,MARKET VECTORS ETF TRUST,NLR,Uranium and nuclear,2007-05-17,first 485/N-1A filing,2010,2026,active
+S000021403,PowerShares Global Nuclear Energy Portfolio,PowerShares Exchange-Traded Fund Trust II,PKN,Uranium and nuclear,2008-01-09,first 485/N-1A filing,2010,2014,closed
+S000022499,iShares Global Nuclear Energy ETF,iSHARES TRUST,NUCL,Uranium and nuclear,2008-04-02,first 485/N-1A filing,2010,2015,closed
+S000029442,Global X Uranium ETF,Global X Funds,URA,Uranium and nuclear,2010-04-30,first 485/N-1A filing,2011,2026,active
+S000066759,North Shore Global Uranium Mining ETF,EXCHANGE TRADED CONCEPTS TRUST,URNM,Uranium and nuclear,2019-08-02,first 485/N-1A filing,2020,2023,closed
+S000075060,SPROTT URANIUM MINERS ETF,SPROTT FUNDS TRUST,,Uranium and nuclear,2021-11-04,first 485/N-1A filing,2022,2026,active
+S000078984,Sprott Junior Uranium Miners ETF,SPROTT FUNDS TRUST,,Uranium and nuclear,2022-09-20,first 485/N-1A filing,2023,2026,active
+S000083243,Range Nuclear Renaissance Index ETF,EXCHANGE TRADED CONCEPTS TRUST,NUKZ,Uranium and nuclear,2023-09-22,first 485/N-1A filing,2024,2026,active
+S000085492,Themes Uranium & Nuclear ETF,Themes ETF Trust,URAN,Uranium and nuclear,2024-04-02,first 485/N-1A filing,2024,2026,active
+S000090539,VanEck Nuclear Innovators ETF,VanEck ETF Trust,,Uranium and nuclear,2024-12-10,first 485/N-1A filing,2025,2026,active
+S000084168,Roundhill Uranium ETF,Roundhill ETF Trust,MAGZ UX,Uranium and nuclear,2025-01-01,"renamed, theme name since 2025 file",2024,2026,active
+S000093414,First Trust Bloomberg Nuclear Power ETF,FIRST TRUST EXCHANGE-TRADED FUND II,RCTR,Uranium and nuclear,2025-04-14,first 485/N-1A filing,2025,2026,active
+S000097274,Global Nuclear Power Index ETF,Spinnaker ETF Series,,Uranium and nuclear,2025-09-12,first 485/N-1A filing,2026,2026,active
+S000097893,TORTOISE NUCLEAR RENAISSANCE ETF,Tortoise Capital Series Trust,,Uranium and nuclear,2025-09-26,first 485/N-1A filing,2026,2026,active
+S000101023,Nuclear Energy & Infrastructure ETF,Corgi ETF Trust II,,Uranium and nuclear,2025-11-13,first 485/N-1A filing,2026,2026,active
+S000101442,"ALPS Nautilus SMR, Nuclear & Technology ETF",ALPS ETF Trust,,Uranium and nuclear,2025-12-05,first 485/N-1A filing,2026,2026,active
+S000105343,Metals.io Uranium ETF,Listed Funds Trust,,Uranium and nuclear,2026-03-18,first 485/N-1A filing,2026,2026,active
+S000105401,Kurv Nuclear Infrastructure ETF,Kurv ETF Trust,,Uranium and nuclear,2026-03-20,first 485/N-1A filing,2026,2026,active
+S000107184,Amplify Top 10(TM) Nuclear ETF,Amplify ETF Trust,,Uranium and nuclear,2026-05-21,first 485/N-1A filing,2026,2026,active
+S000053022,Wedbush ETFMG Video Game Tech ETF,ETF Managers Trust,GAMR,Video games and esports,2015-12-16,first 485/N-1A filing,2016,2023,closed
+S000062930,VanEck Video Gaming and eSports ETF,VanEck Vectors ETF Trust,ESPO,Video games and esports,2018-06-14,first 485/N-1A filing,2018,2026,active
+S000062477,Defiance Next Gen Video Gaming ETF,ETF Series Solutions,AUGR VIDG,Video games and esports,2019-01-01,"renamed, theme name since 2019 file",2018,2021,closed
+S000065293,Roundhill Video Games ETF,Listed Funds Trust,NERD,Video games and esports,2019-02-06,first 485/N-1A filing,2019,2026,active
+S000066518,Global X Video Games & Esports ETF,Global X Funds,HERO,Video games and esports,2019-06-28,first 485/N-1A filing,2019,2026,active
+S000071581,Strategic Streaming & Gaming Technology ETF,Alpha Architect ETF Trust,,Video games and esports,2021-02-05,first 485/N-1A filing,2021,2024,closed
+S000071853,First Trust S-Network Streaming & Gaming ETF,FIRST TRUST EXCHANGE-TRADED FUND VI,BNGE,Video games and esports,2021-02-26,first 485/N-1A filing,2021,2026,active
+S000072238,iBET Sports Betting & Gaming ETF,Trust for Advised Portfolios,iBET,Video games and esports,2021-04-02,first 485/N-1A filing,2021,2022,closed
+S000074300,iBET Sports Betting & Gaming ETF,ETF Series Solutions,IBET,Video games and esports,2021-08-27,first 485/N-1A filing,2022,2025,closed
+S000082269,Amplify Video Game Leaders ETF,Amplify ETF Trust,,Video games and esports,2023-07-26,first 485/N-1A filing,2024,2026,active
+S000003029,Invesco Next Gen Media and Gaming ETF,POWERSHARES EXCHANGE TRADED FUND TRUST,GGME PBS,Video games and esports,2024-01-01,"renamed, theme name since 2024 file",2010,2026,active
+S000003048,Invesco Water Resources ETF,POWERSHARES EXCHANGE TRADED FUND TRUST,PHO,Water,2006-06-27,first 485/N-1A filing,2010,2026,active
+S000015278,Invesco Global Water ETF,PowerShares Exchange-Traded Fund Trust II,PIO,Water,2006-11-07,first 485/N-1A filing,2010,2026,active
+S000017178,First Trust Water ETF,FIRST TRUST EXCHANGE-TRADED FUND,FIW,Water,2007-02-09,first 485/N-1A filing,2010,2026,active
+S000017279,Guggenheim S&P Global Water Index ETF,Claymore Exchange-Traded Fund Trust 2,CGW,Water,2007-02-14,first 485/N-1A filing,2010,2018,closed
+S000053157,Summit Water Infrastructure Multifactor ETF,Elevation ETF Trust,WTRX,Water,2016-01-06,first 485/N-1A filing,2016,2019,closed
+S000060819,Invesco S&P Global Water Index ETF,Invesco Exchange-Traded Fund Trust II,CGW,Water,2017-10-20,first 485/N-1A filing,2018,2026,active
+S000071326,Global X Clean Water ETF,Global X Funds,AQWA,Water,2021-01-14,first 485/N-1A filing,2021,2026,active
+S000076619,iShares MSCI Water Management Multisector ETF,iSHARES TRUST,IWTR,Water,2022-04-06,first 485/N-1A filing,2022,2026,active
+S000077393,Innovator High-Water Mark Floor ETF,Innovator ETFs Trust,,Water,2022-06-17,first 485/N-1A filing,2023,2024,closed
+S000092074,TORTOISE GLOBAL WATER ETF,Tortoise Capital Series Trust,TBLU,Water,2025-02-14,first 485/N-1A filing,2025,2026,active
+S000098552,Armada Water ETF,Exchange Listed Funds Trust,,Water,2025-10-03,first 485/N-1A filing,2026,2026,active
+S000022933,First Trust Global Wind Energy ETF,FIRST TRUST EXCHANGE-TRADED FUND II,FAN,Wind energy,2008-05-23,first 485/N-1A filing,2010,2026,active
+S000023014,PowerShares Global Wind Energy Portfolio,PowerShares Exchange-Traded Fund Trust II,PWND,Wind energy,2008-06-03,first 485/N-1A filing,2010,2014,closed
+S000072700,Global X Wind Energy ETF,Global X Funds,WNDY,Wind energy,2021-05-24,first 485/N-1A filing,2021,2025,closed
