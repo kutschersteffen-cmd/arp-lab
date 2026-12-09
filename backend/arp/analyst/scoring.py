@@ -258,8 +258,7 @@ def format_row(label: str, metrics: dict[str, float | None]) -> str:
             cells.append(f"{key} n/a")
         else:
             cells.append(f"{key} {int(value) if key == 'excluded_hits' else format(value, '.2f')}")
-<<<<<<< HEAD
-    return f"{label:<16}" + "  ".join(cells)
+    return f"{label:<15} " + "  ".join(cells)
 
 
 def format_cold(metrics: dict[str, float | None]) -> str:
@@ -267,6 +266,3 @@ def format_cold(metrics: dict[str, float | None]) -> str:
     if "kalt_seconds" not in metrics:
         return ""
     return f"  kalt = Themenlauf + Analystenlauf: seconds {metrics['kalt_seconds']:.2f}  cost_usd {metrics['kalt_cost_usd']:.2f}"
-=======
-    return f"{label:<15} " + "  ".join(cells)
->>>>>>> origin/main
