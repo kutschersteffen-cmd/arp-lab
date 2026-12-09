@@ -161,9 +161,13 @@ def test_theme_run_and_cold_metrics_are_ceilings_in_a_gate(tmp_path):
     ("recall_in_universe", "needs --universe"),
 ])
 def test_a_threshold_on_a_metric_the_input_cannot_give_says_what_it_needs(tmp_path, key, needs):
-    case = _case()
+    from arp.analyst.scoring import gate_failures
+
+    with pytest.raises(ValueError, match=f"threshold '{key}' {needs}"):
+        gate_failures({"recall": 1.0}, {key: 1}, [])
+    case = _case()  # and the command turns it into a usage error (the box rich prints around the text depends on the terminal)
     result = _run(tmp_path, case, _package(case), "--gate", "--thresholds", _limits(tmp_path, {key: 1}))
-    assert result.exit_code == 2 and f"threshold '{key}' {needs}" in " ".join(result.output.replace("│", " ").split())
+    assert result.exit_code == 2
 
 
 def test_no_universe_means_no_reachable_columns(tmp_path):
