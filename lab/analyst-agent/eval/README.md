@@ -16,6 +16,7 @@ How each metric is read:
   and the row adds `recall_world` and `recall_world_em`.
 - `--universe`: adds `recall_in_universe` (over the core companies that are in the workbook), `reachable n/m` and, with `--show-names`,
   the names that are not. Off by default; the gate's `recall` is always over the whole core list.
+- `theme_run_seconds`, `theme_run_cost_usd`: what the theme run before the analyst run took and cost, read from `trace` (or the package top level) when recorded. A line `kalt = Themenlauf + Analystenlauf` then shows the cold sum (p90 on the ALL line). The gate stays on the warm analyst run (D1); thresholds may name the new keys.
 - `excluded_hits`: universe members on the case's `exclude` list.
 - `role_acc`: of the universe members the case grades, the share with the right role. `core` must be `pure_play` or `significant`, `edge` must be `minor`; others are not graded.
 - `evidence_cov`: share of claim numbers whose claim has verdict `supported`; 0.00 when no claim has numbers.

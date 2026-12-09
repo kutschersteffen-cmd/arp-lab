@@ -90,6 +90,23 @@ def test_spearman_is_n_a_below_three_rated_companies_and_left_out_of_the_mean(tm
     assert "spearman n/a" in out and "GATE FAIL spearman n/a" in out
 
 
+def test_theme_run_numbers_add_columns_and_a_cold_sum_line_but_the_gate_stays_warm(tmp_path):
+    case = _case()
+    package = _package(case)
+    package["trace"] |= {"theme_run_seconds": 1500, "theme_run_cost_usd": 2.0}  # analyst run: 120 s, 1.5 USD
+    out = _run(tmp_path, case, package).output
+    row = next(line for line in out.splitlines() if line.startswith("t1"))
+    assert "theme_run_seconds 1500.00" in row and "theme_run_cost_usd 2.00" in row
+    assert out.count("kalt = Themenlauf + Analystenlauf: seconds 1620.00  cost_usd 3.50") == 2  # the case and ALL
+    gated = _run(tmp_path, case, package, "--gate", "--thresholds", _limits(tmp_path, {"seconds": 600, "cost_usd": 5.0}))
+    assert gated.exit_code == 0  # 1620 s cold would fail a 600 s gate; the gate only looks at the analyst run
+
+
+def test_packages_without_theme_run_numbers_print_no_cold_line(tmp_path):
+    case = _case()
+    assert "kalt" not in _run(tmp_path, case, _package(case)).output
+
+
 def test_no_universe_means_no_reachable_columns(tmp_path):
     case = _case()
     row = next(line for line in _run(tmp_path, case, _package(case)).output.splitlines() if line.startswith("t1"))
