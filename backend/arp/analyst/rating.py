@@ -20,8 +20,8 @@ EXPOSURE_BANDS = [{"op": ">=", "value": 50, "score": 3}, {"op": ">=", "value": 2
                   {"op": ">=", "value": 5, "score": 1}]
 LEDGER_METRICS = {"ledger_growth": "Umsatzwachstum", "ledger_capex_pct": "Capex-Quote", "ledger_rnd_pct": "F&E-Quote"}
 WEIGHTS = {True: (60, 20, 15, 5), False: (65, 30, 0, 5)}  # with / without Argus fields: exposure, ledger, argus, role
-# cap rules, in rule order: field -> (op, value, reason shown in a driver); each caps the band at the second best
-CAPS = {ROLE: ("=", "minor", "Rolle minor"), FIGURES: ("<", 1.0, "keine Kennzahlen im Ledger oder in Argus")}
+# cap rules, in rule order: (field, op, value, reason shown in a driver); each caps the band at the second best
+CAPS = [(ROLE, "=", "minor", "Rolle minor"), (FIGURES, "<", 1.0, "keine Kennzahlen im Ledger oder in Argus")]
 _NUMBERS = ("number", "currency_amount", "percentage")
 _DEFAULT_FIELDS = 3
 _LOWER_IS_BETTER = ("emission", "ghg", "co2", "carbon", "intensity", "debt", "leverage", "liabilit", "waste", "fine")
@@ -79,7 +79,7 @@ def _definition(fields: list[dict]) -> ratings.Definition2:
         *([pillar("argus", "Argus-Kennzahlen", w_argus, [_metric(f) for f in fields])] if fields else []),
         pillar("role", "Rolle (Tiebreaker)", w_role, [
             {"field_id": ROLE, "weight": 1, "rule": {"type": "enum", "map": ROLE_POINTS}}])]
-    rules = [{"type": "cap", "field_id": f, "op": op, "value": value, "at_most": letters[1]} for f, (op, value, _) in CAPS.items()]
+    rules = [{"type": "cap", "field_id": f, "op": op, "value": value, "at_most": letters[1]} for f, op, value, _ in CAPS]
     return ratings.Definition2.model_validate({"pillars": pillars, "rules": rules})
 
 
@@ -87,7 +87,7 @@ def _drivers(result: dict, exposure: str, names: dict[str, str]) -> list[str]:
     out = [exposure]
     out += [f"{names[fid]}: {x['points']:g}/{x['max_points']:g}" for fid, x in result["metrics"].items()
             if fid in names and (x["points"] or 0) > 0]
-    reasons = [reason for _, _, reason in CAPS.values()]  # rule numbers count from 1
+    reasons = [reason for *_, reason in CAPS]  # rule numbers count from 1
     out += [f"Obergrenze {r['to']} wegen {reasons[r['rule'] - 1]}" for r in result["rules_applied"] if r["type"] == "cap"]
     return out
 
@@ -103,15 +103,15 @@ def rate(brief: AnalystBrief, universe: list[UniverseMember], field_ids: list[st
     exposure: dict[str, str] = {}
     measured = 0
     for u in members:
-        share, source, was_measured = exposure_of(u.role.value, points.get(u.company_id, []), u.evidence, terms)
+        share, exposure[u.company_id], was_measured = exposure_of(u.role.value, points.get(u.company_id, []), u.evidence, terms)
         measured += was_measured
-        exposure[u.company_id] = f"Themenanteil {share:g} % ({source})"
         figures = {**ledger_values(points.get(u.company_id, [])), **argus.get(u.company_id, {})}
         companies[u.company_id] = {**figures, EXPOSURE: share, ROLE: u.role.value, FIGURES: float(len(figures))}
     definition = _definition(fields)
     results = ratings.evaluate(definition, companies)
     names = {f["field_id"]: f["name"] for f in fields} | LEDGER_METRICS
     saved = ratings.create_prepared(definition, f"Analyst: {brief.theme.name or brief.question}", _BY)
+    notes.append("Segmente werden über Wörter des Themas gefunden (z. B. grid, storage); das kann Versorgersegmente treffen")
     notes.append(f"Themenanteil aus Segment- oder Belegzahlen für {measured} von {len(members)} Firmen, der Rest aus der Rolle geschätzt")
     return RatingResult(
         scorecard_id=saved["scorecard_id"],

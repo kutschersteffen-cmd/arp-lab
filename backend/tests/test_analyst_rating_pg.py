@@ -89,7 +89,7 @@ def test_a_pure_play_without_argus_values_does_not_win_on_its_role(facts, ids):
 def test_default_fields_are_chosen_within_the_universe(universe):
     result = rate(BRIEF, universe)
     assert "höher ist besser" in result.notes[1] and "F_NUM" in result.notes[1] and "F_PCT" not in result.notes[1]
-    assert result.drivers[universe[0].company_id][0] == "Themenanteil 80 % (geschätzt aus Rolle pure_play)"
+    assert result.drivers[universe[0].company_id][0] == "Themenanteil geschätzt 80 % (aus Rolle pure_play)"
 
 
 def test_rate_with_no_argus_values_in_the_universe_rates_on_the_role(pg):
@@ -162,6 +162,7 @@ def test_a_pure_play_with_high_exposure_ranks_above_a_diversified_group(strata):
     assert result.drivers[pure.company_id][0] == "Themenanteil 90 % (Segment Battery storage systems)"
     assert result.drivers[group.company_id][0] == "Themenanteil 2 % (Segment Energy storage)"
     assert "Themenanteil aus Segment- oder Belegzahlen für 2 von 2 Firmen, der Rest aus der Rolle geschätzt" in result.notes
+    assert any(n.startswith("Segmente werden über Wörter des Themas gefunden") for n in result.notes)
 
 
 def test_a_quoted_revenue_share_counts_when_there_is_no_segment_figure(facts, ids):
@@ -178,7 +179,7 @@ def test_a_company_without_any_figure_is_capped_below_the_top_band(pg, facts, id
     z = UniverseMember(company_id=ids()["Z"], name="Co Z", role="pure_play", reason="-")
     result = rate(BRIEF, [z])
     assert result.bands[z.company_id] != LETTERS[0]
-    assert result.drivers[z.company_id] == ["Themenanteil 80 % (geschätzt aus Rolle pure_play)"]
+    assert result.drivers[z.company_id] == ["Themenanteil geschätzt 80 % (aus Rolle pure_play)"]
     rules = ratings.get(result.scorecard_id)["versions"][0]["definition"]["rules"]
     assert {"type": "cap", "field_id": "figures_found", "op": "<", "value": 1.0, "at_most": LETTERS[1]} in rules
 
@@ -195,6 +196,15 @@ def test_theme_share_prefers_segments_over_quotes_and_needs_the_theme_in_the_quo
     about_storage = Evidence(doc_id="d", page=1, quote="Storage was 12% of sales.")
     assert theme_share([], [about_cars], terms) is None
     assert theme_share([], [about_cars, about_storage], terms) == (12.0, "Belegstelle")
+
+
+def test_customer_concentration_is_no_theme_share():
+    terms = theme_terms("Grid-scale battery storage", [])
+    quote = ("Siemens accounted for 34% of our revenue. Our energy storage systems are sold to utilities. "
+             "Our largest customer for grid storage projects accounted for 21% of revenue.")
+    assert theme_share([], [Evidence(doc_id="d", page=1, quote=quote)], terms) is None  # a share needs the theme in its sentence
+    own = quote + " Battery storage made up 12% of our net sales."
+    assert theme_share([], [Evidence(doc_id="d", page=1, quote=own)], terms) == (12.0, "Belegstelle")
 
 
 def test_ledger_values_need_a_revenue_and_an_earlier_period_for_growth():

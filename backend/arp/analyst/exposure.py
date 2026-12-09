@@ -14,6 +14,8 @@ from arp.retrieval.evidence import STOPWORDS
 
 ROLE_PRIOR_PCT = {"pure_play": 80.0, "significant": 25.0, "minor": 5.0}  # theme share assumed where no figure is found
 _GENERIC = {"scale"}  # words of theme names that say nothing about what a segment sells
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+_CUSTOMER = re.compile(r"customers?|clients?|distributors?|purchasers?|offtakers?", re.I)  # concentration is no theme share
 _REVENUE_SHARE = re.compile(
     r"(\d+(?:[.,]\d+)?)\s?%\s+of\s+(?:our\s+|the\s+|its\s+|total\s+|net\s+|consolidated\s+)*(?:revenues?|sales)", re.I)
 
@@ -45,9 +47,10 @@ def _segment_share(points: list[Point], terms: list[str]) -> tuple[float, str] |
 
 
 def _quoted_share(evidence: list[Evidence], terms: list[str]) -> tuple[float, str] | None:
-    """The largest "N % of revenue" in a quote that also names the theme."""
-    found = [float(m.group(1).replace(",", ".")) for e in evidence if any(t in e.quote.casefold() for t in terms)
-             for m in _REVENUE_SHARE.finditer(e.quote)]
+    """The largest "N % of revenue" in a sentence that also names the theme and does not talk about customers."""
+    sentences = [x for e in evidence for x in _SENTENCE_END.split(e.quote)
+                 if any(t in x.casefold() for t in terms) and not _CUSTOMER.search(x)]
+    found = [float(m.group(1).replace(",", ".")) for x in sentences for m in _REVENUE_SHARE.finditer(x)]
     return (max(found), "Belegstelle") if found else None
 
 
@@ -70,7 +73,9 @@ def ledger_values(points: list[Point]) -> dict[str, float]:
 
 
 def exposure_of(role: str, points: list[Point], evidence: list[Evidence], terms: list[str]) -> tuple[float, str, bool]:
-    """(percent of revenue the theme makes, where that comes from, whether it was measured); the role's prior if not."""
+    """(percent of revenue the theme makes, the driver line saying where that comes from, whether it was measured); the
+    role's prior if nothing was measured."""
     if found := theme_share(points, evidence, terms):
-        return found[0], found[1], True
-    return ROLE_PRIOR_PCT[role], f"geschätzt aus Rolle {role}", False
+        return found[0], f"Themenanteil {found[0]:g} % ({found[1]})", True
+    prior = ROLE_PRIOR_PCT[role]
+    return prior, f"Themenanteil geschätzt {prior:g} % (aus Rolle {role})", False
