@@ -14,23 +14,125 @@ _NUM_RE = re.compile(r"(?:(?<!\w)[(\-\u2212])?\d+(?:[.,\u00a0\u202f]\d+)*\)?")
 # pdftotext writes thousands groups with a plain space ("14 210"); read it in addition to the two numbers it could be.
 _SPACED_RE = re.compile(r"\d{1,3}(?: \d{3})+(?!\d)")
 
+# A number counts as quoted only with the same unit ("3 GWh" is not "Note 3"). Without a unit, a number below 10 is too
+# easily a footnote, a list item or a count of something else, so it is never supported; years and larger numbers still need
+# to appear in the quote.
+_MIN_BARE_NUMBER = 10
+_UNIT_ALIASES = {
+    **dict.fromkeys(("%", "percent", "prozent", "pct"), "%"),
+    **dict.fromkeys(("eur", "euro", "euros", "\u20ac"), "eur"),
+    **dict.fromkeys(("usd", "dollar", "dollars", "$"), "usd"),
+    **dict.fromkeys(("gbp", "\u00a3"), "gbp"),
+    **dict.fromkeys(("million", "mio", "mn"), "million"),
+    **dict.fromkeys(("billion", "bn", "bln", "mrd", "milliarde", "milliarden"), "billion"),
+    **dict.fromkeys(("thousand", "tsd"), "thousand"),
+}
+_CURRENCIES = {"eur", "usd", "gbp"}
+_SCALES = {"million", "billion", "thousand"}
+_STOP_WORDS = frozenset(
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "by",
+        "for",
+        "from",
+        "in",
+        "is",
+        "of",
+        "on",
+        "or",
+        "per",
+        "the",
+        "to",
+        "vs",
+        "was",
+        "were",
+        "with",
+        "und",
+        "oder",
+        "von",
+        "im",
+        "in",
+        "der",
+        "die",
+        "das",
+    ]
+)
+_AFTER_RE = re.compile(r"\.?[ \u00a0]?(%|[^\W\d_][\w/]*|[\u20ac$\u00a3])")
+_BEFORE_RE = re.compile(r"(?:^|[\s(])(EUR|USD|GBP|[\u20ac$\u00a3])\s?$", re.IGNORECASE)
+
+
+def _occurrences(text: str) -> list[tuple[list[float], frozenset[str] | None]]:
+    """Each number in the text with every value it can mean and its unit ("34 %" -> {"%"}, "EUR 5 million" -> {"eur", "million"})."""
+    found = [(m.group(), m.start(), m.end()) for m in _NUM_RE.finditer(text)]
+    found += [(m.group().replace(" ", "\u00a0"), m.start(), m.end()) for m in _SPACED_RE.finditer(text)]
+    out = []
+    for token, start, end in found:
+        values = [v for mark in ("point", "comma") if (v := parse_number(token, mark)[0]) is not None]
+        out.append((list(dict.fromkeys(values)), _unit(text, start, end)))
+    return out
+
 
 def numbers_in(text: str) -> list[float]:
     """Every value the text can mean: "1.234" is 1.234 or 1234 until the language is known, so both count."""
-    tokens = [m.group() for m in _NUM_RE.finditer(text)] + [m.group().replace(" ", "\u00a0") for m in _SPACED_RE.finditer(text)]
-    values = (parse_number(t, mark)[0] for t in tokens for mark in ("point", "comma"))
-    return list(dict.fromkeys(v for v in values if v is not None))
+    return list(dict.fromkeys(v for values, _ in _occurrences(text) for v in values))
+
+
+def _unit(text: str, start: int, end: int) -> frozenset[str] | None:
+    """The unit written with the number: the word after it, a scale word with its currency, or a currency before it."""
+    after = _AFTER_RE.match(text, end)
+    word = _UNIT_ALIASES.get(after.group(1).lower(), after.group(1).lower()) if after else None
+    if word in _STOP_WORDS:
+        word = None
+    unit = {word} if word else set()
+    if (
+        word in _SCALES
+        and (more := _AFTER_RE.match(text, after.end()))
+        and _UNIT_ALIASES.get(more.group(1).lower()) in _CURRENCIES
+    ):
+        unit.add(_UNIT_ALIASES[more.group(1).lower()])
+    if before := _BEFORE_RE.search(text[:start]):
+        unit.add(_UNIT_ALIASES[before.group(1).lower()])
+    return frozenset(unit) or None
+
+
+def _claim_unit(claim: Claim, number: float) -> frozenset[str] | None:
+    """The unit the claim's own text gives the number; None when it has none or does not write the number out."""
+    for values, unit in _occurrences(claim.text):
+        if any(math.isclose(number, v, rel_tol=1e-9) for v in values):
+            return unit
+    return None
+
+
+def _unmatched(claim: Claim, quotes: list[str]) -> tuple[list[float], list[float]]:
+    """(numbers missing from the quotes, small numbers that carry no unit and so cannot be told apart from a footnote)."""
+    quoted = [occurrence for q in quotes for occurrence in _occurrences(q)]
+    missing, bare = [], []
+    for n in claim.numbers:
+        unit = _claim_unit(claim, n)
+        if unit is None and abs(n) < _MIN_BARE_NUMBER:
+            bare.append(n)
+        elif not any(u == unit or unit is None for values, u in quoted if any(math.isclose(n, v, rel_tol=1e-9) for v in values)):
+            missing.append(n)
+    return missing, bare
 
 
 def _verdict(claim: Claim) -> ClaimVerdict:
     quotes = [e.quote for e in claim.evidence if e.quote.strip()]
     if not quotes:
         return ClaimVerdict(claim_id=claim.claim_id, verdict="no_evidence", reason="no quoted page text")
-    found = [v for q in quotes for v in numbers_in(q)]
-    missing = [n for n in claim.numbers if not any(math.isclose(n, v, rel_tol=1e-9) for v in found)]
+    missing, bare = _unmatched(claim, quotes)
+    reasons = []
     if missing:
-        listed = ", ".join(f"{n:g}" for n in missing)
-        return ClaimVerdict(claim_id=claim.claim_id, verdict="unsupported", reason=f"not in the quote: {listed}")
+        reasons.append("not in the quote with the same unit: " + ", ".join(f"{n:g}" for n in missing))
+    if bare:
+        reasons.append("no unit to match a number below 10: " + ", ".join(f"{n:g}" for n in bare))
+    if reasons:
+        return ClaimVerdict(claim_id=claim.claim_id, verdict="unsupported", reason="; ".join(reasons))
     reason = "all numbers are in the quote" if claim.numbers else "quoted, but the claim has no numbers to check"
     return ClaimVerdict(claim_id=claim.claim_id, verdict="supported", reason=reason)
 
