@@ -65,6 +65,8 @@ def index_documents(documents: list[SourceDocument], settings: Settings, *, embe
         if not doc.full_text.strip():
             counts.unreadable += 1
             continue
+        if "\x00" in doc.full_text:  # Postgres text cannot hold NUL (a run's freshly parsed PDF can have it); a space keeps every offset
+            doc = doc.model_copy(update={"full_text": doc.full_text.replace("\x00", " ")})
         with _doc_lock(doc.doc_id):  # a run's fields ask for the same documents at once: the first indexes, the rest wait
             if _is_indexed(dsn, doc):
                 if embed:

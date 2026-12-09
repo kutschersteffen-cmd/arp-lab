@@ -61,6 +61,17 @@ def test_ac2_recall_and_excluded_hits(tmp_path):
     assert "excluded_hits 2" in row
 
 
+def test_off_ledger_members_without_company_id_all_count_for_recall_and_role(tmp_path):
+    case = _case()
+    package = _package(case, found=18, hits=0)
+    for member in package["universe"][:3]:
+        member["company_id"] = None  # off-ledger proposals carry no ledger UUID
+    result = _run(tmp_path, case, package)
+    assert result.exit_code == 0, result.output
+    row = next(line for line in result.output.splitlines() if line.startswith("t1"))
+    assert "recall 0.90" in row
+
+
 def test_universe_adds_recall_in_universe_and_reachable_but_recall_stays_over_the_whole_core(tmp_path):
     case = _case()
     ledger = case["core"][:18] + case["edge"] + case["exclude"]  # Core Name18 and Core Name19 are not in the workbook
