@@ -4,7 +4,8 @@ Only claims with a `supported` verdict reach the deck (spec AC-15); the run (sli
 Pure functions on `AnalystPackage`: no store, no model."""
 from __future__ import annotations
 
-from arp.analyst.models import AnalystPackage, Claim, Verdict
+from arp.analyst.check import numbers_in
+from arp.analyst.models import AnalystPackage, Claim, UniverseMember, Verdict
 
 
 def supported_claims(package: AnalystPackage) -> list[Claim]:
@@ -24,9 +25,23 @@ def source_rows(package: AnalystPackage, claims: list[Claim]) -> list[dict[str, 
     return [{"Dokument": doc, "Seiten": ", ".join(map(str, sorted(p)))} for doc, p in sorted(pages.items())]
 
 
+def claim_text(member: UniverseMember) -> str:
+    """The text of the member's claim (slice C builds it, the deck finds it again by it)."""
+    return f"{member.name}: {member.reason}"
+
+
 def universe_rows(package: AnalystPackage) -> list[dict[str, str]]:
+    """One row per member. The Begründung is the member's reason only if its claim is supported, or if it has no claim and
+    states no number; else "Begründung ohne Beleg" (the run lists the claim as an open point)."""
     bands = package.rating.bands if package.rating else {}
-    return [{"Unternehmen": m.name, "Rolle": m.role.value, "Rating": bands.get(m.company_id, ""), "Begründung": m.reason}
+    supported = {c.text for c in supported_claims(package)}
+    claimed = {c.text for c in package.claims}
+
+    def reason(m: UniverseMember) -> str:
+        text = claim_text(m)
+        return m.reason if text in supported or (text not in claimed and not numbers_in(m.reason)) else "Begründung ohne Beleg"
+
+    return [{"Unternehmen": m.name, "Rolle": m.role.value, "Rating": bands.get(m.company_id, ""), "Begründung": reason(m)}
             for m in package.universe]
 
 

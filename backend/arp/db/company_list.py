@@ -46,9 +46,10 @@ def _is_number(value: object) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool)
 
 
-def total_of(points: Iterable[Point], metric: str) -> Point | None:
-    """The metric's value without a breakdown for its latest period end."""
-    mine = [p for p in points if metric_of(p.field_id) == metric and p.basis == "" and p.period_end and _is_number(p.value)]
+def total_of(points: Iterable[Point], metric: str, before: date | None = None) -> Point | None:
+    """The metric's value without a breakdown for its latest period end (before `before`, if given)."""
+    mine = [p for p in points if metric_of(p.field_id) == metric and p.basis == "" and p.period_end and _is_number(p.value)
+            and (before is None or p.period_end < before)]
     return max(mine, key=lambda p: (p.period_end, p.field_id), default=None)
 
 
@@ -60,12 +61,15 @@ def money(p: Point | None) -> Money | None:
     return None if p is None else Money(value=float(p.value), unit=p.unit, fy=p.period_end.year)
 
 
+def revenue_items(points: Iterable[Point], revenue: Point) -> list[Point]:
+    """The revenue breakdown items at the period end of `revenue`; the name of an item is `item.basis.partition(":")[2]`."""
+    return [p for p in points if metric_of(p.field_id) == "revenue" and p.basis and p.period_end == revenue.period_end
+            and _is_number(p.value)]
+
+
 def top_segment(points: list[Point], revenue: Point | None) -> SegmentShare | None:
     """The largest revenue breakdown item at the period end of `revenue`, as a share of it."""
-    if revenue is None:
-        return None
-    items = [p for p in points if metric_of(p.field_id) == "revenue" and p.basis and p.period_end == revenue.period_end
-             and _is_number(p.value)]
+    items = revenue_items(points, revenue) if revenue else []
     if not items:
         return None
     best = max(items, key=lambda p: (p.value, p.basis))

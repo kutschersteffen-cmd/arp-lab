@@ -10,6 +10,13 @@ This is a prototype in arp-lab (see `LAB.md`); after Steffen's verdict it is por
 
 - D1 (Steffen, card 2026-12-08): the 10-minute promise holds only on the warm path (theme ratified, companies in
   the ledger, reports indexed). A cold theme returns a preview after the time budget and finishes later.
+- M3 (warm path speed, PR #39): the warm theme run is started with `prefilter_top=40`, `deep_check_budget=45`, the funnel
+  off (`ARP_MODELS_UNIVERSE_FUNNEL_ENABLED=false`) and `field_request_budget=0`: at most 45 debate pairs x 3 calls = 135
+  model calls. The analyst only reads the newest completed theme run, so whoever starts that run sets these. The 10-minute
+  claim also needs the chunk vectors from slice G: without them the first run embeds every shortlisted report on CPU
+  (40 reports x ~600 chunks at ~1,100 chunks/min is ~22 min). The prefilter reads only the full-text index, so a company
+  without an indexed report (today almost all of MSCI EM: 1 of 1,186) is not in the run and only enters through
+  off-ledger proposals. No indexed report matching the keywords at all: `POST /api/themes/runs` answers 422.
 - D2 (recommendation, card open): two human gates, brief confirmation (skippable with defaults) and the existing
   Present storyline review.
 - D3 (Steffen, card 2026-12-08 19:53 Berlin, replaces the earlier MSCI World default): base universe without a named one
@@ -47,7 +54,7 @@ This is a prototype in arp-lab (see `LAB.md`); after Steffen's verdict it is por
 | G index | M5 (early) | full-text index of the latest annual report for MSCI World companies (data job); then MSCI EM and off-ledger pure plays of the catalog themes in the eval set (D3) | documents in the index |
 | H thread | M1 | Agent-screen thread `#/agent/analyst/<brief_id>`: brief, progress, package (D7) | none |
 
-Slice E rules: the checker is deterministic (no model call). A number counts as quoted if any evidence quote contains it in German or English format; a hyphen after a word character is a range, not a minus; a claim without numbers and with a non-blank quote is `supported` with the reason "quoted, but the claim has no numbers to check".
+Slice E rules: the checker is deterministic (no model call). A claim number counts as quoted only if an evidence quote contains it, in German or English format, with the same unit: the unit is the word after the number in the claim text (`%`, `GWh`, `employees`, a scale word with its currency), and a bare year (1900 to 2100) has no unit. A number without a unit is never `supported` below 10 and needs only to appear in the quote from 10 up. A hyphen after a word character is a range, not a minus. A claim without numbers and with a non-blank quote is `supported` with the reason "quoted, but the claim has no numbers to check".
 
 Interfaces (pydantic, in `backend/arp/analyst/models.py`, written by slice B first and only extended later):
 

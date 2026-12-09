@@ -441,3 +441,28 @@ def test_a_skill_that_does_not_list_analyst_refuses_the_route(client, llm):
     llm.routings = [routing("analyst")]
     turn = ask(client, skill="engagement-dossier").json()
     assert (turn["status"], turn["error"], turn["brief_id"]) == ("failed", "route analyst is not allowed by skill engagement-dossier", None)
+
+
+# --- `routes`: the composer takes only some routes (spec analyst-agent-lab AC-17) --------------------------------------
+
+
+def test_a_route_outside_routes_is_declined_and_runs_nothing(client, llm, pg):
+    llm.routings = [routing("code"), routing("read", capability="query_facts", args=FACTS)]
+    for _ in range(2):
+        turn = ask(client, "how many?", routes=["analyst", "plan"]).json()
+        assert (turn["status"], turn["error"], turn["result"], turn["exploration_id"]) == ("declined", None, None, None)
+    assert client.get("/api/agent/explorations").json() == []
+
+
+def test_a_route_inside_routes_runs(client, llm, pg):
+    seed_catalog("Grid-scale battery storage")
+    llm.routings = [routing("analyst", standalone=QUESTION)]
+    turn = ask(client, "q", routes=["analyst", "plan"]).json()
+    assert (turn["status"], BriefStore(pg).get(turn["brief_id"]) is not None) == ("done", True)
+
+
+def test_without_routes_every_route_runs(client, llm, standins, sandbox_service):  # noqa: F811
+    (standins / "explore.json").write_text(json.dumps({"s": [{"code": 'RESULT = {"n": 1}'}]}))
+    sandbox_service["reply"] = lambda body: {"status": "done", "result": {"n": 1}, "error": None}
+    llm.routings = [routing("code")]
+    assert ask(client, "how many?").json()["status"] == "done"

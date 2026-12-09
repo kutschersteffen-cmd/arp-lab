@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
+import re
 from collections.abc import Mapping
 from functools import cache
 from pathlib import Path
@@ -16,6 +18,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from arp.analyst.check import numbers_in
+from arp.analyst.deck import claim_text
 from arp.analyst.models import (
     AnalystPackage,
     Claim,
@@ -38,6 +41,48 @@ from arp.schemas.common import JobStatus
 from arp.schemas.thematic import CompanyMatch, ExposureEstimate, MatchVerdict
 
 log = logging.getLogger(__name__)
+
+_SENTENCE_END = re.compile(r"[.!?](?=\s+[A-Z0-9\"“(])")
+_ABBREVIATION = re.compile(
+    r"(?:\b[A-Za-z]|\b(?:Inc|Corp|Ltd|Co|No|Nos|vs|St|Dr|Mr|Mrs|Ms|Jr|Sr|Mt|Prof|approx|etc|e\.g|i\.e|bzw|ca|Nr|Abb|ggf|vgl|Hrsg|Mio|Mrd|Tsd))\.$")
+
+
+def sentences(text: str) -> list[str]:
+    """The text cut after ". ", "! " and "? " that precede a capital letter or digit, except after an abbreviation or an
+    initial ("U.S. Department", "Tesla Inc. said")."""
+    out, start = [], 0
+    for m in _SENTENCE_END.finditer(text):
+        if m.group() == "." and _ABBREVIATION.search(text[start:m.end()]):
+            continue
+        out.append(text[start:m.end()].strip())
+        start = m.end()
+    tail = text[start:].strip()
+    return [*out, tail] if tail else out
+
+
+def first_sentence(text: str) -> str:
+    """The first sentence without its closing period; an abbreviation keeps its period ("... in the U.S.")."""
+    found = sentences(text)
+    first = found[0] if found else ""
+    return first[:-1] if first.endswith(".") and not _ABBREVIATION.search(first) else first
+
+
+def holds(text: str, numbers: list[float]) -> bool:
+    """Every number is a value the text can mean (the checker's reading, so 1.234 is 1.234 and 1234)."""
+    found = numbers_in(text)
+    return all(any(math.isclose(n, v, rel_tol=1e-9) for v in found) for n in numbers)
+
+
+def quote_around(text: str, numbers: list[float]) -> str:
+    """The fewest consecutive sentences of the text that hold all the numbers, uncut; the whole text when no run does."""
+    parts = sentences(text)
+    for size in range(1, len(parts) + 1):
+        for i in range(len(parts) - size + 1):
+            run = " ".join(parts[i:i + size])
+            if holds(run, numbers):
+                return run
+    return text
+
 
 _ROLE = {ExposureEstimate.PURE_PLAY: Role.PURE_PLAY, ExposureEstimate.SIGNIFICANT: Role.SIGNIFICANT, ExposureEstimate.MINOR: Role.MINOR}
 _STRENGTH = {Role.PURE_PLAY: 3, Role.SIGNIFICANT: 2, Role.MINOR: 1}
@@ -64,7 +109,7 @@ def members_from_matches(matches: list[CompanyMatch], exclude: list[str]) -> lis
             best[m.company_id] = (role, m)
         evidence.setdefault(m.company_id, []).extend(
             Evidence(doc_id=c.doc_id, page=c.page, quote=c.quote) for c in m.citations if c.grounded and c.page is not None)
-    return [UniverseMember(company_id=cid, name=m.name, role=role, reason=m.adjudicator_rationale.split(". ")[0].strip(),
+    return [UniverseMember(company_id=cid, name=m.name, role=role, reason=first_sentence(m.adjudicator_rationale),
                            evidence=_unique(evidence[cid])) for cid, (role, m) in best.items()]
 
 
@@ -168,17 +213,22 @@ async def propose_off_ledger(package: AnalystPackage, llm: LLMClient) -> list[Of
 
 
 def universe_step(run_store: RunStore) -> Step:
-    """The members of the newest finished theme run of the brief's taxonomy version."""
+    """The members of the brief's taxonomy version's theme run that has matches: the newest completed one, else the newest partly finished one."""
 
     async def universe(package: AnalystPackage, llm: LLMClient) -> None:
         theme = package.brief.theme
-        runs = [r for r in run_store.list_runs("theme") if r.status == JobStatus.COMPLETED
-                and r.params.get("taxonomy_id") == theme.taxonomy_id and r.params.get("taxonomy_version") == theme.taxonomy_version]
-        if not runs:
+        runs = sorted((r for r in run_store.list_runs("theme") if r.status in (JobStatus.COMPLETED, JobStatus.PARTIALLY_COMPLETED)
+                       and r.params.get("taxonomy_id") == theme.taxonomy_id and r.params.get("taxonomy_version") == theme.taxonomy_version),
+                      key=lambda r: (r.status == JobStatus.COMPLETED, r.created_at), reverse=True)
+        for run in runs:  # a completed run with matches first, else the newest partly finished one (with an open point)
+            matches = await asyncio.to_thread(load_theme_run_matches, run_store, run.run_id)
+            if matches:
+                break
+        else:
             raise StopRun("cold_theme", "Kein Themenlauf für die Taxonomie vorhanden")
-        newest = max(runs, key=lambda r: r.created_at)
-        matches = await asyncio.to_thread(load_theme_run_matches, run_store, newest.run_id)
-        package.universe = members_from_matches(matches or [], package.brief.exclude)
+        if run.status == JobStatus.PARTIALLY_COMPLETED:
+            package.open_points.append("Themenlauf unvollständig")
+        package.universe = members_from_matches(matches, package.brief.exclude)
         proposed = await propose_off_ledger(package, llm)
         known = await asyncio.to_thread(ledger_ids, proposed)
         package.universe += off_ledger_members(proposed, package.universe, package.brief.exclude, known)
@@ -187,26 +237,37 @@ def universe_step(run_store: RunStore) -> Step:
 
 
 def fill_gaps_step(settings: Settings) -> Step:
-    """One page of evidence from the document index for each member that came without any; no model call."""
+    """Evidence from the document index for ledger members; no model call. A member whose rationale has numbers that none
+    of its quotes holds is searched with the rationale as the query (3 passages), and the first passage that holds the
+    numbers is added, quoted around them. A member without any evidence also gets the theme's passage. Members outside
+    the ledger have no report we can find: an open point."""
 
     async def fill_gaps(package: AnalystPackage, llm: LLMClient) -> None:
         from arp.retrieval.evidence import EvidenceRequest, find_evidence
 
-        query = " ".join([package.brief.theme.name or package.brief.question, *package.brief.include])
-        for member in (m for m in package.universe if not m.evidence):
-            if member.company_id is None:  # only reports G has indexed under a ledger id count; "Bericht im Lauf holen" is not built
-                package.open_points.append(f"Kein Bericht: {member.name}")
+        theme_query = " ".join([package.brief.theme.name or package.brief.question, *package.brief.include])
+        for member in package.universe:
+            if member.company_id is None:  # only reports G indexed under a ledger id count; "Bericht im Lauf holen" is not built
+                if not member.evidence:
+                    package.open_points.append(f"Kein Bericht: {member.name}")
                 continue
-            key = member.company_id
-            try:
-                request = EvidenceRequest(company_id=key, query=query, k=1)
-                found = (await asyncio.to_thread(find_evidence, request, settings)).passages  # off the loop: the time budget can cut in
-            except Exception:  # a company without an index must not end the run; it becomes an open point
-                log.warning("no evidence search for %s", key, exc_info=True)
-                found = []
-            if found:
-                member.evidence = [Evidence(doc_id=found[0].doc_id, page=found[0].page, quote=found[0].text[:300])]
-            else:
+            numbers = numbers_in(member.reason)
+            queries = [q for q, wanted in ((member.reason, numbers and not any(holds(e.quote, numbers) for e in member.evidence)),
+                                           (theme_query, not member.evidence)) if wanted]
+            for query in queries:
+                try:
+                    request = EvidenceRequest(company_id=member.company_id, query=query, k=3)
+                    found = (await asyncio.to_thread(find_evidence, request, settings)).passages  # off the loop: the time budget can cut in
+                except Exception:  # a company without an index must not end the run; it becomes an open point
+                    log.warning("no evidence search for %s", member.company_id, exc_info=True)
+                    continue
+                hit = next((p for p in found if numbers and holds(p.text, numbers)), None)
+                if hit:
+                    member.evidence = _unique([*member.evidence, Evidence(doc_id=hit.doc_id, page=hit.page, quote=quote_around(hit.text, numbers))])
+                    break
+                if found and not member.evidence:
+                    member.evidence = [Evidence(doc_id=found[0].doc_id, page=found[0].page, quote=found[0].text[:300])]
+            if not member.evidence:
                 package.open_points.append(f"Kein Seitenbeleg für {member.name}")
 
     return fill_gaps
@@ -222,9 +283,10 @@ async def rating(package: AnalystPackage, llm: LLMClient) -> None:
 
 
 def claims_from_universe(universe: list[UniverseMember]) -> list[Claim]:
-    """One claim per member: why it belongs to the theme, with the numbers in that sentence and the pages it cites."""
-    return [Claim(claim_id=f"claim_{i}", text=f"{m.name}: {m.reason}", numbers=list(dict.fromkeys(numbers_in(m.reason))),
-                  evidence=m.evidence) for i, m in enumerate(universe, 1)]
+    """One claim per member: why it belongs to the theme, with the numbers in that sentence and the pages it cites. The claim
+    stays the rationale; a number no quote holds makes it `unsupported` and an open point, never a different claim."""
+    return [Claim(claim_id=f"claim_{i}", text=claim_text(m), numbers=list(dict.fromkeys(numbers_in(m.reason))), evidence=m.evidence)
+            for i, m in enumerate(universe, 1)]
 
 
 async def check(package: AnalystPackage, llm: LLMClient) -> None:

@@ -24,6 +24,7 @@ from arp.research.company_exposure import load_run_exposure
 from arp.research.exposure_layers import LayerSettingsError, load_run_layers, parse_as_of
 from arp.research.indirect_exposure.factory import resolve_indirect_exposure_model
 from arp.research.pipeline import create_theme_run, execute_theme_run
+from arp.research.prefilter import EmptyShortlist
 from arp.research.rd_exposure.resolver import RDResolverContext
 from arp.research.revenue_exposure.catalogue import by_company as catalogue_by_company
 from arp.research.revenue_exposure.catalogue import load_catalogue
@@ -95,6 +96,15 @@ class RunRequest(BaseModel):
             "`evidence_status` `not_assessed`. Empty: every pair goes on."
         ),
     )
+    prefilter_top: int | None = Field(
+        default=None, ge=1,
+        description=(
+            "Run only the N companies whose indexed annual reports match the theme's seed keywords (with German terms) "
+            "most densely, found by Postgres full-text search without a model call; the rest are left out of the run "
+            "(`prefilter.json` in the run folder). The deep check then prefers the densest pairs. A company without an "
+            "indexed report is left out. Empty: every company runs."
+        ),
+    )
     field_request_budget: int = Field(
         default=0, ge=0,
         description=(
@@ -103,6 +113,13 @@ class RunRequest(BaseModel):
             "the source `budget_exhausted`."
         ),
     )
+
+
+def _create_theme_run_or_422(*args, **kwargs) -> str:
+    try:
+        return create_theme_run(*args, **kwargs)
+    except EmptyShortlist as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @router.post("/runs")
@@ -178,7 +195,7 @@ async def start_theme_run(
         )
 
     def _create() -> str:
-        return create_theme_run(
+        return _create_theme_run_or_422(
             theme, companies, settings, run_store,
             universe_path=req.universe_path,
             use_sample_io=req.use_sample_io,
@@ -190,6 +207,7 @@ async def start_theme_run(
             extraction_schema=schema,
             deep_check_budget=req.deep_check_budget,
             field_request_budget=req.field_request_budget,
+            prefilter_top=req.prefilter_top,
         )
 
     async def _run(run_id: str, llm, verifier_llm) -> None:
@@ -212,7 +230,7 @@ async def start_theme_run(
     )
     return {
         "run_id": run_id,
-        "company_count": len(companies),
+        "company_count": len(run_store.load_companies(run_id) or companies),  # the shortlist, with `prefilter_top`
         "indirect_exposure_enabled": indirect_model is not None,
         "revenue_exposure_enabled": revenue_resolver is not None,
         "rd_exposure_enabled": rd_resolver is not None,
