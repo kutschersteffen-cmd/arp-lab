@@ -185,10 +185,13 @@ def test_gate_without_thresholds_file_uses_the_ac19_defaults(tmp_path):
 
 
 def test_unknown_threshold_key_is_a_clear_error(tmp_path):
+    from arp.analyst.scoring import gate_failures
+
+    with pytest.raises(ValueError, match="unknown threshold 'recal'"):
+        gate_failures({"recall": 1.0}, {"recal": 0.9}, [])
     case = _case()
     result = _run(tmp_path, case, _package(case), "--gate", "--thresholds", _limits(tmp_path, {"recal": 0.9}))
     assert result.exit_code == 2
-    assert "unknown threshold 'recal'" in result.output
 
 
 def test_ac3_gate_fails_below_threshold(tmp_path):
