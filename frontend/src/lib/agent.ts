@@ -124,8 +124,12 @@ export function composerRequest(mode: Mode, text: string, selected: Selection): 
   return { path: "/api/agent/asks", body: selected?.kind === "ask" ? { question: text, thread_id: selected.id } : { question: text } };
 }
 
-/** Whether a composer question's turn stays as its own card: every route but `read`, whose answer the ask path gives. */
-export const turnKeepsCard = (turn: { route: string }): boolean => turn.route !== "read";
+/** The routes the composer's turn may run: everything else is declined and goes to the ask path. */
+export const COMPOSER_ROUTES = ["analyst", "plan"] as const;
+
+/** Whether a composer question's turn stays as its own card: it ran one of `COMPOSER_ROUTES` and did not fail. */
+export const turnKeepsCard = (turn: { route: string; status: string }): boolean =>
+  (COMPOSER_ROUTES as readonly string[]).includes(turn.route) && turn.status !== "failed" && turn.status !== "declined";
 
 /** Where Ctrl/⌘J goes: the Agent screen with no thread selected, or nowhere for a viewer. */
 export const ctrlJTarget = (canAsk: boolean): string | null => (canAsk ? "#/agent" : null);

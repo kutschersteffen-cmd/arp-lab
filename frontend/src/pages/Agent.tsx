@@ -12,7 +12,7 @@ import { StepTabs } from "../components/StepTabs";
 import { TurnCard } from "../components/TurnCard";
 import {
   answerActions, budgetLine, chipLabel, COMPOSER_COPY, PRESENT_TURN_COPY, composerModes, composerRequest, draftPlanFromAsk, exploreFromAsk, focusAfterFromAsk, INBOX_KIND, lineDiff,
-  askingIn, nearEnd, turnKeepsCard, needsYouLine, REFINE_COPY, REFINE_PLACEHOLDER, refineControls, refineDoc, sameThread, scriptLines, streamResized, wasNearEnd, sendsComposer, stepState, threadRows, threadTitle, untilCancelled, usd, type Asking, type Mode, type Selection, type ThreadRow,
+  askingIn, nearEnd, COMPOSER_ROUTES, turnKeepsCard, needsYouLine, REFINE_COPY, REFINE_PLACEHOLDER, refineControls, refineDoc, sameThread, scriptLines, streamResized, wasNearEnd, sendsComposer, stepState, threadRows, threadTitle, untilCancelled, usd, type Asking, type Mode, type Selection, type ThreadRow,
 } from "../lib/agent";
 import { ACTIVE, canReplan, resultHref, reviewHref, stepRows, type Plan } from "../lib/plans";
 import { when } from "../lib/runs";
@@ -325,9 +325,9 @@ export function Agent({ selected, onSelect, canAsk, focusToken, pendingAsk, onPe
     setBusy(true);
     setError(null);
     try {
-      // A new composer question goes to the turn router first (spec analyst-agent-lab AC-17): an analyst, plan, code or
-      // documents turn is shown as its card; a read, or a router that fails, falls through to the ask below.
-      const turn = fromComposer && !sentFrom ? await api.postAgentTurn({ question, context: { workspace: "home" } }).catch(() => null) : null;
+      // A new composer question goes to the turn router first (spec analyst-agent-lab AC-17): only an analyst or plan turn is run and
+      // shown as its card; any other route is declined unrun, and a failed turn or router falls through to the ask below.
+      const turn = fromComposer && !sentFrom ? await api.postAgentTurn({ question, context: { workspace: "home" }, routes: [...COMPOSER_ROUTES] }).catch(() => null) : null;
       if (turn && turnKeepsCard(turn)) {
         if (sameThread(current.current, sentFrom)) {
           setText("");

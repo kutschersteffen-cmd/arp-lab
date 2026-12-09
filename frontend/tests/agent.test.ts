@@ -340,7 +340,8 @@ test("analyst threads join the list with their own chip, sorted by time (analyst
   assert.deepEqual(rows.map((r) => [r.kind, r.id, r.title, r.status]), [["analyst", "b1", "Netzspeicher", "running"], ["plan", "p", "x", "draft"]]);
 });
 
-test("turnKeepsCard: a read is answered by the ask path, every other route keeps its turn card", () => {
-  assert.equal(turnKeepsCard({ route: "read" }), false);
-  for (const route of ["analyst", "plan", "code", "documents", "edit"]) assert.equal(turnKeepsCard({ route }), true);
+test("turnKeepsCard: only a finished analyst or plan turn keeps its card; the rest go to the ask path", () => {
+  for (const route of ["analyst", "plan"]) assert.equal(turnKeepsCard({ route, status: "done" }), true);
+  assert.equal(turnKeepsCard({ route: "analyst", status: "failed" }), false);
+  for (const route of ["read", "code", "documents", "edit"]) assert.equal(turnKeepsCard({ route, status: "declined" }), false);
 });

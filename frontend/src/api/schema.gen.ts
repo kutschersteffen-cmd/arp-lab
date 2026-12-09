@@ -9520,7 +9520,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "done" | "running" | "draft" | "failed";
+            status: "done" | "running" | "draft" | "failed" | "declined";
             /** Thread Id */
             thread_id: string;
             /** Turn Id */
@@ -9531,6 +9531,8 @@ export interface components {
             context: components["schemas"]["TurnContext"];
             /** Question */
             question: string;
+            /** Routes */
+            routes?: ("read" | "code" | "documents" | "plan" | "edit" | "analyst")[] | null;
             /** Skill */
             skill?: string | null;
             /** Thread Id */

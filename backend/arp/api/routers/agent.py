@@ -338,6 +338,7 @@ class AgentTurnRequest(BaseModel):
     thread_id: str | None = None
     trust_floor: TrustFloor = "accepted"
     skill: str | None = None  # a skill id from `GET /api/agent/skills` (spec agent-skills)
+    routes: list[Literal["read", "code", "documents", "plan", "edit", "analyst"]] | None = None  # only these run; any other route is declined
 
 
 class AgentTurn(BaseModel):
@@ -348,7 +349,7 @@ class AgentTurn(BaseModel):
     question: str
     standalone_question: str
     reason: str
-    status: Literal["done", "running", "draft", "failed"]
+    status: Literal["done", "running", "draft", "failed", "declined"]
     result: Any = None
     error: str | None = None
     exploration_id: str | None = None
@@ -467,6 +468,8 @@ async def post_agent_turn(req: AgentTurnRequest, turns: TurnStore = Depends(turn
     refusal = skill.refusal(routing.route, routing.capability) if skill else None
     if refusal:
         outcome = failed(refusal)
+    elif req.routes is not None and routing.route not in req.routes:
+        outcome = {"status": "declined"}  # routed but not run: the caller said which routes it takes (spec analyst-agent-lab AC-17)
     elif routing.route == "read":
         outcome = await run_in_threadpool(run_read, routing, context, req.trust_floor, principal)
     elif routing.route == "code":

@@ -283,16 +283,25 @@ describe("the Agent composer (AC-17): a question goes through the turn router", 
     await type(BRIEF.question);
     const link = await screen.findByRole("link", { name: "Brief prüfen" });
     expect(link.getAttribute("href")).toBe("#/agent/analyst/brief_1");
-    expect(calls.find((c) => c.key === "POST /api/agent/turns")?.body).toEqual({ question: BRIEF.question, context: { workspace: "home" } });
+    expect(calls.find((c) => c.key === "POST /api/agent/turns")?.body).toEqual({ question: BRIEF.question, context: { workspace: "home" }, routes: ["analyst", "plan"] });
     expect(calls.some((c) => c.key === "POST /api/agent/asks")).toBe(false);
   });
 
-  it("answers a read through the ask path as before", async () => {
-    const calls = routeFetch({ ...base, "POST /api/agent/turns": () => ({ ...TURN, route: "read", brief_id: null }),
-      "POST /api/agent/asks": () => (ASK) });
-    await type("What is our exposure to Germany?");
-    await waitFor(() => expect(calls.some((c) => c.key === "POST /api/agent/asks")).toBe(true));
+  it("sends only the analyst and plan routes to the router", async () => {
+    const calls = routeFetch({ ...base, "POST /api/agent/turns": () => TURN });
+    await type(BRIEF.question);
+    await screen.findByRole("link", { name: "Brief prüfen" });
+    expect(calls.find((c) => c.key === "POST /api/agent/turns")?.body).toMatchObject({ routes: ["analyst", "plan"] });
   });
+
+  it.each([{ route: "code", status: "declined" }, { route: "read", status: "declined" }, { route: "analyst", status: "failed" }])(
+    "answers a normal question ($route, $status) through the ask path and creates no exploration", async (t) => {
+      const calls = routeFetch({ ...base, "POST /api/agent/turns": () => ({ ...TURN, ...t, brief_id: null }), "POST /api/agent/asks": () => ASK });
+      await type("What is our exposure to Germany?");
+      await waitFor(() => expect(calls.some((c) => c.key === "POST /api/agent/asks")).toBe(true));
+      expect(calls.some((c) => c.key === "POST /api/agent/explorations")).toBe(false);
+      expect(screen.queryByRole("link", { name: "Brief prüfen" })).toBeNull();
+    });
 
   it("falls back to the ask path when the router fails", async () => {
     const calls = routeFetch({ ...base, "POST /api/agent/turns": () => json({ detail: "no model" }, 503),
