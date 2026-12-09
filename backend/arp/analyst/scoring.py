@@ -18,7 +18,7 @@ import openpyxl
 # Rating bands come as numbers (higher is better) or as letters, best first: the 7-band scale (AAA..CCC), the 5-band
 # scale (A+..D) and plain letter grades all rank correctly in this one order.
 LETTER_BANDS = ["AAA", "AA", "A+", "A", "A-", "BBB", "BB", "B+", "B", "B-", "CCC", "C+", "C", "C-", "D+", "D", "D-", "E", "F"]
-MAX_METRICS = {"seconds", "cost_usd", "excluded_hits"}  # a gate fails when these go above the threshold
+MAX_METRICS = {"seconds", "cost_usd", "excluded_hits", "theme_run_seconds", "theme_run_cost_usd", "kalt_seconds", "kalt_cost_usd"}  # a gate fails when these go above the threshold
 DEFAULT_THRESHOLDS = {"recall": 0.90, "role_acc": 0.80, "evidence_cov": 1.00, "spearman": 0.60, "seconds": 600, "cost_usd": 5.00}  # AC-19
 # Legal forms and share classes the holdings workbook appends ("SIEMENS ENERGY N AG", "NIBE INDUSTRIER CLASS B"). Only
 # stripped from the end of a name, so "Heineken Holding NV" stays distinct from "Heineken NV".
@@ -176,7 +176,11 @@ def score(case: dict, package: dict, base_universe: set[str] | None = None) -> d
     names = [resolve(case, norm(m["name"])) for m in members]  # by position: off-ledger members all have company_id None
     resolved = {m["company_id"]: name for m, name in zip(members, names, strict=True) if m["company_id"]}
     found = set(names)
-    graded = [ok for m, name in zip(members, names, strict=True) if (ok := _role_ok(case, name, m["role"])) is not None]
+    roles: dict[str, list[str]] = {}  # a company proposed more than once is graded once, right only if all its roles are
+    for m, name in zip(members, names, strict=True):
+        if name:
+            roles.setdefault(name, []).append(m["role"])
+    graded = [all(_role_ok(case, company, r) for r in rs) for company, rs in roles.items() if _role_ok(case, company, rs[0]) is not None]
     trace = package.get("trace", {})
     row: dict[str, float | None] = {
         "recall": _recall(case["core"], found),
@@ -187,6 +191,12 @@ def score(case: dict, package: dict, base_universe: set[str] | None = None) -> d
         "seconds": float(trace.get("seconds", 0)),
         "cost_usd": float(trace.get("cost_usd", 0)),
     }
+    theme_run = {k: float(trace.get(k, package.get(k))) for k in ("theme_run_seconds", "theme_run_cost_usd")
+                 if trace.get(k, package.get(k)) is not None}
+    if len(theme_run) == 2:  # the package records what the theme run before the analyst run took and cost
+        row |= theme_run
+        row["kalt_seconds"] = row["seconds"] + row["theme_run_seconds"]
+        row["kalt_cost_usd"] = row["cost_usd"] + row["theme_run_cost_usd"]
     if case.get("index"):
         in_index = {c: case["index"].get(c, {}).get("index") for c in case["core"]}
         row["recall_world"] = _recall([c for c, ix in in_index.items() if ix == "world"], found)
@@ -210,6 +220,8 @@ def aggregate(rows: list[dict[str, float | None]]) -> dict[str, float | None]:
     rated = [r["spearman"] for r in rows if r["spearman"] is not None]
     out["spearman"] = mean(rated) if rated else None
     out |= {k: _p90([r[k] for r in rows]) for k in ("seconds", "cost_usd")}
+    if all("kalt_seconds" in r for r in rows):
+        out |= {k: _p90([r[k] for r in rows]) for k in ("theme_run_seconds", "theme_run_cost_usd", "kalt_seconds", "kalt_cost_usd")}
     out["excluded_hits"] = sum(r["excluded_hits"] for r in rows)
     for key in ("recall_world", "recall_world_em", "recall_in_universe"):
         if all(key in r for r in rows):
@@ -238,8 +250,8 @@ def gate_failures(totals: dict[str, float | None], thresholds: dict[str, float],
 def format_row(label: str, metrics: dict[str, float | None]) -> str:
     cells = []
     for key, value in metrics.items():
-        if key == "core":
-            continue  # printed with `reachable`
+        if key == "core" or key.startswith("kalt_"):
+            continue  # `core` is printed with `reachable`, `kalt_*` on the line below the row
         if key == "reachable":
             cells.append(f"reachable {int(value)}/{int(metrics['core'])}")
         elif value is None:
@@ -247,3 +259,10 @@ def format_row(label: str, metrics: dict[str, float | None]) -> str:
         else:
             cells.append(f"{key} {int(value) if key == 'excluded_hits' else format(value, '.2f')}")
     return f"{label:<15} " + "  ".join(cells)
+
+
+def format_cold(metrics: dict[str, float | None]) -> str:
+    """The cold path next to the gated warm one: theme run plus analyst run. Empty when the package has no theme run numbers."""
+    if "kalt_seconds" not in metrics:
+        return ""
+    return f"  kalt = Themenlauf + Analystenlauf: seconds {metrics['kalt_seconds']:.2f}  cost_usd {metrics['kalt_cost_usd']:.2f}"

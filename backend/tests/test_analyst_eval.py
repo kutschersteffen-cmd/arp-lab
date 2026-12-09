@@ -72,6 +72,15 @@ def test_off_ledger_members_without_company_id_all_count_for_recall_and_role(tmp
     assert "recall 0.90" in row
 
 
+def test_two_off_ledger_core_members_without_id_give_full_recall_and_one_grade_each(tmp_path):
+    case = _case() | {"core": ["Core Name00", "Core Name01"], "top10": []}
+    members = [("Core Name00", "significant"), ("Core Name00", "pure_play"), ("Core Name01", "significant")]
+    package = _package(case, found=0, hits=0)
+    package["universe"] = [{"company_id": None, "name": n, "role": r, "reason": "", "evidence": []} for n, r in members]
+    row = next(line for line in _run(tmp_path, case, package).output.splitlines() if line.startswith("t1"))
+    assert "recall 1.00" in row and "role_acc 1.00" in row
+
+
 def test_universe_adds_recall_in_universe_and_reachable_but_recall_stays_over_the_whole_core(tmp_path):
     case = _case()
     ledger = case["core"][:18] + case["edge"] + case["exclude"]  # Core Name18 and Core Name19 are not in the workbook
@@ -99,6 +108,51 @@ def test_spearman_is_n_a_below_three_rated_companies_and_left_out_of_the_mean(tm
     package["rating"] = {"bands": {"id0": "AAA", "id1": "AA"}}
     out = _run(tmp_path, case, package, "--gate", "--thresholds", _limits(tmp_path, {"spearman": 0.5})).output
     assert "spearman n/a" in out and "GATE FAIL spearman n/a" in out
+
+
+def test_theme_run_numbers_add_columns_and_a_cold_sum_line_but_the_gate_stays_warm(tmp_path):
+    case = _case()
+    package = _package(case)
+    package["trace"] |= {"theme_run_seconds": 1500, "theme_run_cost_usd": 2.0}  # analyst run: 120 s, 1.5 USD
+    out = _run(tmp_path, case, package).output
+    row = next(line for line in out.splitlines() if line.startswith("t1"))
+    assert "theme_run_seconds 1500.00" in row and "theme_run_cost_usd 2.00" in row
+    assert out.count("kalt = Themenlauf + Analystenlauf: seconds 1620.00  cost_usd 3.50") == 2  # the case and ALL
+    gated = _run(tmp_path, case, package, "--gate", "--thresholds", _limits(tmp_path, {"seconds": 600, "cost_usd": 5.0}))
+    assert gated.exit_code == 0  # 1620 s cold would fail a 600 s gate; the gate only looks at the analyst run
+
+
+def test_packages_without_theme_run_numbers_print_no_cold_line(tmp_path):
+    case = _case()
+    assert "kalt" not in _run(tmp_path, case, _package(case)).output
+
+
+def _role_acc(tmp_path, case: dict, members: list[tuple[str, str, str]]) -> str:
+    package = _package(case, found=0, hits=0)
+    package["universe"] = [{"company_id": i, "name": n, "role": r, "reason": "", "evidence": []} for i, n, r in members]
+    row = next(line for line in _run(tmp_path, case, package).output.splitlines() if line.startswith("t1"))
+    return next(cell for cell in row.split("  ") if cell.startswith("role_acc"))
+
+
+def test_a_company_proposed_more_than_once_is_graded_once_and_right_only_if_all_its_roles_are(tmp_path):
+    case = _case()
+    alpha, beta = case["core"][:2]
+    right_and_wrong = [("a", alpha, "significant"), ("b", alpha, "minor")]  # a core company must not be minor
+    assert _role_acc(tmp_path, case, right_and_wrong + [("c", beta, "significant")]) == "role_acc 0.50"
+    assert _role_acc(tmp_path, case, right_and_wrong) == "role_acc 0.00"
+    both_right = [("a", alpha, "pure_play"), ("b", alpha, "significant"), ("c", beta, "significant")]
+    assert _role_acc(tmp_path, case, both_right) == "role_acc 1.00"
+
+
+def test_theme_run_and_cold_metrics_are_ceilings_in_a_gate(tmp_path):
+    case = _case()
+    package = _package(case)
+    package["trace"] |= {"theme_run_seconds": 1500, "theme_run_cost_usd": 2.0}  # cold sum 1620 s, 3.50 USD
+    for key, limit in [("kalt_seconds", 600), ("theme_run_seconds", 600), ("kalt_cost_usd", 3), ("theme_run_cost_usd", 1)]:
+        result = _run(tmp_path, case, package, "--gate", "--thresholds", _limits(tmp_path, {key: limit}))
+        assert result.exit_code == 1 and f"GATE FAIL {key} " in result.output and f" > {limit:.2f}" in result.output
+    ok = _run(tmp_path, case, package, "--gate", "--thresholds", _limits(tmp_path, {"kalt_seconds": 2000}))
+    assert ok.exit_code == 0
 
 
 def test_no_universe_means_no_reachable_columns(tmp_path):
