@@ -43,9 +43,9 @@ def test_all_six_steps_are_done_with_the_real_ports_and_an_off_ledger_member(pg,
     assert (result.status, result.partial_reason) == ("complete", None)
     assert [(s.name, s.status) for s in result.trace.steps] == [(name, "done") for name in STEP_NAMES]
     assert [(m.name, m.in_ledger, m.company_id, m.index) for m in result.universe] == [("Acme", True, "c1", "world"), ("Fluence Energy", False, None, "other")]
-    assert set(result.rating.bands) == {"c1"} and result.report_id  # no band for the member off the ledger
+    assert set(result.rating.bands) == {"c1", "offledger:Fluence Energy"} and result.report_id  # the member off the ledger is rated, capped
     assert [v.verdict.value for v in result.verdicts] == ["supported", "no_evidence"]
-    assert "Kein Bericht: Fluence Energy" in result.open_points and "Ohne Band (nicht im Ledger): Fluence Energy" in result.open_points
+    assert "Kein Bericht: Fluence Energy" in result.open_points and "Band ohne Kennzahlen (nicht im Ledger): Fluence Energy" in result.open_points
 
 
 def test_proposals_are_first_class_all_get_evidence_a_judged_exclude_drops_and_an_unlisted_name_is_an_open_point(pg, tmp_path, monkeypatch, fake_llm):

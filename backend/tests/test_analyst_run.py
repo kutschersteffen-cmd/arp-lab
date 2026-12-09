@@ -276,6 +276,15 @@ def test_off_ledger_members_get_no_band_and_an_open_point(monkeypatch):
     assert pkg.open_points == ["Ohne Band (nicht im Ledger): Nel"]
 
 
+def test_off_ledger_members_with_a_band_are_marked_ohne_kennzahlen(monkeypatch):
+    nel = analyst_steps.members_from_proposals([analyst_steps.ProposedCompany(name="Nel", ticker="NEL", exchange="Oslo", reason="r")], [], [])[0][0]
+    monkeypatch.setattr(PORTS, "rate", lambda brief, universe: Rating(scorecard_id="sc_1", bands={nel.band_key: "BBB"}))
+    pkg = package()
+    pkg.universe = [nel]
+    asyncio.run(analyst_steps.rating(pkg, StandInLLM()))
+    assert pkg.open_points == ["Band ohne Kennzahlen (nicht im Ledger): Nel"]
+
+
 def test_a_rationale_is_cut_at_a_sentence_end_not_at_an_abbreviation():
     cut = analyst_steps.first_sentence
     assert cut("AES builds storage and has a U.S. fleet of 3.0 GWh. More text.") == "AES builds storage and has a U.S. fleet of 3.0 GWh"

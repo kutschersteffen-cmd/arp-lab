@@ -70,6 +70,11 @@ class UniverseMember(BaseModel):
     country: str | None = None
     source: Literal["theme_run", "proposal"] = "theme_run"  # where the member came from: only a proposal can be dropped by the role judgement
 
+    @property
+    def band_key(self) -> str:
+        """Where the rating files this member: its ledger id, else `offledger:<name>` (a member off the ledger has no id)."""
+        return self.company_id or f"offledger:{self.name}"
+
 
 class Claim(BaseModel):
     claim_id: str

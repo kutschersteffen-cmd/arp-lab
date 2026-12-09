@@ -10,6 +10,7 @@ import {
   BASE_UNIVERSE_LABEL,
   MEMO_EVENT,
   ROLE_LABEL,
+  bandKey,
   deckHref,
   isFinal,
   loadMemos,
@@ -255,10 +256,10 @@ export function AnalystStage({ a, head }: { a: Analyst; head?: ReactNode }) {
                         {offLedgerLine(m) && <span className="an-drivers">{offLedgerLine(m)}</span>}
                       </th>
                       <td>{ROLE_LABEL[m.role]}</td>
-                      <td className="mono">{(m.company_id && pkg.rating?.bands[m.company_id]) || "–"}</td>
+                      <td className="mono">{pkg.rating?.bands[bandKey(m)] || "–"}</td>
                       <td>
                         {m.reason}
-                        {m.company_id && (pkg.rating?.drivers[m.company_id] ?? []).length > 0 && <span className="an-drivers">Drivers: {pkg.rating!.drivers[m.company_id].join(", ")}</span>}
+                        {(pkg.rating?.drivers[bandKey(m)] ?? []).length > 0 && <span className="an-drivers">Drivers: {pkg.rating!.drivers[bandKey(m)].join(", ")}</span>}
                         <div className="an-pages">
                           {m.evidence.length === 0 && <span className="muted">No page cited</span>}
                           {m.evidence.map((e, i) => <span key={i} className="mono" title={e.quote}>{e.doc_id} p. {e.page}</span>)}
