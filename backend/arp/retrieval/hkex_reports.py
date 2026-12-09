@@ -28,7 +28,7 @@ BASE = "https://www1.hkexnews.hk"
 SECURITIES_LIST = "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
 MAX_AGE_DAYS = 548  # as the registry's recency window
 ANNUAL_REPORT_CODE = {"t1code": "40000", "t2Gcode": "-2", "t2code": "40100"}  # Financial Statements / ESG > Annual Report
-USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+USER_AGENT = "arp-annual-index/1.0"
 MANIFEST_COLUMNS = ("isin", "file", "published", "title", "url")
 
 
