@@ -339,3 +339,26 @@ def test_intake_zip_bomb_quarantined_before_testzip(tmp_path, monkeypatch):
     good.write_bytes(PACKAGE)
     monkeypatch.undo()
     assert check_intake(good, "k2", seen={}).state == IntakeState.ACCEPTED
+
+
+async def test_esef_fetch_tries_again_after_a_connection_reset(tmp_path, no_ssrf, monkeypatch):
+    async def no_wait(seconds):
+        return None
+
+    monkeypatch.setattr("arp.ingestion.esef.asyncio.sleep", no_wait)
+    resets = {"list": 1, "package": 1}
+
+    def handler(request):
+        kind = "list" if request.url.path == f"/api/entities/{LEI}/filings" else "package"
+        if resets[kind]:
+            resets[kind] -= 1
+            raise httpx.ReadError("Connection reset by peer")
+        if kind == "list":
+            return httpx.Response(200, json={"data": [{"attributes": {"period_end": "2024-12-31", "package_url": "/p.zip"}}]})
+        return httpx.Response(200, content=PACKAGE)
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    source = EsefDocumentSource("https://filings.example", tmp_path / "cache", client=client)
+    [doc] = await source.fetch(COMPANY)
+    assert doc.full_text == parse_package(PACKAGE)[0] and resets == {"list": 0, "package": 0}
+    await client.aclose()

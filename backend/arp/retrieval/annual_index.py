@@ -213,13 +213,23 @@ def index_latest_annual_reports(
 ) -> JobReport:
     """Indexes each universe company's latest annual report; with a `registry`, fetches the missing ones first.
     One company failing never stops the others: it is listed in `JobReport.failed`."""
+    with transaction(require_dsn(settings)) as session:
+        companies = (register_universe_file(session, universe_file) if universe_file else universe_companies(session, universe))[:limit]
+        session.expunge_all()  # the rows are read after the session closes
+    return index_companies(settings, store, companies, as_of, registry=registry, embed=embed, progress=progress)
+
+
+def index_companies(
+    settings: Settings, store: DocumentContentStore, companies: list[m.Company], as_of: date, *,
+    registry=None, embed: bool = False, progress: Callable[[int, int], None] | None = None,
+) -> JobReport:
+    """The job for ledger companies the caller picked (detached rows): the same fetch and index as a universe run."""
     dsn, report = require_dsn(settings), JobReport()
     with transaction(dsn) as session:
-        companies = (register_universe_file(session, universe_file) if universe_file else universe_companies(session, universe))[:limit]
         latest = latest_annual_reports(session, companies, as_of)
         if registry is not None:
             refs = _company_refs(session, [c for c in companies if c.id not in latest])
-        session.expunge_all()  # the rows are read after the session closes
+        session.expunge_all()
     if registry is not None and refs:
         report.failed += asyncio.run(_fetch(dsn, registry, [c for c in companies if c.id in refs], refs))
         with transaction(dsn) as session:

@@ -130,6 +130,35 @@ def documents_annual_index(
         typer.echo(f"  {line}", err=True)
 
 
+@documents_app.command("resolve-leis")
+def documents_resolve_leis(
+    universe: str = typer.Option("msci_world", "--universe", help="Universe whose companies get their LEI looked up."),
+    universe_file: Path | None = typer.Option(None, "--universe-file", help="Companies from an index holdings .xlsx or a universe .csv/.json; those the ledger knows."),
+    limit: int | None = typer.Option(None, "--limit", help="Only the first N companies; for a trial run."),
+) -> None:
+    """Looks up the LEI of each company with an ISIN at GLEIF (the ESEF source needs it); then run annual-index --fetch."""
+    import httpx
+
+    from arp.db.session import require_dsn, transaction
+    from arp.retrieval.annual_index import UnknownUniverse, find_universe_file_companies, universe_companies
+    from arp.retrieval.hkex_reports import USER_AGENT
+    from arp.retrieval.lei import resolve_leis
+
+    dsn = require_dsn(get_settings())
+    try:
+        with transaction(dsn) as session:
+            companies = (find_universe_file_companies(session, universe_file)[0] if universe_file else universe_companies(session, universe))[:limit]
+            session.expunge_all()
+        with httpx.Client(headers={"User-Agent": USER_AGENT}, follow_redirects=True, timeout=30.0) as http:
+            report = resolve_leis(dsn, companies, http)
+    except (UnknownUniverse, OSError, ValueError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from exc
+    typer.echo(report.summary())
+    for line in report.failed:
+        typer.echo(f"  {line}", err=True)
+
+
 @documents_app.command("ingest-local")
 def documents_ingest_local(
     manifest: Path = typer.Option(..., "--manifest", exists=True, dir_okay=False, help="CSV: isin, file, published (YYYY-MM-DD), optional title, url."),

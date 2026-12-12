@@ -11,7 +11,7 @@ import logging
 import math
 import re
 from collections.abc import Mapping
-from datetime import datetime
+from datetime import date, datetime
 from functools import cache
 from pathlib import Path
 from typing import Literal
@@ -310,8 +310,25 @@ async def adjudicate_roles(package: AnalystPackage, llm: LLMClient) -> None:
     package.universe = kept
 
 
-def universe_step(run_store: RunStore) -> Step:
-    """The members of the brief's taxonomy version's theme run that has matches: the newest completed one, else the newest partly finished one."""
+async def index_us_proposals(settings: Settings, proposed: list[ProposedCompany], package: AnalystPackage) -> dict[str, str]:
+    """Proposal name -> ledger UUID for the US-listed proposals the ledger does not know: slice G registers each under its SEC
+    CIK, fetches its latest 10-K, 20-F or 40-F from EDGAR and indexes it, so the member gets evidence like a ledger company.
+    SEC not answering leaves them outside the ledger, with an open point."""
+    from arp.retrieval import sec_proposals
+    from arp.retrieval.content_store_factory import content_store_for
+
+    listings = [sec_proposals.Listing(c.name, c.ticker, c.country, c.exchange) for c in proposed]
+    try:
+        return await asyncio.to_thread(sec_proposals.index_us_proposals, settings, content_store_for(settings), listings, date.today())
+    except Exception:  # SEC unreachable, or a company's filing unreadable: the run goes on without these reports
+        log.warning("reports of the US proposals not fetched", exc_info=True)
+        package.open_points.append("Berichte der US-Vorschläge nicht geholt (SEC)")
+        return {}
+
+
+def universe_step(run_store: RunStore, settings: Settings | None = None) -> Step:
+    """The members of the brief's taxonomy version's theme run that has matches: the newest completed one, else the newest partly finished one.
+    With `settings`, a US-listed proposal the ledger lacks gets its report fetched and indexed first (`index_us_proposals`)."""
 
     async def universe(package: AnalystPackage, llm: LLMClient) -> None:
         theme = package.brief.theme
@@ -332,6 +349,10 @@ def universe_step(run_store: RunStore) -> Step:
         package.universe = members_from_matches(matches, package.brief.exclude)
         proposed = await propose_universe(package, llm)
         known = await asyncio.to_thread(ledger_ids, proposed)
+        if settings is not None:
+            members = {norm(m.name) for m in package.universe}
+            fresh = [c for c in proposed[:MAX_PROPOSED] if c.name not in known and norm(c.name) not in members]  # a member needs no report
+            known |= await index_us_proposals(settings, fresh, package)
         added, unlisted = members_from_proposals(proposed, package.universe, package.brief.exclude, known)
         package.universe += added
         package.open_points += [f"Ohne Ticker/Börse: {name}" for name in unlisted]
@@ -422,7 +443,7 @@ async def deck(package: AnalystPackage, llm: LLMClient) -> None:
 
 def default_steps(run_store: RunStore, settings: Settings) -> Mapping[str, Step]:
     """Every step whose implementation exists; a port nobody registered yet leaves its step out (the run marks it skipped)."""
-    steps: dict[str, Step] = {"theme_resolve": theme_resolve, "universe": universe_step(run_store), "fill_gaps": fill_gaps_step(settings)}
+    steps: dict[str, Step] = {"theme_resolve": theme_resolve, "universe": universe_step(run_store, settings), "fill_gaps": fill_gaps_step(settings)}
     for name, step, port in (("rating", rating, PORTS.rate), ("check", check, PORTS.check), ("deck", deck, PORTS.deck)):
         if port is not None:
             steps[name] = step

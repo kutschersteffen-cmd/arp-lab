@@ -73,3 +73,12 @@ LG ES (Korean; English financial statements exist), EVE, Gree, Hexing, Envicool,
 (Japanese), Meier Tobler (German), Industrie De Nora (Italian). `note` marks partial documents (financial statements only: Delta, Enapter,
 Tantalus; Sungrow English summary). The full-text index uses the `simple` configuration, so English theme keywords find nothing in
 Korean, Chinese or Japanese text; count such a company as indexed, not as findable by an English query.
+
+## Round 4 (2026-12-12, paused before the PR): LEIs, ESEF and US proposals
+
+State: code and tests on branch `claude/annual-index-round4`, no PR, no coverage measured for the World ledger yet.
+
+- `arp documents resolve-leis [--universe msci_world | --universe-file F]`: ISIN to LEI from GLEIF (free; 60 requests a minute, so one a second and a longer wait after HTTP 429). First run on the World ledger: 909 of 1,200 got a LEI, 241 have no GLEIF record, 11 share an issuer with another ledger company (A and B shares), 7 hit the rate limit (run it again). The ESEF source needs the LEI; run it before `annual-index --fetch`.
+- ESEF (`filings.xbrl.org`) answers from the cloud, but the egress proxy drops some connections ("tunnel closed mid exchange") and answers slowly (7-24 s for a 6 KB list). The ESEF source now tries a request three times. Run few fetches at once. Recent filings exist for most EU/UK companies (2025-12-31 for most); packages are 5-50 MB; one UK package was refused by the XML parser (text node too long).
+- In a run, `universe_step(run_store, settings)` looks up each US-listed proposal the ledger lacks in the SEC ticker list (the name must agree, so Siemens Energy "ENR" is not Energizer), registers it under its CIK and has EDGAR fetch and index its 10-K, 20-F or 40-F (`arp/retrieval/sec_proposals.py`). SEC not answering leaves it off the ledger with an open point.
+- Not reachable or not useful from the cloud: EDINET (Japan) answers but needs a free API key (HTTP 401 without one) and delivers Japanese text, which English full-text queries do not find; the FCA National Storage Mechanism API answers "Invalid index"; `www.sec.gov` needs the EDGAR user agent (403 without). Reachable: GLEIF, filings.xbrl.org (flaky), data.sec.gov, TDnet and JPX (disclosure lists only), investor pages of Daikin, Tokyo Electron and Schneider Electric (the report link must still be found per company).

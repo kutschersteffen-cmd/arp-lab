@@ -257,6 +257,39 @@ def test_a_proposal_the_ledger_knows_becomes_a_ledger_member_and_its_indexed_rep
     assert pkg.open_points == ["Kein Bericht: Nel"]  # Acme came with evidence from the theme run
 
 
+def test_a_us_proposal_without_a_ledger_entry_is_indexed_first_and_becomes_a_ledger_member(pg, tmp_path, monkeypatch):
+    from arp.retrieval import sec_proposals
+
+    asked = []
+
+    def fake_index(settings, store, listings, as_of):
+        asked.append([(x.name, x.ticker, x.country, x.exchange) for x in listings])
+        return {"Fluence Energy": "11111111-1111-1111-1111-111111111111"}
+
+    monkeypatch.setattr(sec_proposals, "index_us_proposals", fake_index)
+    store = theme_run(pg, tmp_path, matches=[match("c1", "Acme")])
+    proposals = UniverseProposals(companies=[
+        ProposedCompany(name="Fluence Energy", country="USA", ticker="FLNC", exchange="NASDAQ", reason="Pure play in grid storage."),
+        ProposedCompany(name="Acme", reason="Already in the theme run."),  # known to the ledger by name: not asked for
+        ProposedCompany(name="Nel", country="Norway", ticker="NEL", exchange="Oslo", reason="Electrolysers.")])
+    pkg = AnalystPackage(run_id="arun_1", brief=AnalystBrief(
+        question="Netzspeicher", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
+    asyncio.run(analyst_steps.universe_step(store, get_settings())(pkg, StandInLLM(answer=proposals)))
+    assert [name for name, *_ in asked[0]] == ["Fluence Energy", "Nel"]
+    members = {m.name: m for m in pkg.universe}
+    assert (members["Fluence Energy"].company_id, members["Fluence Energy"].in_ledger) == ("11111111-1111-1111-1111-111111111111", True)
+    assert (members["Nel"].company_id, members["Nel"].in_ledger) == (None, False)
+
+    def sec_down(*args):
+        raise ConnectionError("SEC unreachable")
+
+    monkeypatch.setattr(sec_proposals, "index_us_proposals", sec_down)
+    again = AnalystPackage(run_id="arun_2", brief=pkg.brief)
+    asyncio.run(analyst_steps.universe_step(store, get_settings())(again, StandInLLM(answer=proposals)))
+    assert "Berichte der US-Vorschläge nicht geholt (SEC)" in again.open_points
+    assert next(m for m in again.universe if m.name == "Fluence Energy").company_id is None  # the run goes on without the report
+
+
 def test_the_proposals_are_capped_and_the_brief_exclude_list_applies():
     many = [ProposedCompany(name=f"Zeta{i}", ticker=f"Z{i}", exchange="XETRA", reason="r") for i in range(50)]
     members, _ = analyst_steps.members_from_proposals(many, [], exclude=["zeta0"])

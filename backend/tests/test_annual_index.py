@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 from datetime import date, timedelta
 
+import httpx
 import pytest
 from sqlalchemy import func, select
 from typer.testing import CliRunner
@@ -523,3 +524,128 @@ def test_a_file_outside_the_folder_is_not_copied(settings, store, ledger, tmp_pa
     write_manifest(manifest, [("XS0000000002", "../secret.txt", "2026-01-01", "", "")])
     report = ingest_local_reports(settings.postgres_dsn, local_registry(tmp_path / "docs", store), tmp_path / "docs", manifest, files)
     assert report.registered == 0 and not (tmp_path / "docs").exists()
+
+
+def gleif(answers: dict[str, str | None], resets: int = 0, limited: int = 0):
+    """A GLEIF stand-in: ISIN -> LEI (None: no record); the first `resets` calls drop the connection, then `limited` get HTTP 429."""
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] <= resets:
+            raise httpx.ReadError("Connection reset by peer")
+        if calls["n"] <= resets + limited:
+            return httpx.Response(429)
+        lei = answers.get(request.url.params["filter[isin]"], "ERR")
+        if lei == "ERR":
+            return httpx.Response(500)
+        return httpx.Response(200, json={"data": [{"id": lei}] if lei else []})
+
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def leis(dsn: str) -> dict[str, str]:
+    with transaction(dsn) as s:
+        rows = s.execute(select(m.Company.name, m.CompanyIdentifier.value).join(m.CompanyIdentifier).where(
+            m.CompanyIdentifier.scheme == "LEI", m.CompanyIdentifier.valid_to.is_(None)))
+        return dict(rows.all())
+
+
+def test_leis_are_looked_up_by_isin_and_recorded(settings, ledger, monkeypatch):
+    from arp.retrieval.annual_index import universe_companies
+    from arp.retrieval.lei import resolve_leis
+
+    monkeypatch.setattr("arp.retrieval.lei.time.sleep", lambda s: None)
+    with transaction(settings.postgres_dsn) as s:
+        companies = universe_companies(s, "msci_world")
+        s.expunge_all()
+    http = gleif({"XS0000000000": "LEIALPHA0000000000001", "XS0000000001": None, "XS0000000002": "LEIALPHA0000000000001"}, resets=1, limited=1)
+    report = resolve_leis(settings.postgres_dsn, companies, http)
+    assert (report.found, report.unknown, report.shared, report.failed) == (1, 1, 1, [])  # Beta: no record; Gamma: Alpha's issuer
+    assert leis(settings.postgres_dsn) == {"Alpha": "LEIALPHA0000000000001"}
+    again = resolve_leis(settings.postgres_dsn, companies, gleif({"XS0000000001": "LEIBETA00000000000001"}))
+    assert (again.already, again.found) == (1, 1)  # Alpha is kept; Beta is looked up again; Gamma shares nothing new
+
+
+def test_a_lei_lookup_that_keeps_failing_is_listed_and_the_others_go_on(settings, ledger, monkeypatch):
+    from arp.retrieval.annual_index import universe_companies
+    from arp.retrieval.lei import resolve_leis
+
+    monkeypatch.setattr("arp.retrieval.lei.time.sleep", lambda s: None)
+    with transaction(settings.postgres_dsn) as s:
+        companies = universe_companies(s, "msci_world")
+        s.expunge_all()
+    report = resolve_leis(settings.postgres_dsn, companies, gleif({"XS0000000001": "LEIBETA00000000000001"}))  # Alpha, Gamma: HTTP 500
+    assert report.found == 1 and [line.split(":")[0] for line in report.failed] == ["Alpha", "Gamma"]
+
+
+SEC_TABLE = {"0": {"cik_str": 1868941, "ticker": "FLNC", "title": "Fluence Energy, Inc."},
+             "1": {"cik_str": 895051, "ticker": "ENR", "title": "Energizer Holdings, Inc."}}
+
+
+class FakeEdgar:
+    """EDGAR stand-in: registers a recent 10-K for a company with a CIK, as the real source does (no published_at)."""
+
+    def __init__(self, dsn, store):
+        self.dsn, self.store, self.asked = dsn, store, []
+
+    async def fetch_each(self, ref, doc_types):
+        self.asked.append(ref.cik)
+        key = f"edgar-{ref.cik}"
+        self.store.store(key, key_kind="file_bytes", parser_version="pv1", source_suffix=".htm", byte_size=1, text=TEXT + key,
+                         page_breaks=[], table_spans=[], parse_report={})
+        with transaction(self.dsn) as s:
+            s.add(m.Document(doc_id=f"doc_{key}", company_id=ref.entity_id, doc_type="10-K", title=key, content_key=key,
+                             published_at=None))
+        return [SourceDocument(company_id=ref.company_id, doc_id=f"doc_{key}", doc_type=DocType.ANNUAL_REPORT_10K, title=key,
+                               published_at=(AS_OF - timedelta(days=60)).isoformat(), sha256=key, full_text=TEXT)], []
+
+
+def sec_http(calls: list):
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.headers["user-agent"])
+        return httpx.Response(200, json=SEC_TABLE)
+
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_a_proposal_is_the_sec_company_only_when_ticker_and_name_agree():
+    from arp.retrieval.sec_proposals import Listing, is_us_listing, same_company
+
+    assert same_company("Fluence Energy", "Fluence Energy, Inc.") and same_company("ChargePoint Holdings", "CHARGEPOINT HOLDINGS, INC.")
+    assert same_company("Eos Energy", "EOS ENERGY ENTERPRISES, INC.")  # the shorter name's words are all in the longer
+    assert not same_company("Siemens Energy", "Energizer Holdings, Inc.") and not same_company("", "Fluence")
+    assert is_us_listing(Listing("A", "A", country="USA")) and is_us_listing(Listing("B", "B", exchange="Nasdaq GM"))
+    assert not is_us_listing(Listing("C", "C", country="Germany", exchange="XETRA")) and not is_us_listing(Listing("D", None, country="US"))
+
+
+def test_us_proposals_are_registered_by_cik_fetched_from_edgar_and_indexed(settings, store, ledger, tmp_path):
+    from arp.retrieval.sec_proposals import Listing, index_us_proposals
+
+    object.__setattr__(settings, "cache_dir", tmp_path / "cache")
+    calls: list = []
+    edgar = FakeEdgar(settings.postgres_dsn, store)
+    listings = [Listing("Fluence Energy", "FLNC", "USA", "NASDAQ"), Listing("Siemens Energy", "ENR", "Germany", "XETRA"),
+                Listing("Nowhere Inc", "ZZZZ", "USA", "NYSE")]
+    with sec_http(calls) as http:
+        found = index_us_proposals(settings, store, listings, AS_OF, registry=edgar, http=http)
+        again = index_us_proposals(settings, store, listings[:1], AS_OF, registry=edgar, http=http)
+    assert list(found) == ["Fluence Energy"] and again == found  # Siemens Energy: not a US listing; Nowhere: not in the SEC list
+    assert calls == [settings.edgar_user_agent] and edgar.asked == ["1868941"]  # the SEC list is fetched once, the report once
+    with transaction(settings.postgres_dsn) as s:
+        company = s.get(m.Company, found["Fluence Energy"])
+        assert company.name == "Fluence Energy" and s.scalar(select(func.count()).select_from(m.Company).where(m.Company.name == "Nowhere Inc")) == 0
+        assert s.scalar(select(m.Document.published_at).where(m.Document.company_id == company.id)) == AS_OF - timedelta(days=60)
+    assert chunk_docs(settings.postgres_dsn) == {"doc_edgar-1868941"}
+
+
+def test_a_us_proposal_the_ledger_knows_by_cik_is_that_ledger_company(settings, store, ledger, tmp_path):
+    from arp.retrieval.sec_proposals import Listing, index_us_proposals
+
+    object.__setattr__(settings, "cache_dir", tmp_path / "cache")
+    with transaction(settings.postgres_dsn) as s:
+        known = resolve(s, [(m.IdScheme.CIK, "1868941")], name="FLUENCE ENERGY INC", allow_create=True).company_id
+    with sec_http([]) as http:
+        found = index_us_proposals(settings, store, [Listing("Fluence Energy", "FLNC", "USA", "NASDAQ")], AS_OF,
+                                   registry=FakeEdgar(settings.postgres_dsn, store), http=http)
+    assert found == {"Fluence Energy": str(known)}

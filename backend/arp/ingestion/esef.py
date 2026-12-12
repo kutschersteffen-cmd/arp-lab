@@ -416,6 +416,17 @@ async def download_capped(client: httpx.AsyncClient, url: str, max_bytes: int = 
         await resp.aclose()
 
 
+async def _retrying(call, tries: int = 3):
+    """`await call()`, again after a connection reset or timeout (filings.xbrl.org drops some connections from cloud hosts)."""
+    for attempt in range(tries):
+        try:
+            return await call()
+        except httpx.TransportError:
+            if attempt == tries - 1:
+                raise
+            await asyncio.sleep(1.5 * (attempt + 1))
+
+
 class EsefDocumentSource(DocumentSource):
     """The latest ESEF annual report of a company with an LEI, from a filings.xbrl.org-style
     index (`GET {index_url}/api/entities/{lei}/filings`, JSON:API with `package_url`)."""
@@ -457,12 +468,13 @@ class EsefDocumentSource(DocumentSource):
             return await self._fetch(client, company)
 
     async def _fetch(self, client: httpx.AsyncClient, company: CompanyRef) -> list[SourceDocument]:
-        latest = latest_package_filing(await list_esef_filings(client, self._index_url, company.lei), this_year=date.today().year)
+        filings = await _retrying(lambda: list_esef_filings(client, self._index_url, company.lei))
+        latest = latest_package_filing(filings, this_year=date.today().year)
         if latest is None:
             return []
         url = urljoin(self._index_url + "/", latest["package_url"])
         try:
-            raw = self._cached(url) or await self._download(client, url)
+            raw = self._cached(url) or await _retrying(lambda: self._download(client, url))
             text, facts = await asyncio.to_thread(parse_package, raw)
         except (UnsafeURLError, ValueError, zipfile.BadZipFile, etree.LxmlError, RecursionError) as exc:
             logger.warning("ESEF package %s for %s refused: %s", url, company.company_id, exc)
