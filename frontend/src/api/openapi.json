@@ -1737,6 +1737,17 @@
       "title": "Language",
       "type": "string"
      },
+     "original": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Original"
+     },
      "prep_calls": {
       "default": 0,
       "title": "Prep Calls",
@@ -1746,6 +1757,11 @@
       "default": 0.0,
       "title": "Prep Cost Usd",
       "type": "number"
+     },
+     "prep_counted": {
+      "default": false,
+      "title": "Prep Counted",
+      "type": "boolean"
      },
      "question": {
       "title": "Question",

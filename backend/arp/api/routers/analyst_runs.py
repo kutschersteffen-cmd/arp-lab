@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from arp.analyst.brief import BriefStore
 from arp.analyst.models import AnalystBrief, AnalystPackage, RunBudget
 from arp.analyst.run import run_package
 from arp.analyst.steps import default_steps
@@ -48,6 +49,8 @@ def start_run(
     brief = AnalystBrief.model_validate(stored)
     if not brief.confirmed:
         raise HTTPException(409, "The brief is not confirmed yet")
+    if not BriefStore(require_dsn(settings)).claim_prep(brief.brief_id):  # the first run of a brief carries its model calls
+        brief = brief.model_copy(update={"prep_calls": 0, "prep_cost_usd": 0.0})
     package = AnalystPackage(
         run_id=new_id("arun"), brief=brief, status="running",
         budget=RunBudget(time_budget_s=body.time_budget_s, cost_budget_usd=body.cost_budget_usd))

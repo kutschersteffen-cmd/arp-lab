@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from arp.agent.presentation.analyst_deck import build_analyst_deck
-from arp.agent.presentation.gather import GatherPlan, PresentationIn, PresentationSource, _dataset, gather
+from arp.agent.presentation.gather import GatherPlan, PresentationIn, PresentationSource, _dataset, brief_title, gather
 from arp.agent.presentation.sources import Source
 from arp.analyst.deck import source_rows, supported_claims
 from arp.analyst.models import (
@@ -84,6 +84,21 @@ async def test_ac15_unsupported_claim_never_reaches_the_deck(tmp_path, fake_llm)
     assert manifest.status == ReportStatus.STORYLINE_READY
     assert manifest.input_tokens == 20  # the GatherPlan call and the Storyline call, 10 each
     assert manifest.presentation.source_kind == "analyst_run" and manifest.presentation.source_id == "run_1"
+
+
+async def test_a_german_question_gives_a_german_deck_title_and_goal_when_the_router_rewrote_it(tmp_path, fake_llm):
+    german = "Baue mir ein Universum für Netzspeicher und bewerte es"
+    english = "Build a universe of companies for grid-scale battery storage and rate them"
+    brief = AnalystBrief(question=english, original=german, language="de",
+                         theme=BriefTheme(catalog_id="t1", name="Grid-scale battery storage", status="ratified"))
+    store = ReportingStore(tmp_path / "reports", tmp_path / "tpl")
+    llm = fake_llm({"GatherPlan": [GatherPlan(reads=[])], "Storyline": [Storyline(**STORYLINE)]})
+    report_id = await build_analyst_deck(_package(brief=brief), llm=llm, store=store)
+    request = store.load_request(report_id)
+    assert (request.title, request.goal) == (brief_title(german), german)
+    assert english not in f"{request.title} {request.goal} {request.qualitative_notes}"
+    assert f"Frage: {german}" in request.qualitative_notes
+    assert english not in " ".join(llm.prompts)
 
 
 async def test_ac16_last_slide_is_quellen(tmp_path, fake_llm):

@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from arp.analyst.brief import (
     GERMAN_SYNONYMS,
+    BriefStore,
     Narrowing,
     ThemePick,
     language_of,
@@ -18,7 +19,7 @@ from arp.analyst.brief import (
     pick_theme,
     words_beyond_theme,
 )
-from arp.analyst.models import BriefTheme, ThemeStatus
+from arp.analyst.models import AnalystBrief, BriefTheme, ThemeStatus
 from arp.api import deps
 from arp.api.main import app
 from arp.api.routers.analyst import optional_llm
@@ -303,3 +304,31 @@ def test_the_endpoint_stores_the_narrowing(api):
         app.dependency_overrides.pop(optional_llm)
     assert (brief["include"], brief["exclude"]) == (EQUIPMENT.include, EQUIPMENT.exclude)
     assert client.get(f"/api/analyst/briefs/{brief['brief_id']}").json()["include"] == EQUIPMENT.include
+
+
+def test_a_region_token_of_two_letters_narrows_but_weltweit_global_and_plain_in_do_not():
+    theme = BriefTheme(catalog_id="c", name="Grid-scale battery storage")
+    assert words_beyond_theme("Netzspeicher in der EU", theme)
+    assert words_beyond_theme("Build a universe of grid-scale battery storage in the US", theme)
+    for question in ("Netzspeicher weltweit", "Netzspeicher global", "Netzspeicher worldwide"):
+        assert not words_beyond_theme(question, theme), question
+    assert not words_beyond_theme("Netzspeicher in", theme)
+
+
+async def test_the_brief_keeps_what_was_typed_only_when_it_differs_from_the_question(api):
+    _, store = api
+    seed_catalog("Grid-scale battery storage")
+    records = dict(JsonDocumentRepo(get_settings().postgres_dsn, NAMESPACE).list_items())
+    rewrite = "Build a universe of companies for grid-scale battery storage and rate them"
+    rewritten = await new_brief(rewrite, records, store, None, original=QUESTION)
+    assert (rewritten.original, rewritten.question, rewritten.asked) == (QUESTION, rewrite, QUESTION)
+    for same in (await new_brief(QUESTION, records, store, None), await new_brief(QUESTION, records, store, None, original=QUESTION)):
+        assert (same.original, same.asked) == (None, QUESTION)
+
+
+def test_only_the_first_run_of_a_brief_claims_its_prep_cost(pg):
+    brief = AnalystBrief(question="q", language="de", theme=BriefTheme(), prep_calls=2, prep_cost_usd=0.04)
+    briefs = BriefStore(pg)
+    briefs.save(brief)
+    assert [briefs.claim_prep(brief.brief_id) for _ in range(3)] == [True, False, False]
+    assert briefs.get(brief.brief_id).prep_counted

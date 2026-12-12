@@ -9806,6 +9806,8 @@ export interface components {
             include?: string[];
             /** Language */
             language: string;
+            /** Original */
+            original?: string | null;
             /**
              * Prep Calls
              * @default 0
@@ -9816,6 +9818,11 @@ export interface components {
              * @default 0
              */
             prep_cost_usd: number;
+            /**
+             * Prep Counted
+             * @default false
+             */
+            prep_counted: boolean;
             /** Question */
             question: string;
             /** Rating Questions */

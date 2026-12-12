@@ -270,3 +270,12 @@ def test_the_universe_step_ends_the_run_when_the_theme_run_and_the_proposals_giv
     with pytest.raises(analyst_steps.StopRun) as stop:
         asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=UniverseProposals())))
     assert stop.value.reason == "empty_universe"
+
+
+def test_only_the_first_run_of_a_brief_carries_its_prep_cost(api, pg, monkeypatch):
+    fake_steps(monkeypatch, [])
+    b = AnalystBrief(question="Netzspeicher", language="de", confirmed=True, prep_calls=2, prep_cost_usd=0.04,
+                     theme=BriefTheme(catalog_id="cat_1", name="Grid-scale battery storage", taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED))
+    JsonDocumentRepo(pg, "analyst_briefs").put(b.brief_id, b.model_dump(mode="json"))
+    runs = [api.get(f"/api/analyst/runs/{api.post('/api/analyst/runs', json={'brief_id': b.brief_id}).json()['run_id']}").json() for _ in range(2)]
+    assert [(r["brief"]["prep_calls"], r["brief"]["prep_cost_usd"]) for r in runs] == [(2, 0.04), (0, 0.0)]
