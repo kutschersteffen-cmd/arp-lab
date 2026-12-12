@@ -179,6 +179,56 @@ def test_a_threshold_on_a_metric_the_input_cannot_give_says_what_it_needs(tmp_pa
     assert result.exit_code == 2
 
 
+def _with_claims(case: dict, claims: list[dict], verdicts: list[dict]) -> dict:
+    return _package(case) | {"claims": claims, "verdicts": verdicts}
+
+
+def _claim(i: int, numbers: list[float]) -> dict:
+    return {"claim_id": f"c{i}", "text": "x", "numbers": numbers, "evidence": []}
+
+
+def test_a_package_without_numeric_claims_has_evidence_cov_n_a_and_zero_numeric_claims(tmp_path):
+    case = _case()
+    package = _with_claims(case, [_claim(1, [])], [{"claim_id": "c1", "verdict": "supported", "reason": ""}])  # a claim with no numbers
+    row = next(line for line in _run(tmp_path, case, package).output.splitlines() if line.startswith("t1"))
+    assert "evidence_cov n/a" in row and "numeric_claims 0" in row
+
+
+def test_n_a_evidence_cov_is_left_out_of_the_mean_and_numeric_claims_are_summed(tmp_path):
+    case = _case()
+    cases = tmp_path / "cases.jsonl"
+    cases.write_text(json.dumps(case) + "\n" + json.dumps(case | {"id": "t2"}) + "\n" + json.dumps(case | {"id": "t3"}) + "\n")
+    (tmp_path / "pk").mkdir()
+    supported = [{"claim_id": "c1", "verdict": "supported", "reason": ""}, {"claim_id": "c2", "verdict": "unsupported", "reason": ""}]
+    packages = {
+        "t1": _with_claims(case, [_claim(1, [1.0]), _claim(2, [2.0])], supported),  # 1 of 2 numbers supported: 0.50, 2 numeric claims
+        "t2": _with_claims(case, [], []),  # n/a: would drag the mean to 0.25 if counted as 0.00
+        "t3": _with_claims(case, [_claim(1, [1.0])], supported[:1]),  # 1.00, 1 numeric claim
+    }
+    for name, package in packages.items():
+        (tmp_path / "pk" / f"{name}.json").write_text(json.dumps(package))
+    out = runner.invoke(analyst_app, ["--cases", str(cases), "--packages", str(tmp_path / "pk")]).output
+    rows = {line.split()[0]: line for line in out.splitlines() if line.startswith(("t1", "t2", "t3", "ALL"))}
+    assert "numeric_claims 2" in rows["t1"] and "evidence_cov n/a" in rows["t2"] and "numeric_claims 3" in rows["ALL"]
+    assert "evidence_cov 0.75" in rows["ALL"]  # mean of 0.50 and 1.00, t2 left out
+
+
+def test_a_case_without_numbers_fails_the_evidence_gate_although_the_mean_leaves_it_out(tmp_path):
+    case = _case()
+    cases = tmp_path / "cases.jsonl"
+    cases.write_text(json.dumps(case) + "\n" + json.dumps(case | {"id": "t2"}) + "\n")
+    (tmp_path / "pk").mkdir()
+    supported = [{"claim_id": f"c{i}", "verdict": "supported", "reason": ""} for i in range(3)]
+    (tmp_path / "pk" / "t1.json").write_text(json.dumps(_with_claims(case, [_claim(i, [1.0]) for i in range(3)], supported)))
+    (tmp_path / "pk" / "t2.json").write_text(json.dumps(_with_claims(case, [], [])))  # a deck without numbers
+    result = runner.invoke(analyst_app, ["--cases", str(cases), "--packages", str(tmp_path / "pk"), "--gate",
+                                         "--thresholds", _limits(tmp_path, {"evidence_cov": 1.0})])
+    assert result.exit_code == 1
+    assert "GATE FAIL evidence_cov n/a in 1 case(s)" in result.output
+    row = next(line for line in result.output.splitlines() if line.startswith("ALL"))
+    assert "evidence_cov 1.00" in row and "evidence_cov_na 1" in row  # the mean is still shown
+
+
 def test_no_universe_means_no_reachable_columns(tmp_path):
     case = _case()
     row = next(line for line in _run(tmp_path, case, _package(case)).output.splitlines() if line.startswith("t1"))
@@ -187,9 +237,9 @@ def test_no_universe_means_no_reachable_columns(tmp_path):
 
 def test_gate_without_thresholds_file_uses_the_ac19_defaults(tmp_path):
     case = _case()
-    result = _run(tmp_path, case, _package(case), "--gate")  # recall 0.90 passes, evidence_cov 0.00 (no claims) fails
+    result = _run(tmp_path, case, _package(case), "--gate")  # recall 0.90 passes, evidence_cov n/a (no numeric claims) fails
     assert result.exit_code == 1
-    assert "GATE FAIL evidence_cov 0.00 < 1.00" in result.output
+    assert "GATE FAIL evidence_cov n/a" in result.output
     assert "recall" not in result.output.replace("recall 0.90", "").split("GATE")[-1]
 
 

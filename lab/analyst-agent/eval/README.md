@@ -19,7 +19,7 @@ How each metric is read:
 - `theme_run_seconds`, `theme_run_cost_usd`: what the theme run before the analyst run took and cost, read from `trace` (or the package top level) when recorded. A line `kalt = Themenlauf + Analystenlauf` then shows the cold sum (p90 on the ALL line). The gate stays on the warm analyst run (D1); thresholds may name the new keys.
 - `excluded_hits`: universe members on the case's `exclude` list.
 - `role_acc`: of the case companies the package proposes, the share with the right role; a company proposed more than once is graded once and counts as right only if all its roles are right. `core` must be `pure_play` or `significant`, `edge` must be `minor`; others are not graded.
-- `evidence_cov`: share of claim numbers whose claim has verdict `supported`; 0.00 when no claim has numbers.
+- `evidence_cov`: share of claim numbers whose claim has verdict `supported`; `n/a` when the package has no numeric claim (left out of the mean, counted as `evidence_cov_na` on the ALL line; a gate on `evidence_cov` fails with `n/a in k case(s)` when any case is n/a). `numeric_claims`: how many claims carry at least one number, per case and summed on the ALL line, so a deck without numbers shows.
 - `spearman`: the case's `top10` order against `rating.bands` for the top-10 companies that were rated; `n/a` below 3 rated (left out of the mean; a gate on it then fails).
   A band is a number (higher is better) or a letter, best first: AAA AA A+ A A- BBB BB B+ B B- CCC C+ C C- D+ D D- E F.
 
