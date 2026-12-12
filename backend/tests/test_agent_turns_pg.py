@@ -433,6 +433,14 @@ def test_the_brief_language_comes_from_what_was_typed_when_the_router_rewrites_i
     assert (brief.language, brief.theme.name) == ("de", "Grid-scale battery storage")
 
 
+def test_the_brief_keeps_the_typed_german_question_next_to_the_routers_english_rewrite(client, llm, pg):
+    seed_catalog("Grid-scale battery storage")
+    english = "Build a universe for grid-scale battery storage and rate it"
+    llm.routings = [routing("analyst", standalone=english)]
+    brief = BriefStore(pg).get(ask(client, QUESTION).json()["brief_id"])
+    assert (brief.question, brief.original, brief.asked) == (english, QUESTION, QUESTION)
+
+
 def test_other_routes_carry_no_brief_id(client, llm):  # AC-24, the backend half: the other routes behave as before
     llm.routings = [routing("code")]
     assert ask(client).json()["brief_id"] is None

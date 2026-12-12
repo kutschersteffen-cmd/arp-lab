@@ -49,7 +49,7 @@ def deck_notes(package: AnalystPackage, claims: list[Claim]) -> str:
     """The qualitative notes for the deck: the question, the theme, the given (supported) claims with their evidence.
     Open points stay out: they hold the claims the deck must not state."""
     theme = package.brief.theme
-    lines = [f"Frage: {package.brief.question}", f"Thema: {theme.name or 'nicht im Katalog'}"]
+    lines = [f"Frage: {package.brief.asked}", f"Thema: {theme.name or 'nicht im Katalog'}"]
     for c in claims:
         quotes = "; ".join(f"{e.doc_id} S. {e.page}: {e.quote}" for e in c.evidence)
         lines.append(f"- {c.text}" + (f" ({quotes})" if quotes else ""))

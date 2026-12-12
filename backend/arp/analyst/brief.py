@@ -46,8 +46,9 @@ GERMAN_ONLY = {"für", "und", "mir", "bewerte", "baue", "erstelle", "universum",
 # Words of a question that say nothing about the theme (German and English), besides GERMAN_ONLY and GERMAN_COMMON.
 FILLER = {
     "build", "make", "create", "rate", "rank", "screen", "them", "universe", "companies", "company", "global", "listed",
-    "worldwide", "unternehmen", "firmen", "bewerten", "alle", "über", "von", "den", "dem", "für", "the", "and", "for", "with",
+    "worldwide", "weltweit", "unternehmen", "firmen", "bewerten", "alle", "über", "von", "den", "dem", "für", "the", "and", "for", "with",
 }
+REGIONS = {"eu", "us", "uk", "de", "jp", "cn"}  # the short words that narrow a theme: "Netzspeicher in der EU"
 GERMAN_COMMON = {"ein", "eine", "einen", "die", "der", "das", "es", "mit", "ohne", "zum", "zur"}
 FILLER |= GERMAN_ONLY | GERMAN_COMMON
 PICK_SYSTEM = """\
@@ -152,10 +153,11 @@ async def narrow_theme(
 
 def words_beyond_theme(question: str, theme: BriefTheme) -> bool:
     """Whether the question says more than the theme: a word that is neither filler, nor a word of the theme's name, nor
-    a German synonym of that name. A question without such a word covers the whole theme and needs no narrowing call."""
+    a German synonym of that name. Words of two letters or fewer count only when they are a region (`eu`, `us`).
+    A question without such a word covers the whole theme and needs no narrowing call."""
     name = normalise(theme.name or "")
     known = _tokens(name) | {w for german, english in GERMAN_SYNONYMS.items() if normalise(english) == name for w in _tokens(german)}
-    return any(len(w) > 2 and w not in known and w not in FILLER for w in _tokens(question))
+    return any((len(w) > 2 or w in REGIONS) and w not in known and w not in FILLER for w in _tokens(question))
 
 
 async def new_brief(
@@ -177,7 +179,7 @@ async def new_brief(
         usages.append(usage)
     spent = [u for u in usages if u is not None]
     return AnalystBrief(
-        question=question, language=language_of(typed), theme=theme, include=narrowing.include, exclude=narrowing.exclude,
+        question=question, original=None if typed == question else typed, language=language_of(typed), theme=theme, include=narrowing.include, exclude=narrowing.exclude,
         prep_calls=len(spent), prep_cost_usd=round(sum(estimate_cost_usd(u.model, u) for u in spent), 6),
     )
 
@@ -192,6 +194,17 @@ class BriefStore:
     def get(self, brief_id: str) -> AnalystBrief | None:
         payload = self._repo.get(brief_id)
         return AnalystBrief.model_validate(payload) if payload else None
+
+    def claim_prep(self, brief_id: str) -> bool:
+        """True for the first caller: the run that takes the brief's own model calls into its cost. Later runs get False."""
+        first: list[bool] = []
+
+        def mark(stored: dict | None) -> dict:
+            first.append(not stored.get("prep_counted", False))
+            return {**stored, "prep_counted": True}
+
+        self._repo.update(brief_id, mark)
+        return first[0]
 
     def list(self) -> list[AnalystBrief]:
         """Every brief, newest first."""

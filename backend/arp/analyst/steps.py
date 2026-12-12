@@ -235,7 +235,7 @@ def members_from_proposals(proposed: list[ProposedCompany], known: list[Universe
 
 
 def _brief_lines(brief: AnalystBrief) -> str:
-    return (f"Question: {brief.question}\nTheme: {brief.theme.name or brief.question}. Include: {', '.join(brief.include) or 'none'}. "
+    return (f"Question: {brief.asked}\nTheme: {brief.theme.name or brief.question}. Include: {', '.join(brief.include) or 'none'}. "
             f"Exclude: {', '.join(brief.exclude) or 'none'}.\n")
 
 

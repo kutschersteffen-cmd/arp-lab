@@ -24,7 +24,7 @@ async def build_analyst_deck(package: AnalystPackage, *, llm: LLMClient | None =
     settings = settings or get_settings()
     llm = llm or build_llm_client(settings)
     store = store or get_reporting_store()
-    body = PresentationIn(prompt=package.brief.question, source=PresentationSource(kind="analyst_run", id=package.run_id))
+    body = PresentationIn(prompt=package.brief.asked, source=PresentationSource(kind="analyst_run", id=package.run_id))
     request, usage = await gather(body, Source("analyst_run", package.run_id, package=package), llm,
                                   Principal(user_id=user_id, name=user_id, role="analyst"))
     origin = PresentationOrigin(created_by=user_id, source_kind="analyst_run", source_id=package.run_id)

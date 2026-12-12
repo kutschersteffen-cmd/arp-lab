@@ -46,7 +46,8 @@ class BriefTheme(BaseModel):
 
 class AnalystBrief(BaseModel):
     brief_id: str = Field(default_factory=lambda: new_id("brief"))
-    question: str
+    question: str  # what the brief is resolved from: the router's standalone rewrite, when a turn made the brief
+    original: str | None = None  # what the person typed, when it differs from `question`; `asked` is what they read back
     language: str
     theme: BriefTheme
     include: list[str] = Field(default_factory=list)
@@ -57,6 +58,13 @@ class AnalystBrief(BaseModel):
     created_at: str = Field(default_factory=now_iso)
     prep_calls: int = 0  # model calls the brief itself made (theme pick, narrowing) and their list-price cost;
     prep_cost_usd: float = 0.0  # the run adds both to its own meter
+    prep_counted: bool = False  # a run has taken them: later runs of the brief start their meter at zero
+
+
+    @property
+    def asked(self) -> str:
+        """The question as the person typed it: what titles the deck and what the steps show the model."""
+        return self.original or self.question
 
 
 class UniverseMember(BaseModel):
