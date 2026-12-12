@@ -1,6 +1,6 @@
 import pytest
 
-from arp.analyst.check import check, numbers_in
+from arp.analyst.check import check, numbers_in, unbacked
 from arp.analyst.models import Claim, Evidence
 
 
@@ -131,3 +131,10 @@ def test_a_year_or_number_from_10_up_needs_no_unit_but_must_be_in_the_quote():
 def test_a_year_has_no_unit_on_either_side():
     claim = _claim("x", [2024.0, 3.0], "During 2024, the company deployed 3.0 GWh", text="In 2024 Fluence deployed 3.0 GWh")
     assert check([claim])[0].verdict == "supported"
+
+
+def test_unbacked_lists_the_numbers_of_a_claim_no_quote_holds():
+    assert unbacked(_claim("a", [2.4, 7.0], "Installed capacity reached 2.4 GWh in 2024.", text="2.4 GWh and 7 GWh")) == [7.0]
+    assert unbacked(_claim("b", [2.4], "Installed capacity reached 2.4 GWh in 2024.")) == []
+    assert unbacked(_claim("c", [5.0])) == [5.0]  # no quote at all: every number is unbacked
+    assert unbacked(_claim("d", [])) == []

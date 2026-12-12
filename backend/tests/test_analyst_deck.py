@@ -5,7 +5,7 @@ from __future__ import annotations
 from arp.agent.presentation.analyst_deck import build_analyst_deck
 from arp.agent.presentation.gather import GatherPlan, PresentationIn, PresentationSource, _dataset, gather
 from arp.agent.presentation.sources import Source
-from arp.analyst.deck import source_rows, supported_claims
+from arp.analyst.deck import source_rows, supported_claims, universe_rows
 from arp.analyst.models import (
     AnalystBrief,
     AnalystPackage,
@@ -68,6 +68,15 @@ def test_a_claim_with_a_failing_second_verdict_is_not_supported():
 def test_sources_list_each_cited_document_with_its_pages_but_not_those_of_dropped_claims():
     p = _package()
     assert source_rows(p, supported_claims(p)) == [{"Dokument": "eon_2025", "Seiten": "12, 30"}, {"Dokument": "rwe_2025", "Seiten": "12, 49"}]
+
+
+def test_segment_hits_are_no_source_and_a_rewritten_member_shows_its_figure_free_reason():
+    p = _package()
+    before = source_rows(p, supported_claims(p))
+    p.universe[0].evidence.append(Evidence(doc_id="segment_only_doc", page=3, quote="Storage was 62 percent of revenue.", kind="segment"))
+    assert source_rows(p, supported_claims(p)) == before  # a segment hit measures the share; it is not cited
+    p.universe[0].unsourced, p.universe[0].reason = "Hält 3,5 GWh", "Großer Speicherpark"
+    assert universe_rows(p)[0]["Begründung"] == "Großer Speicherpark"  # not "Begründung ohne Beleg": the figure is gone, the claim stays unsupported
 
 
 async def test_ac15_unsupported_claim_never_reaches_the_deck(tmp_path, fake_llm):

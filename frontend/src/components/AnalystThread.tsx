@@ -11,6 +11,7 @@ import {
   MEMO_EVENT,
   ROLE_LABEL,
   bandKey,
+  citedPages,
   deckHref,
   isFinal,
   loadMemos,
@@ -261,8 +262,8 @@ export function AnalystStage({ a, head }: { a: Analyst; head?: ReactNode }) {
                         {m.reason}
                         {(pkg.rating?.drivers[bandKey(m)] ?? []).length > 0 && <span className="an-drivers">Drivers: {pkg.rating!.drivers[bandKey(m)].join(", ")}</span>}
                         <div className="an-pages">
-                          {m.evidence.length === 0 && <span className="muted">No page cited</span>}
-                          {m.evidence.map((e, i) => <span key={i} className="mono" title={e.quote}>{e.doc_id} p. {e.page}</span>)}
+                          {citedPages(m).length === 0 && <span className="muted">No page cited</span>}
+                          {citedPages(m).map((e, i) => <span key={i} className="mono" title={e.quote}>{e.doc_id} p. {e.page}</span>)}
                         </div>
                       </td>
                     </tr>

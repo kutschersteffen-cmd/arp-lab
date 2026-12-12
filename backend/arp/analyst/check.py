@@ -96,6 +96,16 @@ def _unmatched(claim: Claim, quotes: list[str]) -> tuple[list[float], list[float
     return missing, bare
 
 
+def unbacked(claim: Claim) -> list[float]:
+    """The claim's numbers that `check` would not call quoted: missing from every quote with their unit, or too small to tell
+    from a footnote. All of them when the claim has no quoted text."""
+    quotes = [e.quote for e in claim.evidence if e.quote.strip()]
+    if not quotes:
+        return list(claim.numbers)
+    missing, bare = _unmatched(claim, quotes)
+    return [*missing, *bare]
+
+
 def _verdict(claim: Claim) -> ClaimVerdict:
     quotes = [e.quote for e in claim.evidence if e.quote.strip()]
     if not quotes:

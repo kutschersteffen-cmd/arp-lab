@@ -18,7 +18,7 @@ def supported_claims(package: AnalystPackage) -> list[Claim]:
 def source_rows(package: AnalystPackage, claims: list[Claim]) -> list[dict[str, str]]:
     """One row per cited document with its pages, e.g. `{"Dokument": "rwe_ar_2025", "Seiten": "12, 49"}`.
     Cited = the universe's evidence and the given (supported) claims'; a dropped claim's source is not on the deck."""
-    cited = [e for m in package.universe for e in m.evidence] + [e for c in claims for e in c.evidence]
+    cited = [e for m in package.universe for e in m.passages] + [e for c in claims for e in c.evidence]
     pages: dict[str, set[int]] = {}
     for e in cited:
         pages.setdefault(e.doc_id, set()).add(e.page)
@@ -26,20 +26,21 @@ def source_rows(package: AnalystPackage, claims: list[Claim]) -> list[dict[str, 
 
 
 def claim_text(member: UniverseMember) -> str:
-    """The text of the member's claim (slice C builds it, the deck finds it again by it)."""
-    return f"{member.name}: {member.reason}"
+    """The text of the member's claim (slice C builds it, the deck finds it again by it): the rationale as the model wrote it."""
+    return f"{member.name}: {member.unsourced or member.reason}"
 
 
 def universe_rows(package: AnalystPackage) -> list[dict[str, str]]:
-    """One row per member. The Begründung is the member's reason only if its claim is supported, or if it has no claim and
-    states no number; else "Begründung ohne Beleg" (the run lists the claim as an open point)."""
+    """One row per member. The Begründung is the member's reason if its claim is supported, if it was rewritten without its
+    unsourced figure, or if it has no claim and states no number; else "Begründung ohne Beleg" (the run lists the claim as an
+    open point)."""
     bands = package.rating.bands if package.rating else {}
     supported = {c.text for c in supported_claims(package)}
     claimed = {c.text for c in package.claims}
 
     def reason(m: UniverseMember) -> str:
         text = claim_text(m)
-        return m.reason if text in supported or (text not in claimed and not numbers_in(m.reason)) else "Begründung ohne Beleg"
+        return m.reason if text in supported or m.unsourced or (text not in claimed and not numbers_in(m.reason)) else "Begründung ohne Beleg"
 
     return [{"Unternehmen": m.name, "Rolle": m.role.value, "Rating": bands.get(m.band_key, ""), "Begründung": reason(m)}
             for m in package.universe]
