@@ -32,6 +32,7 @@ class Evidence(BaseModel):
     doc_id: str
     page: int
     quote: str
+    kind: str = "passage"  # "segment": a revenue-breakdown passage the rating reads the theme share from
 
 
 class BriefTheme(BaseModel):
@@ -59,6 +60,15 @@ class AnalystBrief(BaseModel):
     prep_cost_usd: float = 0.0  # the run adds both to its own meter
 
 
+class ThemeShare(BaseModel):
+    """The share of revenue the theme makes, read from a segment passage: counts as measured only with the quote it is based on."""
+
+    percent: float
+    doc_id: str
+    page: int
+    quote: str
+
+
 class UniverseMember(BaseModel):
     company_id: str | None = None  # ledger UUID; None for a company outside the ledger (spec D3)
     name: str
@@ -71,6 +81,7 @@ class UniverseMember(BaseModel):
     ticker: str | None = None
     country: str | None = None
     source: Literal["theme_run", "proposal"] = "theme_run"  # where the member came from: only a proposal can be dropped by the role judgement
+    theme_share: ThemeShare | None = None  # set by the rating step (`measure.measure_shares`); None = estimate
 
     @property
     def band_key(self) -> str:
@@ -95,6 +106,7 @@ class Rating(BaseModel):
     scorecard_id: str
     bands: dict[str, str] = Field(default_factory=dict)  # company_id -> band
     drivers: dict[str, list[str]] = Field(default_factory=dict)  # company_id -> drivers
+    ranks: dict[str, int] = Field(default_factory=dict)  # band key -> place, 1 = best: bands first, then measured before estimated share
 
 
 class TraceStep(BaseModel):

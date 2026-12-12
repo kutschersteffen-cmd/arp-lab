@@ -249,7 +249,7 @@ export function AnalystStage({ a, head }: { a: Analyst; head?: ReactNode }) {
                   <tr><th scope="col">Company</th><th scope="col">Role</th><th scope="col">Band</th><th scope="col">Why</th></tr>
                 </thead>
                 <tbody>
-                  {sortedUniverse(pkg.universe).map((m) => (
+                  {sortedUniverse(pkg.universe, pkg.rating?.ranks).map((m) => (
                     <tr key={m.company_id ?? `${m.name}/${m.isin ?? m.ticker ?? ""}`}>
                       <th scope="row">
                         {m.company_id ? <a href={`#/companies/${encodeURIComponent(m.company_id)}`}>{m.name}</a> : m.name}

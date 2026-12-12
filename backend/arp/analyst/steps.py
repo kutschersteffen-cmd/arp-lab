@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from arp.analyst.check import numbers_in
 from arp.analyst.deck import claim_text
+from arp.analyst.measure import measure_shares
 from arp.analyst.models import (
     AnalystBrief,
     AnalystPackage,
@@ -387,6 +388,7 @@ def fill_gaps_step(settings: Settings) -> Step:
 
 
 async def rating(package: AnalystPackage, llm: LLMClient) -> None:
+    package.open_points.extend(await measure_shares(package.brief, package.universe, llm))
     result = await call_port(PORTS.rate, package.brief, package.universe, llm=llm)
     package.rating = Rating.model_validate(result, from_attributes=True)
     off_ledger = [m for m in package.universe if m.company_id is None]

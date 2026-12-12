@@ -9,8 +9,8 @@ import pytest
 from sqlalchemy import select
 
 from arp.analyst.exposure import ledger_values, theme_share, theme_terms
-from arp.analyst.models import AnalystBrief, BriefTheme, Evidence, UniverseMember
-from arp.analyst.rating import _better, rate
+from arp.analyst.models import AnalystBrief, BriefTheme, Evidence, ThemeShare, UniverseMember
+from arp.analyst.rating import _better, _ranks, rate
 from arp.db import models as m
 from arp.db.company_list import Point
 from arp.db.session import transaction
@@ -102,16 +102,58 @@ def test_rate_with_no_argus_values_in_the_universe_rates_on_the_role(pg):
     assert set(result.bands) == {only.company_id}
 
 
-def test_members_off_the_ledger_get_a_band_from_the_theme_share_capped_at_bbb(universe):
-    quote = "Our grid storage systems made up 70% of our revenue."
-    off = UniverseMember(company_id=None, name="Fluence Energy", role="pure_play", reason="-", in_ledger=False,
-                         evidence=[Evidence(doc_id="d1", page=2, quote=quote)])
-    result = rate(BRIEF, [*universe, off], ["f_num"])
-    assert off.band_key == "offledger:Fluence Energy"
-    assert set(result.bands) == {u.company_id for u in universe} | {off.band_key}
-    assert LETTERS.index(result.bands[off.band_key]) >= LETTERS.index("BBB")  # measured 70 % and a quote, still no figures
-    assert result.drivers[off.band_key][0] == "Themenanteil 70 % (Belegstelle)"
-    assert "Obergrenze BBB wegen Firma nicht im Ledger (ohne Kennzahlen)" in result.drivers[off.band_key]
+def test_members_off_the_ledger_get_a_band_capped_at_bbb_until_the_theme_share_is_measured(universe):
+    guess = UniverseMember(company_id=None, name="Fluence Energy", role="pure_play", reason="-", in_ledger=False,
+                           evidence=[Evidence(doc_id="d1", page=2, quote="We build grid storage systems.")])
+    quoted = UniverseMember(company_id=None, name="Nel ASA", role="pure_play", reason="-", in_ledger=False,
+                            evidence=[Evidence(doc_id="d2", page=3, quote="Our grid storage systems made up 70% of our revenue.")])
+    result = rate(BRIEF, [*universe, guess, quoted], ["f_num"])
+    assert guess.band_key == "offledger:Fluence Energy"
+    assert set(result.bands) == {u.company_id for u in universe} | {guess.band_key, quoted.band_key}
+    cap = "Obergrenze BBB wegen Firma nicht im Ledger (ohne Kennzahlen), Themenanteil nicht gemessen"
+    assert LETTERS.index(result.bands[guess.band_key]) >= LETTERS.index("BBB")  # an estimate and no figures
+    assert result.drivers[guess.band_key][0] == "Themenanteil geschätzt 80 % (aus Rolle pure_play)"
+    assert cap in result.drivers[guess.band_key]
+    assert result.drivers[quoted.band_key][0] == "Themenanteil 70 % (Belegstelle)"  # a share with a quote is measured: no BBB cap
+    assert cap not in result.drivers[quoted.band_key]
+
+
+def test_a_share_the_model_read_from_a_segment_passage_counts_as_measured(universe):
+    segment = Evidence(doc_id="d3", page=7, quote="Segment Storage: 410 of 1,000 total revenue.", kind="segment")
+    read = ThemeShare(percent=41.0, doc_id="d3", page=7, quote="Segment Storage: 410 of 1,000 total revenue.")
+    estimated = UniverseMember(company_id=None, name="Fluence Energy", role="pure_play", reason="-", in_ledger=False, evidence=[segment])
+    measured = estimated.model_copy(update={"name": "Stem Inc", "theme_share": read})
+    result = rate(BRIEF, [*universe, estimated, measured], ["f_num"])
+    assert result.drivers[measured.band_key][0] == "Themenanteil 41 % (Segmentbeleg S. 7)"
+    assert not any(d.startswith("Obergrenze BBB") for d in result.drivers[measured.band_key])
+    assert any(d.startswith("Obergrenze BBB") for d in result.drivers[estimated.band_key])  # same segment hit, share not read: capped (no citation)
+    assert result.notes[-1].startswith("Themenanteil aus Segment- oder Belegzahlen für 1 von ")
+
+
+def test_a_segment_hit_cites_nothing_until_its_share_is_read(strata):
+    segment = Evidence(doc_id="d3", page=7, quote="Segment Storage: 410 of 1,000 total revenue.", kind="segment")
+    read = ThemeShare(percent=41.0, doc_id="d3", page=7, quote=segment.quote)
+    hit = UniverseMember(company_id=strata["Storex Inc"], name="Storex", role="pure_play", reason="-", evidence=[segment])
+    group = UniverseMember(company_id=strata["Conglo AG"], name="Conglo", role="significant", reason="-")
+    cap = "Obergrenze BBB wegen kein Beleg = kein Zitat"
+    assert cap in rate(BRIEF, [hit, group]).drivers[hit.company_id]  # only a segment hit, share not read: still no citation
+    assert cap not in rate(BRIEF, [hit.model_copy(update={"theme_share": read}), group]).drivers[hit.company_id]
+
+
+def test_ranks_put_bands_first_then_a_measured_share_before_an_estimate():
+    scores = {"a": ("BBB", 50.0), "b": ("BBB", 60.0), "c": ("AA", 10.0), "d": ("BBB", 40.0), "e": ("BBB", 55.0)}
+    results = {k: {"calc_letter": letter, "score": score} for k, (letter, score) in scores.items()}
+    shares = {"a": (30.0, True), "b": (80.0, False), "c": (5.0, False), "d": (60.0, True), "e": (30.0, True)}
+    ranks = _ranks(results, shares)
+    # AA first; then the measured BBB by share (d 60, then a and e at 30 by score: e 55 before a 50); the estimate b last
+    assert [k for k, _ in sorted(ranks.items(), key=lambda kv: kv[1])] == ["c", "d", "e", "a", "b"]
+
+
+def test_every_member_has_a_place_and_places_follow_the_bands(universe):
+    result = rate(BRIEF, universe, ["f_num"])
+    assert sorted(result.ranks.values()) == list(range(1, len(universe) + 1))
+    by_place = [LETTERS.index(result.bands[k]) for k, _ in sorted(result.ranks.items(), key=lambda kv: kv[1])]
+    assert by_place == sorted(by_place)
 
 
 def test_values_are_read_by_isin_too(pg, facts, ids):

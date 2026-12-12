@@ -159,8 +159,10 @@ def _evidence_cov(package: dict) -> float:
 
 
 def _spearman(case: dict, package: dict) -> float | None:
-    """Expected top-10 order against the package's bands, over the top-10 companies the package rated; None below 3."""
-    values = band_values(package.get("rating", {}).get("bands", {}))
+    """Expected top-10 order against the package's places (`ranks`, a total order), else its bands, over the top-10 companies
+    the package rated; None below 3."""
+    rating = package.get("rating", {})
+    values = {k: -float(r) for k, r in rating["ranks"].items()} if rating.get("ranks") else band_values(rating.get("bands", {}))
     names = {m.get("company_id") or f"offledger:{m['name']}": resolve(case, norm(m["name"])) for m in package.get("universe", [])}  # a member's band key, as `UniverseMember.band_key`
     by_company = {names[key]: v for key, v in values.items() if names.get(key)}
     rated = [(i, by_company[c]) for i, c in enumerate(case["top10"]) if c in by_company]
