@@ -332,3 +332,11 @@ def test_only_the_first_run_of_a_brief_claims_its_prep_cost(pg):
     briefs.save(brief)
     assert [briefs.claim_prep(brief.brief_id) for _ in range(3)] == [True, False, False]
     assert briefs.get(brief.brief_id).prep_counted
+
+
+def test_a_brief_stored_before_prep_counting_still_claims_once(pg):
+    brief = AnalystBrief(question="q", language="de", theme=BriefTheme(), prep_calls=1, prep_cost_usd=0.02)
+    old = {k: v for k, v in brief.model_dump(mode="json").items() if k != "prep_counted"}
+    JsonDocumentRepo(pg, "analyst_briefs").put(brief.brief_id, old)
+    briefs = BriefStore(pg)
+    assert [briefs.claim_prep(brief.brief_id) for _ in range(2)] == [True, False]

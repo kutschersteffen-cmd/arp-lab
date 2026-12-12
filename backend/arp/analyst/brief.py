@@ -200,7 +200,7 @@ class BriefStore:
         first: list[bool] = []
 
         def mark(stored: dict | None) -> dict:
-            first.append(not stored["prep_counted"])
+            first.append(not stored.get("prep_counted", False))
             return {**stored, "prep_counted": True}
 
         self._repo.update(brief_id, mark)
