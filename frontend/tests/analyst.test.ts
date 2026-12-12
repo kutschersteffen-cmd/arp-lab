@@ -52,6 +52,13 @@ test("pure plays come first and equal roles keep their order", () => {
   assert.deepEqual(sortedUniverse([m("a", "minor"), m("b", "pure_play"), m("c", "significant"), m("d", "pure_play")]).map((x) => x.name), ["b", "d", "c", "a"]);
 });
 
+test("with places from the rating the table follows them, a member without a place comes last", () => {
+  const m = (name: string, role: UniverseMember["role"]): UniverseMember => ({ company_id: name, name, role, reason: "", evidence: [] });
+  const universe = [m("a", "pure_play"), m("b", "minor"), m("c", "significant"), m("d", "pure_play")];
+  assert.deepEqual(sortedUniverse(universe, { b: 1, c: 2, a: 3 }).map((x) => x.name), ["b", "c", "a", "d"]);
+  assert.deepEqual(sortedUniverse(universe, {}).map((x) => x.name), ["a", "d", "c", "b"]);
+});
+
 test("step statuses are read the way the run slice writes them (done, skipped, error, time_budget, cost_budget, cold_theme)", () => {
   const states = (status: string) => stepRows([step("theme_resolve", status)], false)[0].state;
   assert.equal(states("done"), "done");

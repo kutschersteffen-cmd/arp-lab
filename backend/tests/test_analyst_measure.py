@@ -58,6 +58,37 @@ def test_a_share_without_a_valid_quote_stays_an_estimate(fake_llm, call):
     assert universe[0].theme_share is None
 
 
+@pytest.mark.parametrize(("quote", "share"), [
+    ("Total revenue for the year", 95.0),  # no theme term, no figure
+    ("USD 2,400 million", 95.0),  # no theme term, the share is nowhere in it
+    ("segment contributed USD 300 million", 95.0),  # a segment of no named theme, one number
+    ("Gaming 1,200.", 50.0),  # another business
+    ("Storage segment contributed USD 300 million", 95.0),  # names the theme, but 95 does not follow from one number
+    ("Gaming 410 of 1,000 total revenue", 41.0),  # the ratio holds, the quote names no theme term
+    ("Storage segment: 410 of 1,000 total revenue", 70.0),  # names the theme, but the ratio is 41 %
+    ("Storage was 12% of sales", 41.0)])  # a percent that is not the share
+def test_a_guess_or_a_share_from_another_segment_stays_an_estimate(fake_llm, quote, share):
+    universe = [member("Fluence", segment(quote))]
+    run(universe, ShareCalls(members=[ShareCall(n=1, share_pct=share, quote=quote)]), fake_llm)
+    assert universe[0].theme_share is None
+
+
+@pytest.mark.parametrize(("quote", "share"), [
+    ("Storage was 12% of sales", 12.0), ("Storage was 12,4 Prozent of sales", 12.0),  # the percent itself, within 0.5
+    ("Segment Energy Storage: 410 of 1,000 total revenue", 41.4),  # the ratio, within 1 pp
+    ("Battery systems revenue 2,000 against 5,000 in total", 40.0)])
+def test_a_share_that_follows_from_a_quote_naming_the_theme_is_measured(fake_llm, quote, share):
+    universe = [member("Fluence", segment(quote))]
+    run(universe, ShareCalls(members=[ShareCall(n=1, share_pct=share, quote=quote)]), fake_llm)
+    assert universe[0].theme_share.percent == share
+
+
+def test_without_theme_terms_there_is_nothing_to_name_and_no_model_call(fake_llm):
+    brief = AnalystBrief(question="?", language="de", theme=BriefTheme())
+    llm = fake_llm({})
+    assert asyncio.run(measure_shares(brief, [member("Fluence", segment())], llm)) == [] and llm.calls == []
+
+
 def test_a_quote_must_come_from_that_members_own_passages(fake_llm):
     universe = [member("Fluence", segment()), member("Stem", segment("Segment Grid: 90 of 100 total revenue.", page=3))]
     run(universe, ShareCalls(members=[ShareCall(n=2, share_pct=41.0, quote=QUOTE)]), fake_llm)  # Stem quoting Fluence's table

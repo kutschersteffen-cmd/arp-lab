@@ -3,7 +3,8 @@ analyst-agent-lab, slice D, round 4).
 
 One batched model call over every member that has a passage of kind "segment" returns a share and the quote it rests on.
 The quote must occur in one of that member's segment passages; a share without such a quote is dropped, so it stays an
-estimate (the rating keeps its BBB cap). The result is `UniverseMember.theme_share`; `rating.rate` reads it.
+estimate (the rating keeps its BBB cap). The quote must also name a theme term, and the share must follow from it: it is a
+percent written in the quote, or the ratio of two numbers in it. The result is `UniverseMember.theme_share`; `rating.rate` reads it.
 """
 
 from __future__ import annotations
@@ -13,6 +14,8 @@ import re
 
 from pydantic import BaseModel, Field
 
+from arp.analyst.check import numbers_in
+from arp.analyst.exposure import theme_terms
 from arp.analyst.models import AnalystBrief, Evidence, ThemeShare, UniverseMember
 from arp.analyst.run import StopRun
 from arp.platform.llm.base import LLMClient
@@ -23,6 +26,9 @@ SEGMENT = "segment"
 MAX_PASSAGES = 3  # per member in the prompt
 MAX_CHARS = 700  # per passage in the prompt
 _MIN_QUOTE = 12  # characters; a shorter "quote" proves nothing
+_PERCENT = re.compile(r"(\d+(?:[.,]\d+)?)\s?(?:%|percent|per cent|prozent)", re.I)
+_PERCENT_TOLERANCE = 0.5  # percentage points between the share and a percent written in the quote
+_RATIO_TOLERANCE = 1.0  # percentage points between the share and the ratio of two numbers in the quote
 
 
 class ShareCall(BaseModel):
@@ -45,6 +51,14 @@ def _source(quote: str, passages: list[Evidence]) -> Evidence | None:
     return next((p for p in passages if len(needle) >= _MIN_QUOTE and needle in _squash(p.quote)), None)
 
 
+def follows_from(share: float, quote: str) -> bool:
+    """The share is a percent the quote writes (+-0.5), or the ratio of two numbers in the quote, part over whole (+-1 pp)."""
+    if any(abs(float(m.group(1).replace(",", ".")) - share) <= _PERCENT_TOLERANCE for m in _PERCENT.finditer(quote)):
+        return True
+    numbers = numbers_in(quote)
+    return any(0 < a < b and abs(a / b * 100 - share) <= _RATIO_TOLERANCE for a in numbers for b in numbers)
+
+
 def segment_passages(member: UniverseMember) -> list[Evidence]:
     return [e for e in member.evidence if e.kind == SEGMENT][:MAX_PASSAGES]
 
@@ -53,7 +67,8 @@ async def measure_shares(brief: AnalystBrief, universe: list[UniverseMember], ll
     """Sets `theme_share` on every member whose segment passages give a share with a quote; returns open points. No member
     with a segment passage means no model call. A failing call leaves every share an estimate."""
     todo = [(m, segment_passages(m)) for m in universe if segment_passages(m)]
-    if not todo:
+    terms = theme_terms(brief.theme.name, brief.include)
+    if not todo or not terms:
         return []
     lines = [f"{i}. {m.name}\n" + "\n".join(f"   [{p.doc_id} p.{p.page}] {p.quote[:MAX_CHARS]}" for p in passages)
              for i, (m, passages) in enumerate(todo, 1)]
@@ -63,7 +78,8 @@ async def measure_shares(brief: AnalystBrief, universe: list[UniverseMember], ll
             prompt=(f"Theme: {brief.theme.name or brief.question}. Include: {', '.join(brief.include) or 'none'}.\n"
                     "For each numbered company, give the percent of its total revenue that the theme makes, as far as the passages "
                     "show it (a segment's revenue divided by total revenue, or a stated share), and copy word for word the sentence "
-                    "or table row the share rests on into `quote`. If the passages do not show it, leave share_pct empty.\n"
+                    "or table row the share rests on into `quote`: it must name the theme or its segment and hold the figures (a percent, or the "
+                    "segment's revenue and the total). If the passages do not show it, leave share_pct empty.\n"
                     + "\n".join(lines)),
             output_model=ShareCalls)
     except StopRun:
@@ -75,6 +91,7 @@ async def measure_shares(brief: AnalystBrief, universe: list[UniverseMember], ll
         if not 1 <= call.n <= len(todo) or call.share_pct is None or not 0 <= call.share_pct <= 100:
             continue
         member, passages = todo[call.n - 1]
-        if source := _source(call.quote, passages):
+        named = any(t in call.quote.casefold() for t in terms)
+        if named and follows_from(call.share_pct, call.quote) and (source := _source(call.quote, passages)):
             member.theme_share = ThemeShare(percent=call.share_pct, doc_id=source.doc_id, page=source.page, quote=call.quote.strip())
     return []

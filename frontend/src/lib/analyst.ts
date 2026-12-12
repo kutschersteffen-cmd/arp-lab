@@ -31,7 +31,7 @@ export type AnalystPackage = {
   brief_id?: string; // the list and get endpoints add it
   brief: AnalystBrief;
   universe: UniverseMember[];
-  rating: { scorecard_id: string; bands: Record<string, string>; drivers: Record<string, string[]> } | null;
+  rating: { scorecard_id: string; bands: Record<string, string>; drivers: Record<string, string[]>; ranks?: Record<string, number> } | null;
   claims: { claim_id: string; text: string }[];
   verdicts: ClaimVerdict[];
   report_id: string | null;
@@ -109,8 +109,11 @@ export const splitLines = (text: string): string[] => text.split("\n").map((l) =
 /** The deck is a Present thread on the Agent screen. */
 export const deckHref = (reportId: string): string => `#/agent/presentation/${encodeURIComponent(reportId)}`;
 
-/** Roles order the table: pure plays first. Within a role the backend's order stays. */
-export function sortedUniverse(universe: UniverseMember[]): UniverseMember[] {
+/** The rating's places order the table (best first, a member without a place last); a package without places orders by role:
+ *  pure plays first. Within equal places or roles the backend's order stays. */
+const LAST = Number.MAX_SAFE_INTEGER;
+export function sortedUniverse(universe: UniverseMember[], ranks: Record<string, number> = {}): UniverseMember[] {
+  if (Object.keys(ranks).length > 0) return [...universe].sort((a, b) => (ranks[bandKey(a)] ?? LAST) - (ranks[bandKey(b)] ?? LAST));
   const rank: Record<Role, number> = { pure_play: 0, significant: 1, minor: 2 };
   return [...universe].sort((a, b) => rank[a.role] - rank[b.role]);
 }
