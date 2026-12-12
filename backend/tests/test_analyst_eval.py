@@ -213,6 +213,22 @@ def test_n_a_evidence_cov_is_left_out_of_the_mean_and_numeric_claims_are_summed(
     assert "evidence_cov 0.75" in rows["ALL"]  # mean of 0.50 and 1.00, t2 left out
 
 
+def test_a_case_without_numbers_fails_the_evidence_gate_although_the_mean_leaves_it_out(tmp_path):
+    case = _case()
+    cases = tmp_path / "cases.jsonl"
+    cases.write_text(json.dumps(case) + "\n" + json.dumps(case | {"id": "t2"}) + "\n")
+    (tmp_path / "pk").mkdir()
+    supported = [{"claim_id": f"c{i}", "verdict": "supported", "reason": ""} for i in range(3)]
+    (tmp_path / "pk" / "t1.json").write_text(json.dumps(_with_claims(case, [_claim(i, [1.0]) for i in range(3)], supported)))
+    (tmp_path / "pk" / "t2.json").write_text(json.dumps(_with_claims(case, [], [])))  # a deck without numbers
+    result = runner.invoke(analyst_app, ["--cases", str(cases), "--packages", str(tmp_path / "pk"), "--gate",
+                                         "--thresholds", _limits(tmp_path, {"evidence_cov": 1.0})])
+    assert result.exit_code == 1
+    assert "GATE FAIL evidence_cov n/a in 1 case(s)" in result.output
+    row = next(line for line in result.output.splitlines() if line.startswith("ALL"))
+    assert "evidence_cov 1.00" in row and "evidence_cov_na 1" in row  # the mean is still shown
+
+
 def test_no_universe_means_no_reachable_columns(tmp_path):
     case = _case()
     row = next(line for line in _run(tmp_path, case, _package(case)).output.splitlines() if line.startswith("t1"))

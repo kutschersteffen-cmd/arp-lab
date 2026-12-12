@@ -18,7 +18,7 @@ import openpyxl
 # Rating bands come as numbers (higher is better) or as letters, best first: the 7-band scale (AAA..CCC), the 5-band
 # scale (A+..D) and plain letter grades all rank correctly in this one order.
 LETTER_BANDS = ["AAA", "AA", "A+", "A", "A-", "BBB", "BB", "B+", "B", "B-", "CCC", "C+", "C", "C-", "D+", "D", "D-", "E", "F"]
-MAX_METRICS = {"seconds", "cost_usd", "excluded_hits", "theme_run_seconds", "theme_run_cost_usd", "kalt_seconds", "kalt_cost_usd"}  # a gate fails when these go above the threshold
+MAX_METRICS = {"seconds", "cost_usd", "excluded_hits", "evidence_cov_na", "theme_run_seconds", "theme_run_cost_usd", "kalt_seconds", "kalt_cost_usd"}  # a gate fails when these go above the threshold
 DEFAULT_THRESHOLDS = {"recall": 0.90, "role_acc": 0.80, "evidence_cov": 1.00, "spearman": 0.60, "seconds": 600, "cost_usd": 5.00}  # AC-19
 # Legal forms and share classes the holdings workbook appends ("SIEMENS ENERGY N AG", "NIBE INDUSTRIER CLASS B"). Only
 # stripped from the end of a name, so "Heineken Holding NV" stays distinct from "Heineken NV".
@@ -230,6 +230,7 @@ def aggregate(rows: list[dict[str, float | None]]) -> dict[str, float | None]:
         rated = [r[key] for r in rows if r[key] is not None]
         out[key] = mean(rated) if rated else None
     out["numeric_claims"] = sum(r["numeric_claims"] for r in rows)
+    out["evidence_cov_na"] = sum(r["evidence_cov"] is None for r in rows)  # cases left out of the mean above
     out |= {k: _p90([r[k] for r in rows]) for k in ("seconds", "cost_usd")}
     if all("kalt_seconds" in r for r in rows):
         out |= {k: _p90([r[k] for r in rows]) for k in ("theme_run_seconds", "theme_run_cost_usd", "kalt_seconds", "kalt_cost_usd")}
@@ -256,6 +257,9 @@ def gate_failures(totals: dict[str, float | None], thresholds: dict[str, float],
             failures.append(f"GATE FAIL {key} {value:.2f} > {limit:.2f}")
         elif key not in MAX_METRICS and round(value, 2) < limit:
             failures.append(f"GATE FAIL {key} {value:.2f} < {limit:.2f}")
+    na = int(totals.get("evidence_cov_na") or 0)
+    if "evidence_cov" in thresholds and na and totals["evidence_cov"] is not None:  # the mean leaves those cases out
+        failures.append(f"GATE FAIL evidence_cov n/a in {na} case(s)")
     return failures
 
 
@@ -269,7 +273,7 @@ def format_row(label: str, metrics: dict[str, float | None]) -> str:
         elif value is None:
             cells.append(f"{key} n/a")
         else:
-            cells.append(f"{key} {int(value) if key in ('excluded_hits', 'numeric_claims') else format(value, '.2f')}")
+            cells.append(f"{key} {int(value) if key in ('excluded_hits', 'numeric_claims', 'evidence_cov_na') else format(value, '.2f')}")
     return f"{label:<15} " + "  ".join(cells)
 
 
