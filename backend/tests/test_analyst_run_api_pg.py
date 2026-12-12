@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from arp.analyst import steps as analyst_steps
 from arp.analyst.models import AnalystBrief, AnalystPackage, BriefTheme, RunBudget, ThemeStatus
-from arp.analyst.run import STEP_NAMES
+from arp.analyst.run import STEP_NAMES, StopRun
 from arp.analyst.steps import ProposedCompany, UniverseProposals
 from arp.api.auth import authorize
 from arp.api.deps import get_llm_client
@@ -166,7 +166,7 @@ def test_fill_gaps_adds_one_page_for_members_without_evidence(monkeypatch):
         question="q", language="de", theme=BriefTheme(name="Storage", status=ThemeStatus.RATIFIED), include=["battery"]))
     pkg.universe = [UniverseMember(company_id=c, name=n, role="minor", reason="r") for c, n in (("c1", "One"), ("c2", "Two"), ("c3", "Three"))]
     asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, StandInLLM(answer=analyst_steps.RoleJudgement())))
-    assert [(e.doc_id, e.page, len(e.quote)) for e in pkg.universe[0].evidence] == [("d9", 7, 300)]
+    assert [(e.doc_id, e.page, len(e.quote), e.kind) for e in pkg.universe[0].evidence] == [("d9", 7, 300, "passage"), ("d9", 7, 400, "segment")]
     assert pkg.open_points == ["Kein Seitenbeleg für Two", "Kein Seitenbeleg für Three"]
 
 
@@ -207,7 +207,7 @@ def test_ac25_the_universe_adds_off_ledger_pure_plays_and_flags_a_missing_report
         question="Netzspeicher", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
     llm = StandInLLM(answer=proposals)
     asyncio.run(analyst_steps.universe_step(store)(pkg, llm))
-    assert llm.calls == 1
+    assert llm.calls == 2  # the first proposal call and the "what is still missing" call; the stand-in answers both alike, the second adds nothing
     fluence = next(m for m in pkg.universe if m.name == "Fluence Energy")
     assert (fluence.in_ledger, fluence.company_id, fluence.index, fluence.role.value) == (False, None, "other", "pure_play")
     assert [(m.name, m.in_ledger) for m in pkg.universe].count(("Acme", True)) == 1 and not any(m.name == "ACME" for m in pkg.universe)
@@ -253,7 +253,7 @@ def test_a_proposal_the_ledger_knows_becomes_a_ledger_member_and_its_indexed_rep
     assert (members["Nel"].company_id, members["Nel"].in_ledger, members["Nel"].isin) == (None, False, None)
 
     asyncio.run(analyst_steps.fill_gaps_step(get_settings())(pkg, StandInLLM(answer=analyst_steps.RoleJudgement())))
-    assert [e.doc_id for e in members["CATL"].evidence] == ["doc0"] and [e.doc_id for e in members["Fluence Energy"].evidence] == ["doc1"]
+    assert [e.doc_id for e in members["CATL"].passages] == ["doc0"] and [e.doc_id for e in members["Fluence Energy"].passages] == ["doc1"]
     assert pkg.open_points == ["Kein Bericht: Nel"]  # Acme came with evidence from the theme run
 
 
@@ -270,3 +270,56 @@ def test_the_universe_step_ends_the_run_when_the_theme_run_and_the_proposals_giv
     with pytest.raises(analyst_steps.StopRun) as stop:
         asyncio.run(analyst_steps.universe_step(store)(pkg, StandInLLM(answer=UniverseProposals())))
     assert stop.value.reason == "empty_universe"
+
+
+class Scripted(StandInLLM):
+    """Answers the n-th call with the n-th answer and keeps the prompts."""
+
+    def __init__(self, *answers):
+        super().__init__()
+        self.answers, self.prompts = list(answers), []
+
+    async def complete_structured(self, **kwargs):
+        self.prompts.append(kwargs["prompt"])
+        self.answer = self.answers[len(self.prompts) - 1]
+        if isinstance(self.answer, Exception):
+            raise self.answer
+        return await super().complete_structured(**kwargs)
+
+
+def _listed(prefix, n):
+    return UniverseProposals(companies=[ProposedCompany(name=f"{prefix}{i}", ticker=f"{prefix[:2].upper()}{i}", exchange="XETRA", reason="r")
+                                        for i in range(n)])
+
+
+def _brief_pkg():
+    return AnalystPackage(run_id="arun_1", brief=AnalystBrief(
+        question="q", language="de", theme=BriefTheme(taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED)))
+
+
+def test_a_second_proposal_call_names_what_is_missing_dedupes_and_stays_within_40(pg, tmp_path):
+    store = theme_run(pg, tmp_path, matches=[match("c1", "Acme")])
+    second = UniverseProposals(  # the second call repeats one name of the first, in other case
+        companies=[ProposedCompany(name="ALPHA0", ticker="AL0", exchange="XETRA", reason="again"), *_listed("Beta", 30).companies])
+    llm = Scripted(_listed("Alpha", 30), second)
+    pkg = _brief_pkg()
+    asyncio.run(analyst_steps.universe_step(store)(pkg, llm))
+    names = [m.name for m in pkg.universe]
+    assert llm.calls == 2 and "What is still missing?" in llm.prompts[1] and "Alpha0 (" in llm.prompts[1] and "What is still missing?" not in llm.prompts[0]
+    assert "Asia" in llm.prompts[1] and "Europe" in llm.prompts[1]
+    assert sum(m.source == "proposal" for m in pkg.universe) == 40 and len(set(n.casefold() for n in names)) == len(names)  # 25 + 15, no repeat
+    assert names.count("Alpha0") == 1 and not any(n == "ALPHA0" for n in names) and "Beta14" in names and "Beta15" not in names
+
+
+def test_a_failing_second_proposal_call_keeps_the_first_and_says_so(pg, tmp_path):
+    store = theme_run(pg, tmp_path, matches=[match("c1", "Acme")])
+    pkg = _brief_pkg()
+    asyncio.run(analyst_steps.universe_step(store)(pkg, Scripted(_listed("Alpha", 3), RuntimeError("gateway"))))
+    assert [m.name for m in pkg.universe] == ["Acme", "Alpha0", "Alpha1", "Alpha2"]
+    assert pkg.open_points == ["Zweiter Vorschlagsaufruf nicht gelaufen: Universum aus dem ersten"]
+
+
+def test_a_spent_budget_in_the_second_proposal_call_still_ends_the_run(pg, tmp_path):
+    store = theme_run(pg, tmp_path, matches=[match("c1", "Acme")])
+    with pytest.raises(StopRun):
+        asyncio.run(analyst_steps.universe_step(store)(_brief_pkg(), Scripted(_listed("Alpha", 1), StopRun("cost_budget"))))

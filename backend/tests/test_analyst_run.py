@@ -347,8 +347,8 @@ def test_fill_gaps_searches_with_the_rationale_and_adds_the_passage_that_holds_i
     pkg.universe = analyst_steps.members_from_matches(
         [match(rationale="Deployed 3.0 GWh of storage. More.", quote="A pure play in storage.")], [])
     asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, StandInLLM(answer=analyst_steps.RoleJudgement())))
-    assert seen == [("Deployed 3.0 GWh of storage", 3)]
-    assert [(e.doc_id, e.page, e.quote) for e in pkg.universe[0].evidence][-1] == ("d2", 7, "Deployed capacity reached 3.0 GWh in 2025.")  # not cut
+    assert seen == [("Deployed 3.0 GWh of storage", 3), ("Grid-scale battery storage segment revenue Umsatz Segment", 3)]  # rationale, then segments
+    assert [(e.doc_id, e.page, e.quote) for e in pkg.universe[0].passages][-1] == ("d2", 7, "Deployed capacity reached 3.0 GWh in 2025.")  # not cut
     asyncio.run(analyst_steps.check(pkg, None))
     assert _evidence_cov(pkg.model_dump(mode="json")) == 1.0 and pkg.open_points == []
 
@@ -383,15 +383,35 @@ def _universe(*, brief_exclude=()):
 
 
 def _judge(pkg, *calls):
+    """Each call is (n, role, reason) or (n, role, reason, quote, rewrite)."""
     asyncio.run(analyst_steps.adjudicate_roles(pkg, StandInLLM(answer=analyst_steps.RoleJudgement(
-        members=[analyst_steps.RoleCall(n=n, role=role, reason=why) for n, role, why in calls]))))
+        members=[analyst_steps.RoleCall(n=c[0], role=c[1], reason=c[2], quote=c[3] if len(c) > 3 else "", rewrite=c[4] if len(c) > 4 else "")
+                 for c in calls]))))
 
 
-def test_the_judgement_drops_a_proposal_but_only_downgrades_a_theme_run_member():
+def test_the_judgement_drops_a_proposal_but_never_a_theme_run_member_and_changes_its_role_only_with_words_of_a_passage():
     pkg = _universe()
     _judge(pkg, (2, "exclude", "other business"), (3, "exclude", "no pure play"))
-    assert [(m.name, m.role.value) for m in pkg.universe] == [("Acme", "significant"), ("Beta", "minor")]
-    assert pkg.open_points == ["Nicht ausgeschlossen, auf minor gesetzt (Themenlauf): Beta (other business)", "Ausgeschlossen: Nel (no pure play)"]
+    assert [(m.name, m.role.value) for m in pkg.universe] == [("Acme", "significant"), ("Beta", "significant")]  # no words behind it: the role stands
+    assert pkg.open_points == ["Ausgeschlossen: Nel (no pure play)", "Rollenprüfung: 1 Rollenänderungen ohne Textstelle nicht übernommen"]
+
+    cited = _universe()
+    _judge(cited, (2, "exclude", "other business", "we sell 40 percent of our output", ""))  # copied from Beta's quote (case aside)
+    assert [(m.name, m.role.value) for m in cited.universe][1] == ("Beta", "minor")
+    assert cited.open_points == ["Nicht ausgeschlossen, auf minor gesetzt (Themenlauf): Beta (other business)"]
+
+
+def test_a_theme_run_role_changes_only_when_the_quote_is_copied_from_one_of_its_passages():
+    pkg = _universe()
+    _judge(pkg, (1, "minor", "small", "invented words about a small share", ""), (2, "pure_play", "core", "We sell 40 percent of our output as storage.", ""))
+    assert [(m.name, m.role.value) for m in pkg.universe[:2]] == [("Acme", "significant"), ("Beta", "pure_play")]
+    assert pkg.open_points == ["Rollenprüfung: 1 Rollenänderungen ohne Textstelle nicht übernommen"]
+    short = _universe()
+    _judge(short, (1, "minor", "small", "40 percent", ""))  # under 15 characters proves nothing
+    assert short.universe[0].role.value == "significant"
+    proposal = _universe()
+    _judge(proposal, (3, "pure_play", "core"))  # a proposal has no debate behind its role: the judgement may set it
+    assert proposal.universe[2].role.value == "pure_play" and proposal.open_points == []
 
 
 def test_the_judgement_may_drop_a_theme_run_member_when_the_brief_names_what_to_leave_out():
@@ -445,7 +465,8 @@ def test_a_judgement_that_excludes_all_25_theme_run_members_drops_at_most_half_t
     _judge(pkg, *[(n, "exclude", "designs chips") for n in range(1, 26)])
     assert len(pkg.universe) == 13  # 25 // 2 = 12 dropped
     assert {"Core00", "Core05", "Core10", "Core15", "Core20"} <= {m.name for m in pkg.universe}  # the pure plays stay
-    assert {m.name: m.role.value for m in pkg.universe}["Core05"] == "pure_play"  # over the cap a member keeps the role the debate gave it
+    roles = {m.name: m.role.value for m in pkg.universe}
+    assert roles["Core05"] == "minor" and set(roles.values()) == {"minor"}  # over the cap: minor, not AAA (Intel, AMD, NVIDIA kept pure_play)
     assert pkg.open_points.count("Rollenprüfung wollte 25 von 25 ausschließen: nicht übernommen") == 1
     assert sum(p.startswith("Ausgeschlossen: ") for p in pkg.open_points) == 12
 
@@ -458,8 +479,10 @@ def test_a_judgement_within_half_is_taken_as_it_is_and_says_nothing_more():
 
 def test_without_exclude_notes_a_theme_run_member_is_never_dropped_however_many_the_judgement_wants():
     pkg = _big_theme_run(brief_exclude=())
+    before = {m.name: m.role for m in pkg.universe}
     _judge(pkg, *[(n, "exclude", "x") for n in range(1, 26)])
-    assert len(pkg.universe) == 25 and all(m.role.value == "minor" for m in pkg.universe)
+    assert len(pkg.universe) == 25 and {m.name: m.role for m in pkg.universe} == before  # no words of a passage: the debate's roles stand
+    assert pkg.open_points == ["Rollenprüfung: 5 Rollenänderungen ohne Textstelle nicht übernommen"]  # the 5 pure plays; 20 were minor already
 
 
 def test_fill_gaps_ends_the_run_when_nobody_is_left(monkeypatch):
@@ -476,11 +499,11 @@ def test_fill_gaps_ends_the_run_when_nobody_is_left(monkeypatch):
     assert result.open_points[:2] == ["Ausgeschlossen: Nel (not a pure play)", "Leeres Universum: kein Unternehmen nach Themenlauf, Vorschlägen und Rollenprüfung"]
 
 
-def test_over_the_cap_the_members_kept_keep_their_theme_run_role():
+def test_over_the_cap_the_members_kept_that_the_judgement_wanted_out_become_minor():
     pkg = _big_theme_run(n=4)
-    roles = {m.name: m.role for m in pkg.universe}
     _judge(pkg, *[(n, "exclude", "x") for n in range(1, 5)])
-    assert len(pkg.universe) == 2 and {m.name: m.role for m in pkg.universe}.items() <= roles.items()
+    assert [(m.name, m.role.value) for m in pkg.universe] == [("Core00", "minor"), ("Core03", "minor")]  # Core00 was a pure play
+    assert "Rollenprüfung wollte 4 von 4 ausschließen: nicht übernommen" in pkg.open_points
 
 
 def test_ties_between_equal_roles_go_to_the_member_with_the_least_evidence():
@@ -494,3 +517,118 @@ def test_ties_between_equal_roles_go_to_the_member_with_the_least_evidence():
     pkg.universe[3].evidence = []                                              # none
     _judge(pkg, *[(n, "exclude", "x") for n in range(1, 5)])
     assert [m.name for m in pkg.universe] == ["Core0", "Core2"]  # the two without a quote went, the one with two and the one with one stayed
+
+
+def _fill(pkg, monkeypatch, find, judgement=None):
+    from arp.retrieval import evidence as ev
+
+    monkeypatch.setattr(ev, "find_evidence", find)
+    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, StandInLLM(answer=judgement or analyst_steps.RoleJudgement())))
+
+
+def _found(*texts):
+    return lambda req, settings: type("E", (), {"passages": [type("P", (), {"doc_id": f"d{i}", "page": i + 1, "text": t})() for i, t in enumerate(texts)]})()
+
+
+def _figure_pkg(rationale="Deployed 3.0 GWh of storage. More."):
+    pkg = package()
+    pkg.universe = analyst_steps.members_from_matches([match(rationale=rationale, quote="A pure play in storage.")], [])
+    return pkg
+
+
+def test_a_rationale_figure_no_passage_backs_is_rewritten_without_it_but_still_counts_against_the_evidence(monkeypatch):
+    from arp.analyst.scoring import _evidence_cov
+
+    monkeypatch.setattr(PORTS, "check", check_claims)
+    pkg = _figure_pkg()
+    _fill(pkg, monkeypatch, _found("Our mission is clean power."),
+          analyst_steps.RoleJudgement(members=[analyst_steps.RoleCall(n=1, role="significant", rewrite="Large storage fleet in operation")]))
+    member = pkg.universe[0]
+    assert (member.reason, member.unsourced) == ("Large storage fleet in operation", "Deployed 3.0 GWh of storage")
+    assert pkg.open_points == ["Zahl ohne Beleg: Acme (3)"]
+    claim = analyst_steps.claims_from_universe(pkg.universe)[0]
+    assert claim.numbers == [3.0] and claim.text == "Acme: Large storage fleet in operation"  # the text has no figure; the number stays to be checked
+    asyncio.run(analyst_steps.check(pkg, None))
+    assert pkg.verdicts[0].verdict.value == "unsupported" and _evidence_cov(pkg.model_dump(mode="json")) == 0.0
+    assert pkg.open_points == ["Zahl ohne Beleg: Acme (3)", "Nicht belegt: Acme: Large storage fleet in operation"]  # the figure only in the first
+    from arp.analyst.deck import universe_rows
+    assert universe_rows(pkg)[0]["Begründung"] == "Large storage fleet in operation"
+
+
+def test_without_a_usable_rewrite_the_figure_goes_out_with_a_plain_sentence(monkeypatch):
+    for rewrite in ("", "Now 5 GWh"):  # none, or one that still holds a number
+        pkg = _figure_pkg()
+        _fill(pkg, monkeypatch, _found("Our mission is clean power."),
+              analyst_steps.RoleJudgement(members=[analyst_steps.RoleCall(n=1, role="significant", rewrite=rewrite)]))
+        assert pkg.universe[0].reason == "Zahl ohne Beleg entfernt (Rolle: significant)"
+        assert pkg.open_points == ["Zahl ohne Beleg: Acme (3)"]
+    english = _figure_pkg()
+    english.brief.language = "en"
+    _fill(english, monkeypatch, _found("Our mission is clean power."))
+    assert english.universe[0].reason == "Figure without source removed (role: significant)"
+
+
+def test_a_failing_judgement_still_takes_the_unbacked_figure_out(monkeypatch):
+    class Failing(StandInLLM):
+        async def complete_structured(self, **_):
+            raise RuntimeError("gateway down")
+
+    from arp.retrieval import evidence as ev
+
+    monkeypatch.setattr(ev, "find_evidence", _found("Our mission is clean power."))
+    pkg = _figure_pkg()
+    asyncio.run(analyst_steps.fill_gaps_step(None)(pkg, Failing()))
+    assert pkg.universe[0].reason.startswith("Zahl ohne Beleg entfernt") and "Rollenprüfung nicht gelaufen: Rollen unverändert" in pkg.open_points
+
+
+def test_a_figure_a_passage_backs_stays_and_the_rewrite_is_not_asked_for(monkeypatch):
+    pkg = _figure_pkg()
+    _fill(pkg, monkeypatch, _found("Deployed capacity reached 3.0 GWh of storage in 2025."))
+    member = pkg.universe[0]
+    assert (member.reason, member.unsourced, pkg.open_points) == ("Deployed 3.0 GWh of storage", None, [])
+
+
+def test_rewrites_follow_the_members_original_numbers_when_others_were_dropped(monkeypatch):
+    pkg = package()
+    pkg.universe = analyst_steps.members_from_matches([match("c1", "Acme"), match("c2", "Beta", rationale="Holds 7 GWh. More.", quote="A pure play."),
+                                                       match("c3", "Gamma", rationale="Holds 9 GWh. More.", quote="A pure play.")], [])
+    proposal, _ = analyst_steps.members_from_proposals([analyst_steps.ProposedCompany(name="Nel", ticker="NEL", exchange="Oslo", reason="r")], [], [])
+    pkg.universe = [proposal[0], *pkg.universe]  # number 1 is dropped, so Beta and Gamma move up by one
+    _judge(pkg, (1, "exclude", "no"), (3, "significant", "", "", "Mid-size fleet"), (4, "significant", "", "", "Large fleet"))
+    assert {m.name: m.reason for m in pkg.universe}["Beta"] == "Mid-size fleet" and {m.name: m.reason for m in pkg.universe}["Gamma"] == "Large fleet"
+
+
+def test_segment_hits_are_stored_as_segments_and_are_no_passage_for_claims_sources_or_the_missing_report_note(monkeypatch):
+    seen = []
+
+    def find(req, settings):
+        seen.append(req.query)
+        hits = ["Storage made 62 percent of segment revenue."] if "segment" in req.query else []
+        return type("E", (), {"passages": [type("P", (), {"doc_id": "d1", "page": 5, "text": t})() for t in hits]})()
+
+    pkg = package()
+    pkg.universe = analyst_steps.members_from_matches([match("c2", "Beta", rationale="Pure play. More.", quote="q")], [])
+    pkg.universe[0].evidence = []
+    _fill(pkg, monkeypatch, find)
+    member = pkg.universe[0]
+    assert [(e.kind, e.quote) for e in member.evidence] == [("segment", "Storage made 62 percent of segment revenue.")]
+    assert member.passages == [] and pkg.open_points == ["Kein Seitenbeleg für Beta"]
+    assert analyst_steps.claims_from_universe(pkg.universe)[0].evidence == []
+    assert len(seen) == 2 and seen[1].endswith("segment revenue Umsatz Segment")  # the theme's passage search, then the segment search
+
+
+def test_every_member_with_a_ledger_id_gets_one_segment_search_of_at_most_1200_characters(monkeypatch):
+    seen = []
+    long_text = "Segment Umsatz. " * 200
+
+    def find(req, settings):
+        seen.append(req.company_id)
+        return type("E", (), {"passages": [type("P", (), {"doc_id": "d1", "page": 5, "text": long_text})()]})()
+
+    pkg = package()
+    pkg.universe = analyst_steps.members_from_matches([match("c1", "Acme"), match("c2", "Beta")], [])
+    off_ledger = analyst_steps.members_from_proposals([analyst_steps.ProposedCompany(name="Nel", ticker="NEL", exchange="Oslo", reason="r")], [], [])[0]
+    pkg.universe += off_ledger
+    _fill(pkg, monkeypatch, find)
+    assert sorted(seen) == ["c1", "c2"]  # off-ledger members have no index: no search
+    assert [len(e.quote) for m in pkg.universe[:2] for e in m.evidence if e.kind == "segment"] == [1200, 1200]

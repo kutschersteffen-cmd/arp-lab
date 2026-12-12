@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import math
 import re
 from collections.abc import Mapping
 from datetime import datetime
@@ -18,7 +17,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from arp.analyst.check import numbers_in
+from arp.analyst.check import numbers_in, unbacked
 from arp.analyst.deck import claim_text
 from arp.analyst.models import (
     AnalystBrief,
@@ -69,21 +68,30 @@ def first_sentence(text: str) -> str:
     return first[:-1] if first.endswith(".") and not _ABBREVIATION.search(first) else first
 
 
-def holds(text: str, numbers: list[float]) -> bool:
-    """Every number is a value the text can mean (the checker's reading, so 1.234 is 1.234 and 1234)."""
-    found = numbers_in(text)
-    return all(any(math.isclose(n, v, rel_tol=1e-9) for v in found) for n in numbers)
+def claim_of(member: UniverseMember, claim_id: str = "", evidence: list[Evidence] | None = None) -> Claim:
+    """The claim a member makes: why it belongs to the theme (the text without an unbacked figure) with the numbers of the
+    rationale as the model wrote it (`unsourced`, when `reason` was rewritten) and the passages it rests on. The numbers
+    stay so the checker finds them unbacked and evidence_cov counts them in full."""
+    text = member.unsourced or member.reason
+    return Claim(claim_id=claim_id, text=claim_text(member), numbers=list(dict.fromkeys(numbers_in(text))),
+                 evidence=member.passages if evidence is None else evidence)
 
 
-def quote_around(text: str, numbers: list[float]) -> str:
-    """The fewest consecutive sentences of the text that hold all the numbers, uncut; the whole text when no run does."""
+def _backs(member: UniverseMember, quote: str) -> bool:
+    """With this quote added to its passages, every number of the member's rationale is quoted (the claim checker's reading,
+    which wants the unit too)."""
+    return not unbacked(claim_of(member, evidence=[*member.passages, Evidence(doc_id="", page=0, quote=quote)]))
+
+
+def quote_around(member: UniverseMember, text: str) -> str | None:
+    """The fewest consecutive sentences of the text that back the member's rationale, uncut; None when no run does."""
     parts = sentences(text)
     for size in range(1, len(parts) + 1):
         for i in range(len(parts) - size + 1):
             run = " ".join(parts[i:i + size])
-            if holds(run, numbers):
+            if _backs(member, run):
                 return run
-    return text
+    return None
 
 
 _ROLE = {ExposureEstimate.PURE_PLAY: Role.PURE_PLAY, ExposureEstimate.SIGNIFICANT: Role.SIGNIFICANT, ExposureEstimate.MINOR: Role.MINOR}
@@ -116,10 +124,13 @@ def members_from_matches(matches: list[CompanyMatch], exclude: list[str]) -> lis
 
 
 def _unique(items: list[Evidence]) -> list[Evidence]:
-    return list({(e.doc_id, e.page, e.quote): e for e in items}.values())
+    return list({(e.doc_id, e.page, e.quote, e.kind): e for e in items}.values())
 
 
-MAX_PROPOSED = 40
+SEGMENT_WORDS = "segment revenue Umsatz Segment"  # added to the theme words for the segment search
+SEGMENT_QUOTE = 1200  # characters of a segment passage kept (slice D reads "N % of revenue" sentences from it)
+MAX_PROPOSED = 40  # both proposal calls together
+FIRST_PROPOSALS = 25  # what the first call may name; the second gets the rest of the 40
 HOLDINGS = Path(__file__).resolve().parents[3] / "data" / "holdings"
 WORLD_HOLDINGS, EM_HOLDINGS = HOLDINGS / "MSCI_World.xlsx", HOLDINGS / "MSCI_EM.xlsx"
 
@@ -143,6 +154,8 @@ class RoleCall(BaseModel):
     n: int  # the member's number in the prompt
     role: Literal["pure_play", "significant", "minor", "exclude"]
     reason: str = ""
+    quote: str = ""  # the words of the company's quote that show a changed role: a theme-run role changes only with one
+    rewrite: str = ""  # for a company marked in the prompt: its reason as one sentence without any number
 
 
 class RoleJudgement(BaseModel):
@@ -239,20 +252,24 @@ def _brief_lines(brief: AnalystBrief) -> str:
             f"Exclude: {', '.join(brief.exclude) or 'none'}.\n")
 
 
-async def propose_universe(package: AnalystPackage, llm: LLMClient) -> list[ProposedCompany]:
-    """One model call: up to 40 listed companies that belong to the theme, small caps included, each with a role and a
-    reason. The question and the brief's include and exclude notes steer it ("Ausrüster, keine Chipdesigner")."""
-    found = ", ".join(m.name for m in package.universe) or "none"
+async def propose_universe(package: AnalystPackage, llm: LLMClient, limit: int = FIRST_PROPOSALS, more: bool = False) -> list[ProposedCompany]:
+    """One model call: up to `limit` listed companies that belong to the theme, small caps included, each with a role and a
+    reason. The question and the brief's include and exclude notes steer it ("Ausrüster, keine Chipdesigner"). `more`: the
+    second call, which sees the universe so far and names what is still missing, Asia and Europe in particular."""
+    found = ", ".join(f"{m.name} ({m.role.value})" for m in package.universe) or "none"
+    ask = (f"Already in the universe: {found}.\nWhat is still missing? Propose up to {limit} further listed companies that are pure "
+           "plays or significant players in this theme, small caps included, and look at Asia (China, Japan, Korea, Taiwan, India) "
+           "and Europe in particular; repeat none of the list above." if more else
+           f"Already found by the theme run: {found}.\nPropose up to {limit} listed companies that are pure plays or significant "
+           "players in this theme, small caps included; repeat none of the list above.")
     proposals, _ = await llm.complete_structured(
         system="You are an equity analyst. Name companies that are listed on a stock exchange today; never invent one, and never "
                "name private, delisted or merged companies. Answer with the schema only.",
-        prompt=(_brief_lines(package.brief) + f"Already found by the theme run: {found}.\n"
-                f"Propose up to {MAX_PROPOSED} listed companies that are pure plays or significant players in this theme, small caps "
-                "included; repeat none of the list above. Keep to what the question asks for: a company of another part of the "
+        prompt=(_brief_lines(package.brief) + ask + " Keep to what the question asks for: a company of another part of the "
                 "value chain does not belong. For each: name, country, ticker AND exchange, ISIN if you know it, role "
                 "(pure_play, significant or minor) and one sentence why."),
         output_model=UniverseProposals)
-    return proposals.companies
+    return proposals.companies[:MAX_PROPOSED]  # the caller keeps `limit` of them once the repeats are out
 
 
 def _require_members(package: AnalystPackage) -> None:
@@ -261,53 +278,97 @@ def _require_members(package: AnalystPackage) -> None:
         raise StopRun("empty_universe", "Leeres Universum: kein Unternehmen nach Themenlauf, Vorschlägen und Rollenprüfung")
 
 
+def _cites(member: UniverseMember, quote: str) -> bool:
+    """The words are copied from one of the member's passages (case and spacing aside, at least 15 characters)."""
+    words = " ".join(quote.casefold().split())
+    return len(words) >= 15 and any(words in " ".join(e.quote.casefold().split()) for e in member.passages)
+
+
+def _figure_free(package: AnalystPackage, member: UniverseMember, unsourced: list[float], rewrite: str) -> None:
+    """The member's rationale had a figure no passage backs: `reason` becomes the model's figure-free rewrite (or a plain
+    sentence when there is none or it still holds a number), the original stays in `unsourced` for the claim, and the open
+    point names the figure. The claim keeps its numbers, so they count against the evidence coverage in full."""
+    de = package.brief.language.lower().startswith("de")
+    plain = f"Zahl ohne Beleg entfernt (Rolle: {member.role.value})" if de else f"Figure without source removed (role: {member.role.value})"
+    member.unsourced = member.reason
+    member.reason = rewrite.strip() if rewrite.strip() and not numbers_in(rewrite) else plain
+    package.open_points.append(f"Zahl ohne Beleg: {member.name} ({', '.join(f'{n:g}' for n in unsourced)})")
+
+
 async def adjudicate_roles(package: AnalystPackage, llm: LLMClient) -> None:
-    """One model call over the whole universe with each member's evidence: its role, or `exclude`. Exclude drops a member that
-    came from a proposal. A theme-run member (it passed the debate) is set to minor instead; only when the brief names
-    companies or kinds to leave out may the judgement drop some, and then at most half of the theme-run members, the weakest
-    roles first and among equals the ones with the least evidence: a model that wants more is not trusted with them, so the
-    rest keep their roles. Every exclusion is an open point with the model's reason.
-    A failing call leaves the roles as they are."""
+    """One model call over the whole universe with each member's evidence: its role, or `exclude`.
+    - Exclude drops a member that came from a proposal. A theme-run member (it passed the debate) is set to minor instead;
+      only when the brief names companies or kinds to leave out may the judgement drop some, and then at most half of the
+      theme-run members, the weakest roles first and among equals the ones with the least evidence. The rest it wanted out
+      is set to minor too, with one open point: a model that wants more is not trusted with them, but not with AAA either.
+    - Without such notes a theme-run role changes only if the call copies words of one of the member's passages into
+      `quote`; otherwise the role stands (the judgement had downgraded Sungrow and De Nora against the debate).
+    - A member whose rationale has a figure no passage backs gets its reason rewritten without it (`_figure_free`).
+    Every exclusion is an open point with the model's reason. A failing call leaves the roles as they are."""
     brief = package.brief
-    lines = [f"{i}. {m.name} | now: {m.role.value} | {m.reason} | quote: {m.evidence[0].quote[:300] if m.evidence else 'none'}"
-             for i, m in enumerate(package.universe, 1)]
+    unsourced = {id(m): bad for m in package.universe if numbers_in(m.reason) and (bad := unbacked(claim_of(m)))}
+    lines = []
+    for i, m in enumerate(package.universe, 1):
+        note = (f" | no passage backs {', '.join(f'{n:g}' for n in unsourced[id(m)])}: also give `rewrite`, this reason as one "
+                "sentence without any number") if id(m) in unsourced else ""
+        lines.append(f"{i}. {m.name} | now: {m.role.value} | {m.reason} | quote: {m.passages[0].quote[:300] if m.passages else 'none'}{note}")
     try:
         judged, _ = await llm.complete_structured(
             system="You are an equity analyst deciding which companies belong to a theme. Answer with the schema only.",
             prompt=(_brief_lines(brief) + "For each numbered company give its role for this theme: pure_play, significant or "
                     "minor, or exclude when it does not belong (another part of the value chain, a different business), with a "
-                    "short reason. Judge by the question, not by the sector.\n" + "\n".join(lines)),
+                    "short reason. To change the role from 'now', copy the words of the company's quote that show it into "
+                    "`quote`; without such words repeat the role from 'now'. Judge by the question, not by the sector.\n"
+                    + "\n".join(lines)),
             output_model=RoleJudgement)
     except StopRun:
         raise
     except Exception:  # the roles from the theme run and the proposals stand; the run goes on
         log.warning("role judgement failed", exc_info=True)
         package.open_points.append("Rollenprüfung nicht gelaufen: Rollen unverändert")
+        for m in package.universe:
+            if id(m) in unsourced:
+                _figure_free(package, m, unsourced[id(m)], "")
         return
     calls = {c.n: c for c in judged.members}
     theme_run = [m for m in package.universe if m.source == "theme_run"]
     wanted = sorted((m for i, m in enumerate(package.universe, 1) if m.source == "theme_run" and getattr(calls.get(i), "role", "") == "exclude"),
-                    key=lambda m: (_STRENGTH[m.role], bool(m.evidence), len(m.evidence)))  # weakest role, then least evidence; universe order last
+                    key=lambda m: (_STRENGTH[m.role], bool(m.passages), len(m.passages)))  # weakest role, then least evidence; universe order last
     droppable = {id(m) for m in wanted[:len(theme_run) // 2]} if brief.exclude else set()
-    kept = []
+    kept, refused, rewrites = [], 0, {}
     for i, member in enumerate(package.universe, 1):
+        rewrites[id(member)] = getattr(calls.get(i), "rewrite", "")
         call = calls.get(i)
-        if call is None:
-            kept.append(member)
-            continue
-        why = f" ({call.reason})" if call.reason else ""
-        if call.role != "exclude":
-            member.role = Role(call.role)
-        elif member.source == "proposal" or id(member) in droppable:
-            package.open_points.append(f"Ausgeschlossen: {member.name}{why}")
-            continue
-        elif not brief.exclude:  # no notes to go by: the theme run's debate stands, the member only counts as minor
-            member.role = Role.MINOR
-            package.open_points.append(f"Nicht ausgeschlossen, auf minor gesetzt (Themenlauf): {member.name}{why}")
-        kept.append(member)  # else over the cap: it keeps its theme-run role, the model is not trusted with it
+        if call is not None:
+            why = f" ({call.reason})" if call.reason else ""
+            if call.role == "exclude" and (member.source == "proposal" or id(member) in droppable):
+                package.open_points.append(f"Ausgeschlossen: {member.name}{why}")
+                continue
+            role = Role.MINOR if call.role == "exclude" else Role(call.role)
+            if member.source == "theme_run" and not brief.exclude and role != member.role and not _cites(member, call.quote):
+                refused += 1  # no words of a passage behind it: the debate's role stands
+            else:
+                if call.role == "exclude" and member.source == "theme_run" and not brief.exclude and role != member.role:
+                    package.open_points.append(f"Nicht ausgeschlossen, auf minor gesetzt (Themenlauf): {member.name}{why}")
+                member.role = role
+        kept.append(member)
     if brief.exclude and len(wanted) > len(droppable):
         package.open_points.append(f"Rollenprüfung wollte {len(wanted)} von {len(theme_run)} ausschließen: nicht übernommen")
+    if refused:
+        package.open_points.append(f"Rollenprüfung: {refused} Rollenänderungen ohne Textstelle nicht übernommen")
     package.universe = kept
+    for member in kept:
+        if id(member) in unsourced:
+            _figure_free(package, member, unsourced[id(member)], rewrites[id(member)])
+
+
+async def _add_proposals(package: AnalystPackage, llm: LLMClient, limit: int, more: bool = False) -> None:
+    """One proposal call, resolved in the ledger and deduplicated against the universe so far."""
+    proposed = await propose_universe(package, llm, limit, more)
+    known = await asyncio.to_thread(ledger_ids, proposed)
+    added, unlisted = members_from_proposals(proposed, package.universe, package.brief.exclude, known)
+    package.universe += added[:limit]
+    package.open_points += [f"Ohne Ticker/Börse: {name}" for name in unlisted]
 
 
 def universe_step(run_store: RunStore) -> Step:
@@ -330,11 +391,15 @@ def universe_step(run_store: RunStore) -> Step:
             built = datetime.fromisoformat(run.updated_at) - datetime.fromisoformat(run.created_at)
             package.trace.theme_run_seconds, package.trace.theme_run_cost_usd = round(built.total_seconds(), 3), round(run.estimated_cost_usd, 6)
         package.universe = members_from_matches(matches, package.brief.exclude)
-        proposed = await propose_universe(package, llm)
-        known = await asyncio.to_thread(ledger_ids, proposed)
-        added, unlisted = members_from_proposals(proposed, package.universe, package.brief.exclude, known)
-        package.universe += added
-        package.open_points += [f"Ohne Ticker/Börse: {name}" for name in unlisted]
+        await _add_proposals(package, llm, FIRST_PROPOSALS)
+        added = sum(m.source == "proposal" for m in package.universe)
+        try:  # the second call widens the net; if it fails the first call's universe stands
+            await _add_proposals(package, llm, MAX_PROPOSED - added, more=True)
+        except StopRun:
+            raise
+        except Exception:
+            log.warning("second proposal call failed", exc_info=True)
+            package.open_points.append("Zweiter Vorschlagsaufruf nicht gelaufen: Universum aus dem ersten")
         _require_members(package)
 
     return universe
@@ -344,7 +409,9 @@ def fill_gaps_step(settings: Settings) -> Step:
     """Evidence from the document index for every member with a ledger id (full text, no model call), then one batched
     role judgement over the whole universe with those quotes (one metered call; `exclude` drops a member). A member whose
     rationale has numbers that none of its quotes holds is searched with the rationale as the query (3 passages) and gets
-    the first passage that holds them, quoted around them. A member without any evidence also gets the theme's passage.
+    the first passage that holds them, quoted around them. A member without a passage also gets the theme's passage. Every
+    member with a ledger id gets one more search (theme words plus segment and revenue words) whose hits are stored as
+    evidence of kind "segment": slice D measures the theme share from them; claims, sources and the BBB cap ignore them.
     Members outside the ledger have no report we can find: an open point."""
 
     async def fill_gaps(package: AnalystPackage, llm: LLMClient) -> None:
@@ -363,23 +430,24 @@ def fill_gaps_step(settings: Settings) -> Step:
                     return []
 
         async def fill(member: UniverseMember) -> None:
-            numbers = numbers_in(member.reason)
-            queries = [q for q, wanted in ((member.reason, numbers and not any(holds(e.quote, numbers) for e in member.evidence)),
-                                           (theme_query, not member.evidence)) if wanted]
-            for query in queries:
-                found = await search(member.company_id, query)
-                hit = next((p for p in found if numbers and holds(p.text, numbers)), None)
-                if hit:
-                    member.evidence = _unique([*member.evidence, Evidence(doc_id=hit.doc_id, page=hit.page, quote=quote_around(hit.text, numbers))])
-                    return
-                if found and not member.evidence:
-                    member.evidence = [Evidence(doc_id=found[0].doc_id, page=found[0].page, quote=found[0].text[:300])]
+            if numbers_in(member.reason) and unbacked(claim_of(member)):  # a figure no passage backs yet: look for one that does
+                for p in await search(member.company_id, member.reason):
+                    if quote := quote_around(member, p.text):
+                        member.evidence.append(Evidence(doc_id=p.doc_id, page=p.page, quote=quote))
+                        break
+            if not member.passages:
+                found = await search(member.company_id, theme_query)
+                if found:
+                    member.evidence.append(Evidence(doc_id=found[0].doc_id, page=found[0].page, quote=found[0].text[:300]))
+            for p in await search(member.company_id, f"{theme_query} {SEGMENT_WORDS}"):  # what slice D reads the theme share from
+                member.evidence.append(Evidence(doc_id=p.doc_id, page=p.page, quote=p.text[:SEGMENT_QUOTE], kind="segment"))
+            member.evidence = _unique(member.evidence)
 
         await asyncio.gather(*(fill(m) for m in package.universe if m.company_id is not None))
         if package.universe:
             await adjudicate_roles(package, llm)
         for member in package.universe:  # after the judgement: an excluded member needs no open point
-            if not member.evidence:
+            if not member.passages:
                 package.open_points.append(f"Kein Seitenbeleg für {member.name}" if member.company_id else f"Kein Bericht: {member.name}")
         _require_members(package)
 
@@ -400,8 +468,7 @@ async def rating(package: AnalystPackage, llm: LLMClient) -> None:
 def claims_from_universe(universe: list[UniverseMember]) -> list[Claim]:
     """One claim per member: why it belongs to the theme, with the numbers in that sentence and the pages it cites. The claim
     stays the rationale; a number no quote holds makes it `unsupported` and an open point, never a different claim."""
-    return [Claim(claim_id=f"claim_{i}", text=claim_text(m), numbers=list(dict.fromkeys(numbers_in(m.reason))), evidence=m.evidence)
-            for i, m in enumerate(universe, 1)]
+    return [claim_of(m, f"claim_{i}") for i, m in enumerate(universe, 1)]
 
 
 async def check(package: AnalystPackage, llm: LLMClient) -> None:

@@ -4,7 +4,7 @@ type ThemeStatus = "ratified" | "draft" | "missing";
 export type Role = "pure_play" | "significant" | "minor";
 type Verdict = "supported" | "unsupported" | "no_evidence";
 
-type Evidence = { doc_id: string; page: number; quote: string };
+type Evidence = { doc_id: string; page: number; quote: string; kind?: string };
 export type AnalystBrief = {
   brief_id: string;
   question: string;
@@ -108,6 +108,11 @@ export const splitLines = (text: string): string[] => text.split("\n").map((l) =
 
 /** The deck is a Present thread on the Agent screen. */
 export const deckHref = (reportId: string): string => `#/agent/presentation/${encodeURIComponent(reportId)}`;
+
+/** The pages a member cites: its passages; segment hits only measure the theme share and are no citation. */
+export function citedPages(member: UniverseMember): Evidence[] {
+  return member.evidence.filter((e) => e.kind !== "segment");
+}
 
 /** Roles order the table: pure plays first. Within a role the backend's order stays. */
 export function sortedUniverse(universe: UniverseMember[]): UniverseMember[] {

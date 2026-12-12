@@ -32,6 +32,7 @@ class Evidence(BaseModel):
     doc_id: str
     page: int
     quote: str
+    kind: str = "passage"
 
 
 class BriefTheme(BaseModel):
@@ -71,6 +72,12 @@ class UniverseMember(BaseModel):
     ticker: str | None = None
     country: str | None = None
     source: Literal["theme_run", "proposal"] = "theme_run"  # where the member came from: only a proposal can be dropped by the role judgement
+    unsourced: str | None = None  # the rationale as the model wrote it, when it had a figure no passage backs: `reason` is then the figure-free rewrite
+
+    @property
+    def passages(self) -> list[Evidence]:
+        """The evidence a claim can rest on; the `segment` hits are only for the rating's theme share."""
+        return [e for e in self.evidence if e.kind != "segment"]
 
     @property
     def band_key(self) -> str:

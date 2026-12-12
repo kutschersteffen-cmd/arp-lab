@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bandKey, deckHref, isFinal, partialReason, sortedUniverse, splitLines, stepRows, type UniverseMember } from "../src/lib/analyst.ts";
+import { bandKey, citedPages, deckHref, isFinal, partialReason, sortedUniverse, splitLines, stepRows, type UniverseMember } from "../src/lib/analyst.ts";
 
 // analyst-agent-lab, slice H: the pure parts of the lab page (AC-17).
 const step = (name: string, status = "done") => ({ name, status, seconds: 1.5, model_calls: 2, cost_usd: 0.01 });
@@ -72,4 +72,9 @@ test("a member off the ledger is filed under its name, a ledger member under its
   const base = { role: "pure_play", reason: "-", evidence: [], in_ledger: true, index: "world", isin: null, ticker: null, country: null } as const;
   assert.equal(bandKey({ ...base, company_id: "u1", name: "A" }), "u1");
   assert.equal(bandKey({ ...base, company_id: null, in_ledger: false, name: "Fluence Energy" }), "offledger:Fluence Energy");
+});
+
+test("segment hits are no cited page", () => {
+  const member: UniverseMember = { company_id: "a", name: "a", role: "minor", reason: "", evidence: [{ doc_id: "d1", page: 2, quote: "q" }, { doc_id: "d1", page: 5, quote: "62 %", kind: "segment" }] };
+  assert.deepEqual(citedPages(member).map((e) => e.page), [2]);
 });

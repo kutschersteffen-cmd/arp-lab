@@ -69,7 +69,7 @@ def test_proposals_are_first_class_all_get_evidence_a_judged_exclude_drops_and_a
         return type("E", (), {"passages": [type("P", (), {"doc_id": f"doc_{req.company_id[:8]}", "page": 4, "text": "We build grid storage."})()]})()
 
     monkeypatch.setattr(ev, "find_evidence", find)
-    llm = fake_llm({"UniverseProposals": [UniverseProposals(companies=proposals)],
+    llm = fake_llm({"UniverseProposals": [UniverseProposals(companies=proposals), UniverseProposals()],  # the second call finds nothing more
                     "RoleJudgement": [RoleJudgement(members=[RoleCall(n=8, role="exclude", reason="chip designer"), RoleCall(n=4, role="minor")])]})  # 3 core, then the proposals in order
     brief = AnalystBrief(question="Ausrüster für Netzspeicher, keine Chipdesigner", language="de", confirmed=True,
                          theme=BriefTheme(name="Grid-scale battery storage", taxonomy_id="tax_1", taxonomy_version=1, status=ThemeStatus.RATIFIED))
@@ -78,11 +78,11 @@ def test_proposals_are_first_class_all_get_evidence_a_judged_exclude_drops_and_a
     result = asyncio.run(run_package(AnalystPackage(run_id="arun_p", brief=brief, status="running"), steps, llm, lambda p: None))
 
     assert [(s.name, s.status) for s in result.trace.steps[:3]] == [("theme_resolve", "done"), ("universe", "done"), ("fill_gaps", "done")]
-    assert [s.model_calls for s in result.trace.steps[:3]] == [0, 1, 1]  # the proposals, then the one role judgement: both metered
+    assert [s.model_calls for s in result.trace.steps[:3]] == [0, 2, 1]  # both proposal calls, then the one role judgement: all metered
     names = [m.name for m in result.universe]
     assert len(names) == 12 and "Chipdesign AG" not in names and "Pod Point" not in names and names[:3] == ["Core0", "Core1", "Core2"]
     assert {m.name: m.role.value for m in result.universe}["ProposedA Systems"] == "minor"  # the judgement set it (was significant)
-    assert set(searched) == {ids[n] for n in ledger_names}  # every proposal with a ledger id was searched (the core ones came with evidence)
+    assert {ids[n] for n in ledger_names} <= set(searched)  # every proposal with a ledger id was searched (the core ones only for segments)
     assert all(m.evidence for m in result.universe if m.company_id) and result.open_points.count("Ohne Ticker/Börse: Pod Point") == 1
     assert "Ausgeschlossen: Chipdesign AG (chip designer)" in result.open_points
     assert "Kein Bericht: Outside One" in result.open_points and "Kein Bericht: Outside Two" in result.open_points
