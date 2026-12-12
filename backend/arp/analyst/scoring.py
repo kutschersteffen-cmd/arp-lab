@@ -147,15 +147,17 @@ def _role_ok(case: dict, company: str | None, role: str) -> bool | None:
     return None
 
 
-def _evidence_cov(package: dict) -> float:
-    """Share of claim numbers whose claim has a `supported` verdict; 0.0 when the package states no numbers."""
+def _numeric_claims(package: dict) -> list[dict]:
+    return [c for c in package.get("claims", []) if c.get("numbers")]
+
+
+def _evidence_cov(package: dict) -> float | None:
+    """Share of claim numbers whose claim has a `supported` verdict; None (n/a) when the package states no numbers."""
     verdicts = {v["claim_id"]: v["verdict"] for v in package.get("verdicts", [])}
-    total = supported = 0
-    for claim in package.get("claims", []):
-        total += len(claim.get("numbers", []))
-        if verdicts.get(claim["claim_id"]) == "supported":
-            supported += len(claim.get("numbers", []))
-    return supported / total if total else 0.0
+    claims = _numeric_claims(package)
+    total = sum(len(c["numbers"]) for c in claims)
+    supported = sum(len(c["numbers"]) for c in claims if verdicts.get(c["claim_id"]) == "supported")
+    return supported / total if total else None
 
 
 def _spearman(case: dict, package: dict) -> float | None:
@@ -193,6 +195,7 @@ def score(case: dict, package: dict, base_universe: set[str] | None = None) -> d
         "excluded_hits": sum(c in found for c in case["exclude"]),
         "role_acc": sum(graded) / len(graded) if graded else 0.0,
         "evidence_cov": _evidence_cov(package),
+        "numeric_claims": len(_numeric_claims(package)),
         "spearman": _spearman(case, package),
         "seconds": float(trace.get("seconds", 0)),
         "cost_usd": float(trace.get("cost_usd", 0)),
@@ -220,11 +223,13 @@ def _p90(values: list[float]) -> float:
 
 
 def aggregate(rows: list[dict[str, float | None]]) -> dict[str, float | None]:
-    """Over all cases: mean for quality, p90 for seconds and cost per run, sum for counts. A case whose spearman is n/a
-    (fewer than 3 top-10 companies rated) is left out of that mean."""
-    out: dict[str, float | None] = {k: mean(r[k] for r in rows) for k in ("recall", "role_acc", "evidence_cov")}
-    rated = [r["spearman"] for r in rows if r["spearman"] is not None]
-    out["spearman"] = mean(rated) if rated else None
+    """Over all cases: mean for quality, p90 for seconds and cost per run, sum for counts. A case whose spearman (fewer than
+    3 top-10 companies rated) or evidence_cov (no numeric claims) is n/a is left out of that mean."""
+    out: dict[str, float | None] = {k: mean(r[k] for r in rows) for k in ("recall", "role_acc")}
+    for key in ("evidence_cov", "spearman"):  # a case with n/a is left out of the mean
+        rated = [r[key] for r in rows if r[key] is not None]
+        out[key] = mean(rated) if rated else None
+    out["numeric_claims"] = sum(r["numeric_claims"] for r in rows)
     out |= {k: _p90([r[k] for r in rows]) for k in ("seconds", "cost_usd")}
     if all("kalt_seconds" in r for r in rows):
         out |= {k: _p90([r[k] for r in rows]) for k in ("theme_run_seconds", "theme_run_cost_usd", "kalt_seconds", "kalt_cost_usd")}
@@ -264,7 +269,7 @@ def format_row(label: str, metrics: dict[str, float | None]) -> str:
         elif value is None:
             cells.append(f"{key} n/a")
         else:
-            cells.append(f"{key} {int(value) if key == 'excluded_hits' else format(value, '.2f')}")
+            cells.append(f"{key} {int(value) if key in ('excluded_hits', 'numeric_claims') else format(value, '.2f')}")
     return f"{label:<15} " + "  ".join(cells)
 
 
