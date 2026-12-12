@@ -26,8 +26,9 @@ def source_rows(package: AnalystPackage, claims: list[Claim]) -> list[dict[str, 
 
 
 def claim_text(member: UniverseMember) -> str:
-    """The text of the member's claim (slice C builds it, the deck finds it again by it): the rationale as the model wrote it."""
-    return f"{member.name}: {member.unsourced or member.reason}"
+    """The text of the member's claim (slice C builds it, the deck finds it again by it): the member's reason; one with an unbacked figure
+    was rewritten without it, so no claim text states a number no source has (the figure is in the claim's `numbers` and an open point)."""
+    return f"{member.name}: {member.reason}"
 
 
 def universe_rows(package: AnalystPackage) -> list[dict[str, str]]:

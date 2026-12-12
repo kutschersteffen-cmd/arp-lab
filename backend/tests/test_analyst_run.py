@@ -547,9 +547,10 @@ def test_a_rationale_figure_no_passage_backs_is_rewritten_without_it_but_still_c
     assert (member.reason, member.unsourced) == ("Large storage fleet in operation", "Deployed 3.0 GWh of storage")
     assert pkg.open_points == ["Zahl ohne Beleg: Acme (3)"]
     claim = analyst_steps.claims_from_universe(pkg.universe)[0]
-    assert claim.numbers == [3.0] and claim.text == "Acme: Deployed 3.0 GWh of storage"  # the claim keeps the figure it was made with
+    assert claim.numbers == [3.0] and claim.text == "Acme: Large storage fleet in operation"  # the text has no figure; the number stays to be checked
     asyncio.run(analyst_steps.check(pkg, None))
     assert pkg.verdicts[0].verdict.value == "unsupported" and _evidence_cov(pkg.model_dump(mode="json")) == 0.0
+    assert pkg.open_points == ["Zahl ohne Beleg: Acme (3)", "Nicht belegt: Acme: Large storage fleet in operation"]  # the figure only in the first
     from arp.analyst.deck import universe_rows
     assert universe_rows(pkg)[0]["Begründung"] == "Large storage fleet in operation"
 

@@ -69,8 +69,9 @@ def first_sentence(text: str) -> str:
 
 
 def claim_of(member: UniverseMember, claim_id: str = "", evidence: list[Evidence] | None = None) -> Claim:
-    """The claim a member makes: why it belongs to the theme, with the numbers in that sentence (the rationale as the model wrote
-    it, also when `reason` was rewritten without its figure) and the passages it rests on."""
+    """The claim a member makes: why it belongs to the theme (the text without an unbacked figure) with the numbers of the
+    rationale as the model wrote it (`unsourced`, when `reason` was rewritten) and the passages it rests on. The numbers
+    stay so the checker finds them unbacked and evidence_cov counts them in full."""
     text = member.unsourced or member.reason
     return Claim(claim_id=claim_id, text=claim_text(member), numbers=list(dict.fromkeys(numbers_in(text))),
                  evidence=member.passages if evidence is None else evidence)
