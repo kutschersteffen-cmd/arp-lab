@@ -119,6 +119,19 @@ def test_spearman_counts_members_off_the_ledger_by_their_band_key(tmp_path):
     assert "spearman 1.00" in row
 
 
+def test_spearman_follows_the_places_when_the_rating_has_them_so_ties_in_a_band_are_ordered(tmp_path):
+    case = _case()
+    package = _package(case, found=0, hits=0)
+    package["universe"] = [{"company_id": f"id{i}", "name": n, "role": "significant", "reason": "", "evidence": []}
+                           for i, n in enumerate(case["core"][:4])]
+    package["rating"] = {"bands": {f"id{i}": "BBB" for i in range(4)}, "ranks": {f"id{i}": i + 1 for i in range(4)}}  # one band, a total order
+    row = next(line for line in _run(tmp_path, case, package).output.splitlines() if line.startswith("t1"))
+    assert "spearman 1.00" in row
+    package["rating"]["ranks"] = {f"id{i}": 4 - i for i in range(4)}  # the reverse order
+    row = next(line for line in _run(tmp_path, case, package).output.splitlines() if line.startswith("t1"))
+    assert "spearman -1.00" in row
+
+
 def test_theme_run_numbers_add_columns_and_a_cold_sum_line_but_the_gate_stays_warm(tmp_path):
     case = _case()
     package = _package(case)

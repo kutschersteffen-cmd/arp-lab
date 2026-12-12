@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from uuid import UUID
 
-from arp.analyst.models import Evidence
+from arp.analyst.models import Evidence, ThemeShare
 from arp.db.company_list import Point, metrics_of, pct, revenue_items, strata_points, total_of
 from arp.db.session import transaction
 from arp.retrieval.evidence import STOPWORDS
@@ -54,9 +54,11 @@ def _quoted_share(evidence: list[Evidence], terms: list[str]) -> tuple[float, st
     return (max(found), "Belegstelle") if found else None
 
 
-def theme_share(points: list[Point], evidence: list[Evidence], terms: list[str]) -> tuple[float, str] | None:
-    """(percent of revenue the theme makes, where it comes from), segment figures before quotes; None if neither has one."""
-    found = _segment_share(points, terms) or _quoted_share(evidence, terms)
+def theme_share(points: list[Point], evidence: list[Evidence], terms: list[str],
+                read: ThemeShare | None = None) -> tuple[float, str] | None:
+    """(percent of revenue the theme makes, where it comes from): the ledger's segment figures, then the share the model read
+    from a segment passage (with its quote), then a quoted "N % of revenue"; None if none has one."""
+    found = _segment_share(points, terms) or (read and (read.percent, f"Segmentbeleg S. {read.page}")) or _quoted_share(evidence, terms)
     return (min(found[0], 100.0), found[1]) if found and found[0] is not None else None
 
 
@@ -72,10 +74,11 @@ def ledger_values(points: list[Point]) -> dict[str, float]:
     return {k: v for k, v in out.items() if v is not None}
 
 
-def exposure_of(role: str, points: list[Point], evidence: list[Evidence], terms: list[str]) -> tuple[float, str, bool]:
+def exposure_of(role: str, points: list[Point], evidence: list[Evidence], terms: list[str],
+                read: ThemeShare | None = None) -> tuple[float, str, bool]:
     """(percent of revenue the theme makes, the driver line saying where that comes from, whether it was measured); the
     role's prior if nothing was measured."""
-    if found := theme_share(points, evidence, terms):
+    if found := theme_share(points, evidence, terms, read):
         return found[0], f"Themenanteil {found[0]:g} % ({found[1]})", True
     prior = ROLE_PRIOR_PCT[role]
     return prior, f"Themenanteil geschätzt {prior:g} % (aus Rolle {role})", False

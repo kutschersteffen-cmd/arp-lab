@@ -34,6 +34,7 @@ def universe_rows(package: AnalystPackage) -> list[dict[str, str]]:
     """One row per member. The Begründung is the member's reason only if its claim is supported, or if it has no claim and
     states no number; else "Begründung ohne Beleg" (the run lists the claim as an open point)."""
     bands = package.rating.bands if package.rating else {}
+    ranks = package.rating.ranks if package.rating else {}
     supported = {c.text for c in supported_claims(package)}
     claimed = {c.text for c in package.claims}
 
@@ -42,7 +43,7 @@ def universe_rows(package: AnalystPackage) -> list[dict[str, str]]:
         return m.reason if text in supported or (text not in claimed and not numbers_in(m.reason)) else "Begründung ohne Beleg"
 
     return [{"Unternehmen": m.name, "Rolle": m.role.value, "Rating": bands.get(m.band_key, ""), "Begründung": reason(m)}
-            for m in package.universe]
+            for m in sorted(package.universe, key=lambda m: ranks.get(m.band_key, len(package.universe) + 1))]  # best place first
 
 
 def deck_notes(package: AnalystPackage, claims: list[Claim]) -> str:

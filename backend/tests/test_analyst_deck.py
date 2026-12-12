@@ -5,7 +5,7 @@ from __future__ import annotations
 from arp.agent.presentation.analyst_deck import build_analyst_deck
 from arp.agent.presentation.gather import GatherPlan, PresentationIn, PresentationSource, _dataset, gather
 from arp.agent.presentation.sources import Source
-from arp.analyst.deck import source_rows, supported_claims
+from arp.analyst.deck import source_rows, supported_claims, universe_rows
 from arp.analyst.models import (
     AnalystBrief,
     AnalystPackage,
@@ -125,3 +125,13 @@ def test_api_deck_from_a_stored_run(env):  # noqa: F811
 
 def test_api_refuses_an_unknown_run(env):  # noqa: F811
     assert env.post(source={"kind": "analyst_run", "id": "nope"}).status_code == 404
+
+
+def test_the_universe_table_lists_members_by_their_place_in_the_rating():
+    members = [UniverseMember(company_id=None, name=n, role="significant", reason="-", in_ledger=False) for n in ("Low", "Top", "Mid")]
+    package = AnalystPackage(run_id="arun_r", brief=AnalystBrief(question="q", language="de", theme=BriefTheme()), status="complete",
+                             universe=members, rating=Rating(scorecard_id="sc", bands={m.band_key: "BBB" for m in members},
+                                                             ranks={"offledger:Top": 1, "offledger:Mid": 2, "offledger:Low": 3}))
+    assert [r["Unternehmen"] for r in universe_rows(package)] == ["Top", "Mid", "Low"]
+    package.rating.ranks = {}
+    assert [r["Unternehmen"] for r in universe_rows(package)] == ["Low", "Top", "Mid"]  # no places: the universe order
