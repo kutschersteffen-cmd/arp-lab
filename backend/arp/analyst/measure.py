@@ -29,6 +29,10 @@ _MIN_QUOTE = 12  # characters; a shorter "quote" proves nothing
 _PERCENT = re.compile(r"(\d+(?:[.,]\d+)?)\s?(?:%|percent|per cent|prozent)", re.I)
 _PERCENT_TOLERANCE = 0.5  # percentage points between the share and a percent written in the quote
 _RATIO_TOLERANCE = 1.0  # percentage points between the share and the ratio of two numbers in the quote
+_TOTAL = re.compile(r"total|gesamt|group|konzern|insgesamt", re.I)  # a ratio needs the quote to name the whole
+_YEAR = re.compile(r"(?<![\d.,])(?:19|20)\d\d(?![\d.,]?\d)")  # a plain four-digit year; "2,000" is a figure
+_NUMBER = re.compile(r"\d[\d.,]*\d|\d")
+_MAX_NUMBERS = 3  # figures (years aside) a quote may hold for a ratio: a table row offers too many pairs
 
 
 class ShareCall(BaseModel):
@@ -52,10 +56,14 @@ def _source(quote: str, passages: list[Evidence]) -> Evidence | None:
 
 
 def follows_from(share: float, quote: str) -> bool:
-    """The share is a percent the quote writes (+-0.5), or the ratio of two numbers in the quote, part over whole (+-1 pp)."""
+    """The share is a percent the quote writes (+-0.5), or, if the quote names a total and holds at most three figures
+    (years do not count), the ratio of two of them, part over whole (+-1 pp)."""
     if any(abs(float(m.group(1).replace(",", ".")) - share) <= _PERCENT_TOLERANCE for m in _PERCENT.finditer(quote)):
         return True
-    numbers = numbers_in(quote)
+    figures = _YEAR.sub(" ", quote)
+    if not _TOTAL.search(figures) or len(_NUMBER.findall(figures)) > _MAX_NUMBERS:
+        return False
+    numbers = numbers_in(figures)
     return any(0 < a < b and abs(a / b * 100 - share) <= _RATIO_TOLERANCE for a in numbers for b in numbers)
 
 
