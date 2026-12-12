@@ -19,7 +19,7 @@ from arp.domains.transition.public import ratings
 EXPOSURE = "theme_exposure"  # percent of revenue; not an Argus field: `rate` hands the engine all the values it reads
 ROLE = "theme_role"
 FIGURES = "figures_found"  # how many figures (ledger and Argus) the company has
-EVIDENCE = "evidence_found"  # how many evidence passages cite the member (rating runs before the claim check, so a passage need not be supported)
+EVIDENCE = "evidence_found"  # how many passages cite the member, a measured share with its quote counting as one (rating runs before the claim check, so a passage need not be supported)
 LEDGER_OR_MEASURED = "ledger_or_measured"  # 1.0 for a ledger member or one with a measured theme share, else 0.0
 ROLE_POINTS = {"pure_play": 3, "significant": 2, "minor": 1}
 EXPOSURE_BANDS = [{"op": ">=", "value": 50, "score": 3}, {"op": ">=", "value": 20, "score": 2},
@@ -129,7 +129,7 @@ def rate(brief: AnalystBrief, universe: list[UniverseMember], field_ids: list[st
         shares[u.band_key] = (share, was_measured)
         figures = {**ledger_values(points.get(u.company_id, [])), **argus.get(u.company_id, {})}
         companies[u.band_key] = {**figures, EXPOSURE: share, ROLE: u.role.value, FIGURES: float(len(figures)),
-                                 EVIDENCE: float(len(u.evidence) + bool(u.theme_share)),
+                                 EVIDENCE: float(sum(e.kind != "segment" for e in u.evidence) + bool(u.theme_share)),  # a segment hit cites nothing until its share is read
                                  LEDGER_OR_MEASURED: float(bool(u.company_id) or was_measured)}
     definition = _definition(fields)
     results = ratings.evaluate(definition, companies)

@@ -126,8 +126,18 @@ def test_a_share_the_model_read_from_a_segment_passage_counts_as_measured(univer
     result = rate(BRIEF, [*universe, estimated, measured], ["f_num"])
     assert result.drivers[measured.band_key][0] == "Themenanteil 41 % (Segmentbeleg S. 7)"
     assert not any(d.startswith("Obergrenze BBB") for d in result.drivers[measured.band_key])
-    assert any(d.startswith("Obergrenze BBB wegen Firma nicht im Ledger") for d in result.drivers[estimated.band_key])  # same passage, no quoted share
+    assert any(d.startswith("Obergrenze BBB") for d in result.drivers[estimated.band_key])  # same segment hit, share not read: capped (no citation)
     assert result.notes[-1].startswith("Themenanteil aus Segment- oder Belegzahlen für 1 von ")
+
+
+def test_a_segment_hit_cites_nothing_until_its_share_is_read(strata):
+    segment = Evidence(doc_id="d3", page=7, quote="Segment Storage: 410 of 1,000 total revenue.", kind="segment")
+    read = ThemeShare(percent=41.0, doc_id="d3", page=7, quote=segment.quote)
+    hit = UniverseMember(company_id=strata["Storex Inc"], name="Storex", role="pure_play", reason="-", evidence=[segment])
+    group = UniverseMember(company_id=strata["Conglo AG"], name="Conglo", role="significant", reason="-")
+    cap = "Obergrenze BBB wegen kein Beleg = kein Zitat"
+    assert cap in rate(BRIEF, [hit, group]).drivers[hit.company_id]  # only a segment hit, share not read: still no citation
+    assert cap not in rate(BRIEF, [hit.model_copy(update={"theme_share": read}), group]).drivers[hit.company_id]
 
 
 def test_ranks_put_bands_first_then_a_measured_share_before_an_estimate():
